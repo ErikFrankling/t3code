@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -5,12 +6,18 @@ import {
   SettingsIcon,
   GiftIcon,
 } from "lucide-react";
+||||||| parent of 214eb46089a (feat: a personal agent that orchestrates the other threads)
+import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
+=======
+import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon, SparklesIcon } from "lucide-react";
+>>>>>>> 214eb46089a (feat: a personal agent that orchestrates the other threads)
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
+import { usePersonalAgent } from "../../hooks/usePersonalAgent";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { isHomeDraftOpen } from "../../homeDraft";
@@ -368,6 +375,25 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   );
 });
 
+const SidebarPersonalAgentItem = memo(function SidebarPersonalAgentItem() {
+  const { openPersonalAgent, isPersonalAgentOpen } = usePersonalAgent();
+  const { isMobile, setOpenMobile } = useSidebar();
+  const handleClick = () => {
+    if (isMobile) setOpenMobile(false);
+    void openPersonalAgent();
+  };
+  return (
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton isActive={isPersonalAgentOpen} onClick={handleClick}>
+          <SparklesIcon />
+          <span>Personal agent</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+});
+
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
 }: {
@@ -380,6 +406,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
+      <SidebarPersonalAgentItem />
       <div className={cn(isElectron && "drag-region")}>
         <SidebarUtilityMenu />
       </div>
