@@ -24,6 +24,7 @@ import {
   type PastedComposerClipboard,
   readPastedComposerClipboard,
 } from "../composerInlineTokenPaste";
+import { Dictation } from "./Dictation";
 import {
   createPendingUserInputVoicePersistentDraft,
   hasActiveVoiceInputForQuestionRequest,
@@ -564,6 +565,7 @@ export interface ChatComposerProps {
     | undefined;
 
   onCompactContext: () => void;
+  onDictationSend: (id: string, draft: string, uploaded: Promise<void>) => Promise<void>;
   onSend: (
     e?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
@@ -754,6 +756,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     onPageScrollKeyUp,
     onPageScrollRelease,
     onCompactContext,
+    onDictationSend,
     onSend,
     onSteerNextQueuedMessage,
     captureDetachedSend,
@@ -1241,7 +1244,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     selectedModel,
     m,
   );
+  const [dictationBusy, setDictationBusy] = useState(false);
   const sendDisabledReason =
+    (dictationBusy ? "Finish dictation before sending" : null) ??
     externalSendDisabledReason ??
     (multipleModelSelections?.length === 0 ? gt`Select at least one model.` : null) ??
     (activePendingProgress
@@ -4957,6 +4962,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   >
                     {composerControls}
                   </div>
+                  <Dictation
+                    key={composerDraftTargetKey}
+                    environmentId={environmentId}
+                    target={composerDraftTargetKey}
+                    project={gitCwd}
+                    onBusyChange={setDictationBusy}
+                    onSend={onDictationSend}
+                  />
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}
