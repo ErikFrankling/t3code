@@ -69,6 +69,7 @@ import {
 import type { RpcSession } from "../rpc/session.ts";
 import { EnvironmentThreads } from "../state/environmentThreads.ts";
 import { findRevertCheckpoint } from "../state/threadCheckpoints.ts";
+import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 interface CommandMetadata {
   readonly commandId?: CommandId;
@@ -1152,7 +1153,10 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
           ? {}
           : { idleCompaction: input.message.idleCompaction }),
         attachments,
-        ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
+        // The personal agent keeps its name; its first message is not a topic.
+        ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
+          ? {}
+          : { titleSeed: input.titleSeed }),
         ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
         ...(input.sourceProposedPlan === undefined
           ? {}
@@ -1191,6 +1195,10 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         ? {}
         : { idleCompaction: input.message.idleCompaction }),
       attachments,
+      // The personal agent keeps its name; its first message is not a topic.
+      ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
+        ? {}
+        : { titleSeed: input.titleSeed }),
       ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
       ...(input.sourceProposedPlan === undefined
         ? {}
