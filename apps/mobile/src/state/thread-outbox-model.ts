@@ -81,6 +81,7 @@ export const QueuedThreadMessageSchema = Schema.Struct({
   interactionMode: Schema.optional(ProviderInteractionMode),
   creation: Schema.optional(QueuedThreadCreationSchema),
   sourceDraftKey: Schema.optional(Schema.String),
+  dictation: Schema.optional(Schema.Struct({ id: Schema.String, draft: Schema.String })),
   createdAt: IsoDateTime,
 });
 
@@ -125,6 +126,11 @@ export interface QueuedThreadMessage {
   readonly creation?: QueuedThreadCreation;
   /** The new-task draft this was sent from, so a relaunch can drop a copy the kill left on disk. */
   readonly sourceDraftKey?: string;
+  /**
+   * A stopped recording: `text` carries `[dictation:<id>]`, which the server
+   * replaces with the final transcript before it sends the message.
+   */
+  readonly dictation?: { readonly id: string; readonly draft: string };
   readonly createdAt: string;
 }
 
