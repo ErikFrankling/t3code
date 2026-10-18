@@ -49,7 +49,7 @@ import {
 } from "./httpResponseErrorGuard.ts";
 import { pointServicePathAtRuntime, resolveLauncherPath } from "./cloud/pinnedRuntime.ts";
 import * as DictationDelivery from "./DictationDelivery.ts";
-import { layerDictationRoute } from "./dictationHttp.ts";
+import { layerDictationAudioRoute, layerDictationRoute } from "./dictationHttp.ts";
 import { fixPath } from "./os-jank.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
@@ -961,6 +961,7 @@ const layerMakeRoutes = Layer.mergeAll(
     GuestHttp.layer,
     LinkThreadHttp.layer,
     layerDictationRoute,
+    layerDictationAudioRoute,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
