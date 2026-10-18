@@ -252,6 +252,10 @@
       "types": "./src/voice-input/index.ts",
       "default": "./src/voice-input/index.ts"
     },
+    "./read-aloud-briefing": {
+      "types": "./src/readAloudBriefing.ts",
+      "default": "./src/readAloudBriefing.ts"
+    },
     "./t3ToolSummary": {
       "types": "./src/t3ToolSummary.ts",
       "default": "./src/t3ToolSummary.ts"
