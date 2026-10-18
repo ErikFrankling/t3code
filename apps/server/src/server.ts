@@ -54,7 +54,7 @@ import {
 } from "./httpResponseErrorGuard.ts";
 import { claimLoopback, needsLoopbackClaim } from "./loopbackClaim.ts";
 import * as DictationDelivery from "./DictationDelivery.ts";
-import { layerDictationRoute } from "./dictationHttp.ts";
+import { layerDictationAudioRoute, layerDictationRoute } from "./dictationHttp.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -1059,6 +1059,7 @@ const layerMakeRoutes = Layer.mergeAll(
     GuestHttp.layer,
     LinkThreadHttp.layer,
     layerDictationRoute,
+    layerDictationAudioRoute,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
