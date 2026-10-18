@@ -410,6 +410,7 @@ const config: ExpoConfig = {
       "expo-audio",
       {
         microphonePermission,
+        // Android dictation records here and transcribes on the environment.
         recordAudioAndroid: true,
         enableBackgroundPlayback: true,
         enableBackgroundRecording: false,
