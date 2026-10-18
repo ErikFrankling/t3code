@@ -7,6 +7,7 @@ import {
   type VoiceInputPhase,
   type VoiceInputState,
 } from "@t3tools/client-runtime/voice-input";
+import type { VoiceDictationTarget } from "../../native/voiceTranscription";
 
 import { normalizeVoiceInputDecibels, VOICE_WAVEFORM_SAMPLE_COUNT } from "./voiceInputMetering";
 import { resolvePendingDictationSend } from "./voiceInputPresentation";
@@ -21,6 +22,8 @@ export type VoiceInputTarget = {
   readonly label?: string;
   /** Brings the draft being dictated into back on screen. */
   readonly open?: () => void;
+  /** Where server-side dictation (Android) sends the recording. */
+  readonly dictation?: VoiceDictationTarget;
   readonly readDraft: () => VoiceDraftSnapshot | null;
   readonly waitForDraft?: VoiceInputControllerDependencies["waitForDraft"];
   /** Editable drafts can change text during dictation, but a reset still invalidates the recording. */
@@ -197,6 +200,10 @@ export class VoiceInputSession {
 
   openDraft(): void {
     this.target?.open?.();
+  }
+
+  get dictation(): VoiceDictationTarget | null {
+    return this.target?.dictation ?? null;
   }
 
   readonly subscribe = (listener: () => void): (() => void) => {
