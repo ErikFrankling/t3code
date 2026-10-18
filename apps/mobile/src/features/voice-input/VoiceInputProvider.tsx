@@ -18,9 +18,13 @@ import {
   preferredMicrophoneInput,
   rememberMicrophones,
 } from "../../lib/microphonePriority";
-import { getLocalVoiceTranscriber } from "../../native/voiceTranscription";
 import { createVoiceRecorder } from "../../native/voiceRecorder";
+import {
+  getLocalVoiceTranscriber,
+  type ResolveDictationConnection,
+} from "../../native/voiceTranscription";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+import { environmentSession } from "../../state/session";
 import { getNativeShowcaseScene } from "../showcase/nativeShowcaseScene";
 import {
   resolveVoiceInputState,
@@ -45,6 +49,7 @@ import {
   activateAudioSession,
   releaseAudioSession,
 } from "../../lib/audioSession";
+import * as Option from "effect/Option";
 
 // The native constructor expects platform-flattened options, as built by useAudioRecorder.
 const { ios: IOS_RECORDING_OPTIONS, android: ANDROID_RECORDING_OPTIONS } =
@@ -69,6 +74,13 @@ export const deviceMicrophoneOrder = (saved?: ReadonlyArray<MicrophoneEntry>) =>
   microphoneOrder(saved, Platform.OS === "android" ? "android" : "ios");
 
 /**
+ * The composer dictating now, set by the voice input session. Android hands the
+ * recording to the environment's speech service, so its transcriber asks this
+ * for the connection when a dictation starts.
+ */
+let currentDictationConnection: ResolveDictationConnection = () => null;
+
+/**
  * "checking" until the first availability probe settles; re-probed on foreground. The Android
  * probe binds Google's speech service, so it waits until the launch splash is gone.
  */
@@ -79,7 +91,7 @@ export const localVoiceTranscriberAtom = makePermissionStatusAtom<
   initial: "checking",
   read: async () => {
     if (Platform.OS === "android") await whenLaunchSettled();
-    return getLocalVoiceTranscriber().catch(() => null);
+    return getLocalVoiceTranscriber(() => currentDictationConnection()).catch(() => null);
   },
 }).pipe(Atom.keepAlive);
 
@@ -168,6 +180,15 @@ export const voiceInputAtom = Atom.make((get) => {
       return preferredMicrophoneInput(inputs, order);
     },
   });
+  const resolveDictationConnection = () => {
+    const target = session.dictation;
+    if (!target) return null;
+    const connection = Option.getOrNull(
+      registry.get(environmentSession.preparedConnectionValueAtom(target.environmentId)),
+    );
+    return connection ? { connection, project: target.project } : null;
+  };
+  currentDictationConnection = resolveDictationConnection;
   const session: VoiceInputSession = new VoiceInputSession({
     recorder,
     recordingDurationMillis: () => recorder.getStatus()?.durationMillis,
