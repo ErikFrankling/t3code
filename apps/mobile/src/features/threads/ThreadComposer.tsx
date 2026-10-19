@@ -148,6 +148,7 @@ import { DictationLivePreview } from "../voice-input/DictationLivePreview";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
 import { attachVoiceRecording } from "../voice-input/rawAudio";
 import { hasEnvironmentVoiceCapture } from "../voice-input/voiceDestination";
+import { registerVoiceModeComposer } from "../voice-mode/voiceMode";
 import { resolveVoiceComposerPresentation } from "../voice-input/voiceInputPresentation";
 import type { ExistingThreadSettingsRouteParams } from "./ThreadSettingsSheet";
 import { perfProbe } from "../development/perf-probe-hooks";
@@ -586,6 +587,17 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     voiceInput.state,
     messages,
     voiceInput.rawAudio,
+  );
+  const startVoiceInputRef = useRef(startVoiceInput);
+  startVoiceInputRef.current = startVoiceInput;
+  const stopVoiceInput = voiceInput.stop;
+  useEffect(
+    () =>
+      registerVoiceModeComposer({
+        start: () => startVoiceInputRef.current(),
+        stop: stopVoiceInput,
+      }),
+    [stopVoiceInput],
   );
   const isRecordingDictation = voiceInput.state.phase === "recording";
   const showDictationLevel =
