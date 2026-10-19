@@ -119,6 +119,7 @@ import {
 } from "../voice-input/ComposerDictationControl";
 import { DictationLivePreview } from "../voice-input/DictationLivePreview";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
+import { registerVoiceModeComposer } from "../voice-mode/voiceMode";
 import { resolveVoiceComposerPresentation } from "../voice-input/voiceInputPresentation";
 import type { ExistingThreadSettingsRouteParams } from "./ThreadSettingsSheet";
 import { perfProbe } from "../development/perf-probe-hooks";
@@ -483,6 +484,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   });
   const isSubmissionLocked =
     props.interactionLocked === true || queuedEdit?.saving === true || voiceInput.blocksSubmission;
+  const { start: startVoiceInput, stop: stopVoiceInput } = voiceInput;
+  useEffect(
+    () => registerVoiceModeComposer({ start: startVoiceInput, stop: stopVoiceInput }),
+    [startVoiceInput, stopVoiceInput],
+  );
   const voicePresentation = resolveVoiceComposerPresentation(voiceInput.state, 0, messages);
   const isRecordingDictation = voiceInput.state.phase === "recording";
   // The bars stand in for an empty draft until the transcript lands, so stopping never flashes the
