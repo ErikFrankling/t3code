@@ -56,9 +56,9 @@ export function useVoiceInputController(input: {
   const start = useCallback(() => {
     const captured = latestInput.current;
     const { ownerKey } = captured;
-    if (!ownerKey || captured.disabled) return;
+    if (!ownerKey || captured.disabled) return Promise.resolve();
     const ownsDraft = () => mounted.current && latestInput.current.ownerKey === ownerKey;
-    void session.start({
+    return session.start({
       ...createVoiceInputTarget(
         ownerKey,
         captured.readDraftMessage,
