@@ -29,6 +29,7 @@ import {
   readPastedPlainText,
 } from "../composerInlineTokenPaste";
 import { Dictation } from "./Dictation";
+import { useVoiceMode } from "./VoiceMode";
 import {
   createPendingUserInputVoicePersistentDraft,
   hasActiveVoiceInputForQuestionRequest,
@@ -1404,13 +1405,16 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
   // A pending question stays expanded: its card moves into the banner dock,
   // so collapsing would leave the surface empty and squashed beneath it.
+  // Voice mode dictates through this composer, so its microphone stays mounted.
+  const voiceModeOpen = useVoiceMode().open;
   const isComposerCollapsedMobile =
     isMobileViewport &&
     keys.length === 0 &&
     !forceExpandedOnMobile &&
     !isComposerFocused &&
     !hasMultilinePrompt &&
-    pendingUserInputs.length === 0;
+    pendingUserInputs.length === 0 &&
+    !voiceModeOpen;
 
   const composerEditorRef = useRef<ComposerPromptEditorHandle>(null);
   const footerStopRef = useRef<ComposerStopHandle>(null);
