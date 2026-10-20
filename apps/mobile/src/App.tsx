@@ -150,6 +150,7 @@ import { openLaunchPaintGate } from "./lib/launchPaintGate";
 import { knownLaunchURL } from "./lib/launchURL";
 import { markLaunchSettled, whenLaunchQuiet, whenLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
+import { startErikAutoUpdates } from "./features/updates/erik-auto-update";
 
 // Bare, so that it loads now: it returns unsent answers to the draft when a request resolves, which
 // can happen before a thread opens.
@@ -301,6 +302,12 @@ function installForegroundReturns(): () => void {
   return () => subscription.remove();
 }
 
+// The fork's own signed OTA and APK self-update; upstream's check above only sees its own channel.
+function installErikAutoUpdates(): () => void {
+  startErikAutoUpdates();
+  return () => undefined;
+}
+
 const appServiceDisposers = [
   installUiRuntimeMemoryWarningGc(),
   installForegroundReturns(),
@@ -331,6 +338,7 @@ const appServiceDisposers = [
   installAppShortcuts(linkToAppPath),
   installAppUpdateChecks(),
   installStoreUpdateChecks(),
+  installErikAutoUpdates(),
   installShowcaseCapture(rootPathnameFromState),
 ];
 disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
