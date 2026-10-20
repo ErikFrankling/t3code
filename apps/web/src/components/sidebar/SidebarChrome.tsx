@@ -1,16 +1,11 @@
-<<<<<<< HEAD
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
   ChartNoAxesColumnIcon,
   SettingsIcon,
   GiftIcon,
+  SparklesIcon,
 } from "lucide-react";
-||||||| parent of 214eb46089a (feat: a personal agent that orchestrates the other threads)
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
-=======
-import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon, SparklesIcon } from "lucide-react";
->>>>>>> 214eb46089a (feat: a personal agent that orchestrates the other threads)
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
@@ -396,8 +391,11 @@ const SidebarPersonalAgentItem = memo(function SidebarPersonalAgentItem() {
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
+  personalAgentListed = false,
 }: {
   isElectron: boolean;
+  /** The thread already leads the pinned list, so the footer shortcut would repeat it. */
+  personalAgentListed?: boolean;
 }) {
   return (
     <SidebarFooter className="@container">
@@ -406,7 +404,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
-      <SidebarPersonalAgentItem />
+      {personalAgentListed ? null : <SidebarPersonalAgentItem />}
       <div className={cn(isElectron && "drag-region")}>
         <SidebarUtilityMenu />
       </div>

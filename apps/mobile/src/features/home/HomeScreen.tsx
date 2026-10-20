@@ -145,6 +145,8 @@ import {
   useThreadListSelection,
   type BulkThreadListHandlers,
 } from "../threads/ThreadListSelectionBar";
+import { PersonalAgentCard } from "./PersonalAgentCard";
+import type { PersonalAgentEntry } from "./usePersonalAgentEntry";
 
 interface HomeScreenProps {
   /** Whether this list is the one on screen; see `useHomeRouteVisible`. */
@@ -202,6 +204,7 @@ interface HomeScreenProps {
   readonly onNewThreadOnBranch: (thread: EnvironmentThreadShell) => void;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
   readonly onNewThreadInGroup: (group: ThreadGroup, projectRef: ScopedProjectRef) => void;
+  readonly personalAgent: PersonalAgentEntry | null;
 }
 
 const ESTIMATED_THREAD_LIST_ROW_HEIGHT = 72;
@@ -546,6 +549,9 @@ export function HomeScreen(props: HomeScreenProps) {
   } = useThreadListSnoozePresets(snoozePresetsByEnvironmentId, now);
   const resolveProviderInstance = useThreadRowProviderInstanceResolver(providersByEnvironmentId);
   const pendingOrder = usePendingThreadOrder();
+  // The card above the list stands in for the agent's own row, except in
+  // search results, where it is matched like any other thread.
+  const personalAgentThread = hasSearchQuery ? null : (props.personalAgent?.thread ?? null);
   const {
     layout: threadListLayout,
     items: threadListItems,
@@ -553,7 +559,14 @@ export function HomeScreen(props: HomeScreenProps) {
     olderSettledShelf,
     olderSettledFailed,
   } = useThreadList({
-    threads: props.threads,
+    threads:
+      personalAgentThread === null
+        ? props.threads
+        : props.threads.filter(
+            (thread) =>
+              thread.id !== personalAgentThread.id ||
+              thread.environmentId !== personalAgentThread.environmentId,
+          ),
     pendingTasks: props.pendingTasks,
     environmentId: props.selectedEnvironmentId,
     projectRefs: scopedProjectGroup === null ? null : scopedProjectGroup.projectRefs,
@@ -1049,9 +1062,15 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const topSpacer = Platform.OS === "ios" ? undefined : <HomeTopContentSpacer />;
 
+  const personalAgentCard =
+    props.personalAgent === null || hasSearchQuery ? null : (
+      <PersonalAgentCard entry={props.personalAgent} pane={primaryColumn ? "sidebar" : "screen"} />
+    );
+
   const listHeader = (
     <>
       {topSpacer}
+      {personalAgentCard}
       {Platform.OS === "ios" && workspace ? (
         <ThreadListFilters
           gutter={sidebarSurface ? 8 : 0}
@@ -1121,7 +1140,7 @@ export function HomeScreen(props: HomeScreenProps) {
       />
     );
 
-  if (Platform.OS === "android" && threadListItems.length === 0) {
+  if (Platform.OS === "android" && threadListItems.length === 0 && personalAgentCard === null) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface="screen">
