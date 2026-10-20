@@ -893,6 +893,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           <ComposerDictationError
             error={voiceInput.state.phase === "error" ? voiceInput.state.error : null}
             onDismiss={voiceInput.cancel}
+            failedRecording={voiceInput.failedRecording}
+            onRetry={() => void voiceInput.retryFailed()}
+            onDiscardFailed={voiceInput.discardFailed}
           />
           {isExpanded ? editingAttachments : null}
           {attachmentBlockReason !== null ? (

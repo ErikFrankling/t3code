@@ -352,7 +352,7 @@ describe("VoiceInputController", () => {
       await nextStart;
 
       expect(harness.commits).toEqual([]);
-      expect(harness.deleted).toEqual(["file:///voice.m4a"]);
+      expect(harness.deleted).toEqual([]);
       expect(harness.controller.currentState.phase).toBe("idle");
 
       expect(next.controller.currentState.phase).toBe("recording");
@@ -438,8 +438,8 @@ describe("VoiceInputController", () => {
     expect(harness.controller.currentState.error).toContain("draft changed");
   });
 
-  it("discards recorder errors and audio interruptions without transcribing", async () => {
-    const transcribe = vi.fn(async () => "ignored");
+  it("keeps the words of an interrupted recording: they go to the draft, not the chat", async () => {
+    const transcribe = vi.fn(async () => "kept");
     const preparationEntered = deferred<AbortSignal>();
     const harness = createHarness({
       getTranscriber: () => ({
@@ -459,10 +459,10 @@ describe("VoiceInputController", () => {
       url: "file:///voice.m4a",
     });
 
-    expect(harness.commits).toEqual([]);
-    expect(transcribe).not.toHaveBeenCalled();
-    expect(signal.aborted).toBe(true);
-    expect(harness.controller.currentState.error).toBe("Audio route changed");
-    expect(harness.deleted).toEqual(["file:///voice.m4a", "file:///reset-empty.m4a"]);
+    expect(transcribe).toHaveBeenCalledWith("file:///voice.m4a", expect.anything());
+    expect(signal.aborted).toBe(false);
+    expect(harness.commits).toEqual([{ text: "hello kept", selection: { start: 10, end: 10 } }]);
+    // Deleted only now that its words are in the draft.
+    expect(harness.deleted).toContain("file:///voice.m4a");
   });
 });

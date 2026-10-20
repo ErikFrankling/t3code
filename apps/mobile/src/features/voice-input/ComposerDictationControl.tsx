@@ -24,8 +24,11 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
+import * as Sharing from "expo-sharing";
+
 import { ComposerSurface } from "../../components/ComposerSurface";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+import * as Dialog from "../../components/ui/Dialog";
 import { AppText as Text } from "../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
@@ -442,20 +445,57 @@ function VoiceActionButton({
 export function ComposerDictationError(props: {
   readonly error: string | null;
   readonly onDismiss: () => void;
+  /** A recording kept from a failed stop (or from before the app closed). */
+  readonly failedRecording?: string | null;
+  readonly onRetry?: () => void;
+  readonly onDiscardFailed?: () => void;
 }) {
   const gt = useGT();
   if (!props.error) return null;
+  const failedRecording = props.failedRecording ?? null;
   return (
     <View className="min-w-0 flex-row items-center gap-2 px-4 py-3">
       <Text accessibilityRole="alert" className="min-w-0 flex-1 text-sm text-danger-foreground">
         {props.error}
       </Text>
+      {failedRecording ? (
+        <>
+          <ErrorAction label="Retry" onPress={() => props.onRetry?.()} />
+          <ErrorAction
+            label="Save"
+            onPress={() =>
+              void Sharing.shareAsync(failedRecording, {
+                mimeType: "audio/aac",
+                dialogTitle: "Save the recording",
+              }).catch(() => undefined)
+            }
+          />
+        </>
+      ) : null}
       <Pressable
-        accessibilityLabel={gt`Dismiss voice input error`}
+        accessibilityLabel={
+          failedRecording ? gt("Delete the kept recording") : gt("Dismiss voice input error")
+        }
         accessibilityRole="button"
         className="size-7 items-center justify-center active:opacity-70"
         hitSlop={8}
-        onPress={props.onDismiss}
+        onPress={
+          failedRecording
+            ? () =>
+                Dialog.alert(
+                  "Delete this recording?",
+                  "It was not sent. The audio will be gone from this phone. Retry puts its words in the text box; Save keeps the audio file.",
+                  [
+                    { text: "Keep", style: "cancel" },
+                    {
+                      text: "Delete",
+                      style: "destructive",
+                      onPress: () => props.onDiscardFailed?.(),
+                    },
+                  ],
+                )
+            : props.onDismiss
+        }
       >
         <SymbolView
           name="xmark"
@@ -520,7 +560,12 @@ export function ComposerDictationCancelAction(props: {
       size={props.size}
       accessibilityLabel={gt`Cancel dictation`}
       icon="xmark"
-      onPress={props.onCancel}
+      onPress={() =>
+        Dialog.alert("Discard this recording?", "What you said so far will be deleted.", [
+          { text: "Keep recording", style: "cancel" },
+          { text: "Discard", style: "destructive", onPress: props.onCancel },
+        ])
+      }
     />
   );
 }
@@ -644,5 +689,19 @@ export function ComposerDictationStartAction({
           : props.onStart
       }
     />
+  );
+}
+
+function ErrorAction(props: { readonly label: string; readonly onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.label}
+      hitSlop={6}
+      onPress={props.onPress}
+      className="rounded-full bg-subtle-strong px-3 py-1 active:opacity-70"
+    >
+      <Text className="text-sm font-t3-medium text-foreground">{props.label}</Text>
+    </Pressable>
   );
 }
