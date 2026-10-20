@@ -244,10 +244,12 @@ export const makeClaudeCredentialKey = Effect.fn("makeClaudeCredentialKey")(func
 
 export const makeClaudeContinuationGroupKey = Effect.fn("makeClaudeContinuationGroupKey")(
   function* (
-    config: Pick<ClaudeSettings, "homePath">,
+    config: Pick<ClaudeSettings, "homePath"> & Partial<Pick<ClaudeSettings, "sharedSessionGroup">>,
     environment?: NodeJS.ProcessEnv,
   ): Effect.fn.Return<string, never, Path.Path | FileSystem.FileSystem> {
     const fileSystem = yield* FileSystem.FileSystem;
+    const sharedSessionGroup = config.sharedSessionGroup?.trim();
+    if (sharedSessionGroup) return `claude:shared:${sharedSessionGroup}`;
     const path = yield* Path.Path;
     // Resuming needs only the session files, so instances whose homes or `projects` folders are linked
     // to one place can resume each other's sessions even when each keeps its own login.
