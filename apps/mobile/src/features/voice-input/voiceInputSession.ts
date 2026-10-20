@@ -194,6 +194,13 @@ export class VoiceInputSession {
     return true;
   }
 
+  /** Transcribes the kept recording of a failed stop into `target`'s draft. */
+  retryFailed(target: VoiceInputTarget): Promise<void> {
+    if (voiceInputBlocksSubmission(this.controller.currentState)) return Promise.resolve();
+    this.target = target;
+    return this.controller.retryFailed();
+  }
+
   start(target: VoiceInputTarget): Promise<void> {
     if (!this.dependencies.canStart()) return Promise.resolve();
     if (voiceInputBlocksSubmission(this.controller.currentState)) return Promise.resolve();
