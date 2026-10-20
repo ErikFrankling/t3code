@@ -73,6 +73,7 @@ import {
 import {
   AuthOrchestrationOperateScope,
   type ContextMenuSource,
+  PERSONAL_AGENT_THREAD_ID,
   type ScopedThreadRef,
   type ThreadGroup,
   type ThreadId,
@@ -768,6 +769,12 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     serverConfigs,
     connectedEnvironmentIds: input.connectedEnvironmentIds,
   });
+  // The personal agent always leads the pinned block, so it has no slot to drag to.
+  for (const thread of partition.visibleThreads) {
+    if (thread.id === PERSONAL_AGENT_THREAD_ID) {
+      draggableThreadKeys.delete(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)));
+    }
+  }
   return {
     pinnedThreads:
       optimisticDrop?.section !== "pinned" || optimisticDrop.order === null
@@ -4112,7 +4119,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      <SidebarChromeFooter />
+      <SidebarChromeFooter
+        personalAgentListed={pinnedThreads.some((thread) => thread.id === PERSONAL_AGENT_THREAD_ID)}
+      />
     </SidebarFolderDrop>
   );
 }
