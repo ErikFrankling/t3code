@@ -53,12 +53,12 @@ export function useVoiceInputController(input: {
     }, [input.hidden, input.ownerKey, session]),
   );
 
-  const start = useCallback(() => {
+  const target = useCallback(() => {
     const captured = latestInput.current;
     const { ownerKey } = captured;
-    if (!ownerKey || captured.disabled) return Promise.resolve();
+    if (!ownerKey || captured.disabled) return null;
     const ownsDraft = () => mounted.current && latestInput.current.ownerKey === ownerKey;
-    return session.start({
+    return {
       ...createVoiceInputTarget(
         ownerKey,
         captured.readDraftMessage,
@@ -107,11 +107,25 @@ export function useVoiceInputController(input: {
         rootNavigationRef.dispatch(StackActions.push(route.name, params));
       },
       ...(captured.dictation ? { dictation: captured.dictation } : {}),
-    });
-  }, [route.key, route.name, route.params, session]);
+    };
+  }, [route.key, route.name, route.params]);
+  const start = useCallback(() => {
+    const next = target();
+    return next ? session.start(next) : Promise.resolve();
+  }, [session, target]);
+  // A recording kept from a failed stop or from before the app closed: Retry
+  // transcribes it into this composer's draft; discarding needs a confirmation.
+  const retryFailed = useCallback(() => {
+    const next = target();
+    return next ? session.retryFailed(next) : Promise.resolve();
+  }, [session, target]);
+  const discardFailed = useCallback(() => session.controller.discardFailed(), [session]);
+  const cancelAndDelete = useCallback(() => session.controller.cancelAndDelete(), [session]);
   const owns = global.ownerKey === input.ownerKey;
   const globalNote = !global.ownerFocused && global.state.errorCode === "no-speech";
-  const state = owns && !globalNote ? global.state : IDLE_STATE;
+  // A kept recording found at launch belongs to no composer yet: every composer shows it.
+  const unowned = global.ownerKey === null && global.state.phase === "error";
+  const state = (owns && !globalNote) || unowned ? global.state : IDLE_STATE;
   const isBusy = voiceInputBlocksSubmission(state);
   const isAvailable = isBusy || (global.isAvailable && !global.isBusy);
   const micVisible = isAvailable && !isBusy && input.ownerKey !== null && !input.hidden;
@@ -135,6 +149,10 @@ export function useVoiceInputController(input: {
     freezesEditor: isBusy,
     blocksSubmission: isBusy,
     start,
+    retryFailed,
+    discardFailed,
+    cancelAndDelete,
+    failedRecording: session.controller.failedRecording,
     stop: global.stop,
     cancel: global.cancel,
     discard: useCallback(() => session.cancel(input.ownerKey), [session, input.ownerKey]),
