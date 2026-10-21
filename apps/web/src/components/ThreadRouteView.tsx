@@ -17,11 +17,18 @@ import { useEffect, useState } from "react";
 import ChatView from "./ChatView";
 import { PoppedOutThreadState } from "./ThreadPopoutHost";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
+<<<<<<< HEAD
 import {
   BackgroundThreadContext,
   HiddenThreadContext,
   useDeferredBackgroundInert,
 } from "./chat/backgroundThread";
+||||||| parent of 267e39f5ff6 (feat: a Needs you list beside the personal agent, on web and Android)
+import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
+=======
+import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
+import { NeedsYouPanel } from "./chat/NeedsYouPanel";
+>>>>>>> 267e39f5ff6 (feat: a Needs you list beside the personal agent, on web and Android)
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
@@ -29,7 +36,11 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { isElectron } from "../env";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { useThreadPopout } from "../threadPopoutStore";
-import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
+import {
+  useAnyEnvironmentHiding,
+  useQuietThreadShell,
+  useServerConfigs,
+} from "../state/entities";
 import { environmentUnreachableAtom } from "../state/presentation";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { serverEnvironment } from "../state/server";
@@ -42,6 +53,7 @@ import {
   type ThreadRouteRenderState,
   type ThreadRouteTarget,
 } from "../threadRoutes";
+import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 const NO_THREAD = Atom.make(undefined);
 
@@ -246,6 +258,16 @@ export function ThreadRouteView({
     }
   }, [background, bootstrapComplete, navigate, navigating, renderState, target]);
 
+  // The personal agent's chat gets the Needs you list beside it.
+  const serverConfigs = useServerConfigs();
+  const needsYouEnvironmentId =
+    target.kind === "server" &&
+    target.threadRef.threadId === PERSONAL_AGENT_THREAD_ID &&
+    serverConfigs.get(target.threadRef.environmentId)?.environment.capabilities.attentionItems ===
+      true
+      ? target.threadRef.environmentId
+      : null;
+
   let view: React.ReactNode = null;
   let redirect: React.ReactNode = null;
   if (target.kind === "draft") {
@@ -335,7 +357,16 @@ export function ThreadRouteView({
       inert={inert}
     >
       <BackgroundThreadContext value={background}>
-        <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
+        <HiddenThreadContext value={background}>
+          {view !== null && needsYouEnvironmentId !== null ? (
+            <div className="flex h-full min-h-0">
+              <div className="flex min-w-0 flex-1 flex-col">{view}</div>
+              <NeedsYouPanel environmentId={needsYouEnvironmentId} />
+            </div>
+          ) : (
+            view
+          )}
+        </HiddenThreadContext>
       </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>
