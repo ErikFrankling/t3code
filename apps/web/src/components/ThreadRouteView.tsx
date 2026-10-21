@@ -17,18 +17,12 @@ import { useEffect, useState } from "react";
 import ChatView from "./ChatView";
 import { PoppedOutThreadState } from "./ThreadPopoutHost";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
-<<<<<<< HEAD
 import {
   BackgroundThreadContext,
   HiddenThreadContext,
   useDeferredBackgroundInert,
 } from "./chat/backgroundThread";
-||||||| parent of 267e39f5ff6 (feat: a Needs you list beside the personal agent, on web and Android)
-import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
-=======
-import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
 import { NeedsYouPanel } from "./chat/NeedsYouPanel";
->>>>>>> 267e39f5ff6 (feat: a Needs you list beside the personal agent, on web and Android)
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
