@@ -1,7 +1,10 @@
 import * as WorktreeBranchSync from "./WorktreeBranchSync.ts";
 import * as GuestShareService from "../guest/GuestShareService.ts";
 import * as UsageLimitRecoveryWorker from "./UsageLimitRecoveryWorker.ts";
+import * as UsageLimitFailover from "./UsageLimitFailover.ts";
+import * as ProviderInstanceLimits from "./ProviderInstanceLimits.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
+import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as GitVcsDriver from "../vcs/GitVcsDriver.ts";
 import * as OrchestrationCommandReceipts from "../persistence/OrchestrationCommandReceipts.ts";
@@ -239,6 +242,8 @@ const layerOrchestratorProvided = Orchestrator.layer.pipe(
       ProviderSwitchService.layer,
       layerRunExecutionServiceProvided,
       ThreadForkService.layer,
+      // Same layer reference as the failover reactor, so both see one limits state.
+      ProviderInstanceLimits.limitsLayer,
     ),
   ),
 );
@@ -384,6 +389,11 @@ const layerMcpSignInProvided = McpSignIn.layer.pipe(
   ),
 );
 
+// The provider adapter registry comes from `layerLeaves`, like the orchestrator's.
+const layerUsageLimitFailoverProvided = UsageLimitFailover.layer.pipe(
+  Layer.provide(Layer.mergeAll(layerOrchestratorProvided, ProviderInstanceLimits.limitsLayer)),
+);
+
 /**
  * The orchestration graph over the services it reads and drives but does not own: provider
  * adapters and their continuation queue, runtime policy, projections, command output, text
@@ -391,6 +401,8 @@ const layerMcpSignInProvided = McpSignIn.layer.pipe(
  * Production provides them with `layerLeaves`; tests provide their own, so both run this graph.
  */
 export const layerCore = Layer.mergeAll(
+  layerUsageLimitFailoverProvided,
+  ProviderInstanceLimits.limitsLayer,
   layerOrchestratorProvided,
   layerMcpAppRequestsProvided,
   layerMcpSignInProvided,
@@ -436,6 +448,12 @@ export const layerProduction = Layer.mergeAll(
   UsageLimitRecoveryWorker.layer.pipe(
     Layer.provide(Layer.merge(layerThreadManagementProvided, layerOrchestratorProvided)),
   ),
+  Layer.effectDiscard(
+    Effect.gen(function* () {
+      const reactor = yield* UsageLimitFailover.UsageLimitFailoverReactor;
+      yield* reactor.start();
+    }),
+  ).pipe(Layer.provide(layerUsageLimitFailoverProvided)),
   layerAgentSessionScannerProvided,
   layerAgentSessionImporterProvided,
   EffectOutbox.layerPruneWorker.pipe(Layer.provide(EffectOutbox.layer)),
