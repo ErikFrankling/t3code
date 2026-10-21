@@ -506,6 +506,15 @@ import {
   HomeWidgetListResult,
 } from "./homeWidget.ts";
 import {
+  AttentionItemDismissInput,
+  AttentionItemDismissResult,
+  AttentionItemError,
+  AttentionItemListInput,
+  AttentionItemListResult,
+  AttentionItemResult,
+  AttentionItemSetDoneInput,
+} from "./attention.ts";
+import {
   SecretRequestAnswerInput,
   SecretRequestError,
   SecretStorePastedInput,
@@ -740,6 +749,9 @@ export const WS_METHODS = {
   guestShareCreate: "guestShare.create",
   scheduledTasksListWebhookDeliveries: "scheduledTasks.listWebhookDeliveries",
   scheduledTasksGetWebhookDelivery: "scheduledTasks.getWebhookDelivery",
+  attentionItemsSubscribe: "attentionItems.subscribe",
+  attentionItemsSetDone: "attentionItems.setDone",
+  attentionItemsDismiss: "attentionItems.dismiss",
 
   cloudGetRelayClientStatus: "cloud.getRelayClientStatus",
   cloudInstallRelayClient: "cloud.installRelayClient",
@@ -2753,6 +2765,25 @@ const WsHomeWidgetsApplyEditsRpc = Rpc.make(WS_METHODS.homeWidgetsApplyEdits, {
   error: Schema.Union([HomeWidgetError, EnvironmentAuthorizationError]),
 });
 
+const WsAttentionItemsSubscribeRpc = Rpc.make(WS_METHODS.attentionItemsSubscribe, {
+  payload: AttentionItemListInput,
+  success: AttentionItemListResult,
+  error: Schema.Union([AttentionItemError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsAttentionItemsSetDoneRpc = Rpc.make(WS_METHODS.attentionItemsSetDone, {
+  payload: AttentionItemSetDoneInput,
+  success: AttentionItemResult,
+  error: Schema.Union([AttentionItemError, EnvironmentAuthorizationError]),
+});
+
+const WsAttentionItemsDismissRpc = Rpc.make(WS_METHODS.attentionItemsDismiss, {
+  payload: AttentionItemDismissInput,
+  success: AttentionItemDismissResult,
+  error: Schema.Union([AttentionItemError, EnvironmentAuthorizationError]),
+});
+
 const WsGuestShareCreateRpc = Rpc.make(WS_METHODS.guestShareCreate, {
   payload: GuestShareCreateInput,
   success: GuestShareCreateResult,
@@ -2928,6 +2959,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsAgentFeedbackAnswerRequestRpc,
   WsScheduledTasksListWebhookDeliveriesRpc,
   WsScheduledTasksGetWebhookDeliveryRpc,
+  WsAttentionItemsSubscribeRpc,
+  WsAttentionItemsSetDoneRpc,
+  WsAttentionItemsDismissRpc,
   WsServerReportClientActivityRpc,
   WsCloudGetRelayClientStatusRpc,
   WsCloudInstallRelayClientRpc,
