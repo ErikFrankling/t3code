@@ -216,6 +216,11 @@ import {
   resolveClaudeHomePath,
 } from "../../provider/Drivers/ClaudeHome.ts";
 import {
+  registerClaudeConfigDir,
+  registeredClaudeConfigDirs,
+  syncClaudeSessionTranscript,
+} from "../../provider/Drivers/ClaudeSessionTranscripts.ts";
+import {
   BUNDLED_CLAUDE_MODEL_CATALOG,
   resolveClaudeCatalogContextWindowTokens,
   type ClaudeModelCatalog,
@@ -6350,6 +6355,8 @@ export interface ClaudeAdapterV2Options {
   readonly random: SecureRandom.SecureRandom["Service"];
   readonly idAllocator: IdAllocator.IdAllocatorV2["Service"];
   readonly queryRunner: ClaudeAgentSdkQueryRunnerShape;
+  /** This instance's CLAUDE_CONFIG_DIR; resumes first pull the newest transcript into it. */
+  readonly configDir?: string;
   readonly scopedLimitNames?: Ref.Ref<ClaudeScopedLimitNames>;
   readonly onUsageLimits?: ManagedServerProvider["applyUsageLimits"];
   /**
@@ -16491,6 +16498,8 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
     );
     const claudeEnvironment = yield* makeClaudeEnvironment(config, baseEnvironment);
     const path = yield* Path.Path;
+    const configDir = yield* resolveClaudeHomePath(config, baseEnvironment);
+    registerClaudeConfigDir(configDir);
     const random = yield* SecureRandom.SecureRandom;
     const binaryPath = yield* resolveClaudeSdkExecutablePath(
       expandHomePath(config.binaryPath, yield* HostProcess.HomeDirectory),
@@ -16506,6 +16515,7 @@ export const createClaudeAdapterV2 = Effect.fn("ClaudeAdapterV2Driver.create")(
       random,
       idAllocator,
       queryRunner,
+      configDir,
       continuationRequests,
       installationGate,
       ...hooks,
