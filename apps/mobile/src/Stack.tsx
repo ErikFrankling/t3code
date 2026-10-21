@@ -82,6 +82,8 @@ import {
   FullscreenThreadRouteScreen,
   ThreadRouteScreen,
 } from "./features/threads/ThreadRouteScreen";
+import { AttentionSheet } from "./features/attention/AttentionSheet";
+import { ThreadRouteScreen } from "./features/threads/ThreadRouteScreen";
 import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScreen";
 import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
 import { WelcomeRouteScreen } from "./features/connection/WelcomeRouteScreen";
@@ -832,6 +834,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
     ThreadGroupEdit: createNativeStackScreen({
       screen: ThreadGroupEditSheet,
       options: sheetRoute({ detent: 0.82, itemStyle: "editor" }),
+    }),
+    Attention: createNativeStackScreen({
+      screen: AttentionSheet,
+      options: sheetRoute({ detent: 0.65, maxDetent: 0.95, header: "none" }),
     }),
     ThreadAgents: createNativeStackScreen({
       screen: ThreadAgentsSheet,
