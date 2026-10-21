@@ -841,7 +841,9 @@ const RootStackConfig = createWorkspaceStackNavigator({
     }),
     Attention: createNativeStackScreen({
       screen: AttentionSheet,
-      options: sheetRoute({ detent: 0.65, maxDetent: 0.95, header: "none" }),
+      // An Android form sheet takes the vertical drag, so a long list in it
+      // never scrolls. The lists open as a full screen there instead.
+      options: sheetRoute({ header: "none", detent: 0.65, maxDetent: 0.95, android: "card" }),
     }),
     ThreadAgents: createNativeStackScreen({
       screen: ThreadAgentsSheet,
