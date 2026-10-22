@@ -121,6 +121,10 @@ export function useVoiceInputController(input: {
   }, [session, target]);
   const discardFailed = useCallback(() => session.controller.discardFailed(), [session]);
   const cancelAndDelete = useCallback(() => session.controller.cancelAndDelete(), [session]);
+  const pause = useCallback(() => session.controller.pause(), [session]);
+  const resume = useCallback(() => session.controller.resume(), [session]);
+  // Edit: the words go into the text box instead of being sent.
+  const stopToDraft = useCallback(() => session.controller.stopToDraft(), [session]);
   const owns = global.ownerKey === input.ownerKey;
   const globalNote = !global.ownerFocused && global.state.errorCode === "no-speech";
   // A kept recording found at launch belongs to no composer yet: every composer shows it.
@@ -154,6 +158,10 @@ export function useVoiceInputController(input: {
     cancelAndDelete,
     failedRecording: session.controller.failedRecording,
     stop: global.stop,
+    stopToDraft,
+    pause,
+    resume,
+    canPause: session.controller.canPause,
     cancel: global.cancel,
     discard: useCallback(() => session.cancel(input.ownerKey), [session, input.ownerKey]),
     sendPending:
