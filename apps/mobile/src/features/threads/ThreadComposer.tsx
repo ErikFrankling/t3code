@@ -154,6 +154,7 @@ import {
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { rawAudioChoiceAtom } from "../voice-input/VoiceInputProvider";
 import { DictationLivePreview } from "../voice-input/DictationLivePreview";
+import { DictationScreen } from "../voice-input/DictationScreen";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
 import { attachVoiceRecording } from "../voice-input/rawAudio";
 import { hasEnvironmentVoiceCapture } from "../voice-input/voiceDestination";
@@ -1117,6 +1118,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         ) : null}
 
         <DictationLivePreview ownerKey={composerDraftKey} />
+        <DictationScreen ownerKey={composerDraftKey} voiceInput={voiceInput} />
         <ComposerSurface
           animateLayout={false}
           style={{
