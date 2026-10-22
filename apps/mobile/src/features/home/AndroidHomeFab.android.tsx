@@ -1,9 +1,10 @@
-import { use, useCallback, useRef, useState, type ComponentProps } from "react";
+import { use, useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import {
   useWindowDimensions,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ViewInstance,
 } from "react-native";
 import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 import { ScrollComposeButton } from "../../components/ScrollComposeButton.android";
@@ -31,6 +32,7 @@ import {
   useAppearancePreferences,
   useAndroidFloatingTabs,
 } from "../settings/appearance/AppearancePreferencesProvider";
+import { setFloatingButtonTop } from "../voice-input/floatingClearance";
 
 export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidHomeFabLayout>) {
   const floatingTabsEnabled = useAndroidFloatingTabs();
@@ -51,6 +53,7 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
   const workspace = useWorkspaceTabControls();
   const keyboardVisible = useSoftKeyboardShowing();
   const scrollState = useRef({ anchor: 0, expanded: true });
+  const fabRef = useRef<ViewInstance>(null);
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
     const next = updateFabScroll(
@@ -100,6 +103,10 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
           ? { ...insets, bottom: Math.max(insets.bottom, fabPosition.bottom + size) }
           : insets
       : insets;
+  useEffect(() => {
+    if (!showFab) setFloatingButtonTop(null);
+    return () => setFloatingButtonTop(null);
+  }, [showFab]);
 
   // Remount only the FAB when its font or pane changes to clear the cached expanded width.
   // Floating navigation shares this row; Material split views put New thread in the rail.
@@ -115,18 +122,24 @@ export function AndroidHomeFabLayout(props: ComponentProps<typeof SharedAndroidH
         </FabScrollContext>
       </WorkspaceTabsContext>
       {showFab ? (
-        <ScrollComposeButton
-          key={`${appearance.baseFontSize}:${fontScale}:${floatingWidth}`}
-          size={size}
-          expanded={floatingTabsEnabled ? false : expanded}
-          onPress={props.onStartNewTask}
+        // The wrapper reports where the button is, so the dictation pill stays above it.
+        <View
+          ref={fabRef}
           className="absolute"
           style={
             floatingTabsEnabled
               ? floatingTabsComposePosition(insets.bottom, size, props.paneWidth)
               : fabPosition
           }
-        />
+          onLayout={() => fabRef.current?.measureInWindow((_x, y) => setFloatingButtonTop(y))}
+        >
+          <ScrollComposeButton
+            key={`${appearance.baseFontSize}:${fontScale}:${floatingWidth}`}
+            size={size}
+            expanded={floatingTabsEnabled ? false : expanded}
+            onPress={props.onStartNewTask}
+          />
+        </View>
       ) : null}
     </View>
   );
