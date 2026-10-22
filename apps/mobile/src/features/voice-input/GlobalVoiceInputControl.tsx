@@ -23,17 +23,23 @@ import { resolveVoiceComposerPresentation } from "./voiceInputPresentation";
 
 const PILL_HEIGHT = 36;
 const ERROR_MAX_WIDTH = 280;
-// An error is a sentence ("A recording was kept and not sent yet."): two lines.
+// An error is a sentence ("No speech was detected."): give it two lines.
 const ERROR_PILL_HEIGHT = 52;
+// Material's 16dp margin, as the New thread button: a pill flush with the edge
+// looked cut off.
+const EDGE_MARGIN = 16;
 const IOS_BOTTOM_CHROME_CLEARANCE = 64;
 const ENTERING = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
 
 export function GlobalVoiceInputControl(props: { readonly children: ReactNode }) {
   const voice = useGlobalVoiceInput();
   const resolveMessage = useMessages();
+  // Hidden where a composer already shows it: the owning draft's, or, for a
+  // recording kept without one (the app was killed), any open composer.
+  const shownInComposer = voice.ownerKey ? voice.ownerFocused : voice.focusedOwners.size > 0;
   const visible =
     resolveVoiceComposerPresentation(voice.state, resolveMessage).statusLabel !== null &&
-    !voice.ownerFocused;
+    !shownInComposer;
   const pill = visible ? <EdgeDictationPill /> : null;
   return (
     <>
@@ -105,10 +111,10 @@ function EdgeDictationPill() {
     >
       <Animated.View
         entering={ENTERING}
-        className="absolute flex-row items-center gap-1 overflow-hidden rounded-l-full border border-r-0 border-border bg-card pl-1 pr-1.5 shadow-md shadow-black/10"
+        className="absolute flex-row items-center gap-1 overflow-hidden rounded-full border border-border bg-card pl-1 pr-1.5 shadow-md shadow-black/10"
         style={{
           bottom,
-          right: insets.right,
+          right: insets.right + EDGE_MARGIN,
           height: isError ? ERROR_PILL_HEIGHT : PILL_HEIGHT,
           ...(isError
             ? { width: Math.min(width - insets.left - insets.right - 32, ERROR_MAX_WIDTH) }
