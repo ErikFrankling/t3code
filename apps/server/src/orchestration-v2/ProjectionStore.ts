@@ -249,6 +249,7 @@ export type ProjectionStoreV2Error = typeof ProjectionStoreV2Error.Type;
 
 export type ProjectionRecoveryKind =
   | "queued-runs"
+  | "pending-requests"
   | "runtime"
   | "restart-continuations"
   | "subagent-results"
@@ -8242,6 +8243,11 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
                       OR (item.type = 'notification' AND json_extract(item.payload_json, '$.source.kind') = 'system' AND json_extract(item.payload_json, '$.source.launchedThreadId') IS NOT NULL)
                       OR (item.type = 'notification' AND json_extract(item.payload_json, '$.source.kind') = 'delegated_task' AND json_extract(item.payload_json, '$.outcome') <> 'updated')
                     ELSE 0 END
+              `;
+            case "pending-requests":
+              return sql`
+                SELECT thread_id FROM orchestration_v2_projection_runtime_requests
+                WHERE status = 'pending'
               `;
             case "delegated-completions":
               return sql`
