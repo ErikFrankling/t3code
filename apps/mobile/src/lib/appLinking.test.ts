@@ -8,9 +8,10 @@ import {
   findLinkedRoute,
   findStackRoute,
   restoreDraftLinkState,
-  shouldHandleAppLink,
   takeCachedAndroidNotificationPath,
   updateLinkedRoute,
+  rewriteDictateLink,
+  shouldHandleAppLink,
 } from "./appLinking";
 
 describe("shouldHandleAppLink", () => {
@@ -295,5 +296,22 @@ describe("findStackRoute", () => {
       routeKey: "new-task",
       focused: true,
     });
+  });
+});
+
+describe("rewriteDictateLink", () => {
+  it("turns the dictate segment into the intent param", () => {
+    expect(rewriteDictateLink("threads/env-1/thread-1/dictate")).toBe(
+      "threads/env-1/thread-1?intent=dictate",
+    );
+    expect(rewriteDictateLink("/threads/env-1/thread-1/dictate/")).toBe(
+      "/threads/env-1/thread-1?intent=dictate",
+    );
+  });
+
+  it("leaves other links alone", () => {
+    expect(rewriteDictateLink("threads/env-1/thread-1")).toBe("threads/env-1/thread-1");
+    expect(rewriteDictateLink("threads/env-1/dictate")).toBe("threads/env-1/dictate");
+    expect(rewriteDictateLink("new/draft?prompt=x")).toBe("new/draft?prompt=x");
   });
 });
