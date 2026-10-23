@@ -82,6 +82,7 @@ import * as ThreadManagement from "./ThreadManagementService.ts";
 import { isWithinRoot } from "../workspace/KnownWorkspaces.ts";
 import * as TaskFolders from "../workspace/TaskFolders.ts";
 import { withWorkspaceLease } from "../workspace/workspaceLease.ts";
+import type { InputSource } from "@t3tools/contracts/inputSource";
 
 // The agent waits for its branch name; a rate-limited provider would hold it for minutes.
 const BRANCH_NAME_TIMEOUT = "20 seconds";
@@ -107,6 +108,7 @@ export interface ThreadLaunchInitialMessage {
   readonly scheduledTaskId?: ScheduledTaskId;
   readonly senderThreadId?: ThreadId;
   readonly linkedSender?: OrchestrationV2LinkedSender;
+  readonly inputSource?: InputSource;
   readonly text: string;
   readonly attachments: ReadonlyArray<ChatAttachment>;
   readonly context?:
@@ -1703,6 +1705,9 @@ const make = Effect.gen(function* () {
               ...(input.initialMessage.linkedSender === undefined
                 ? {}
                 : { linkedSender: input.initialMessage.linkedSender }),
+              ...(input.initialMessage.inputSource === undefined
+                ? {}
+                : { inputSource: input.initialMessage.inputSource }),
               attachments: input.initialMessage.attachments,
               ...(input.initialMessage.context ? { context: input.initialMessage.context } : {}),
               ...(input.initialMessage.outputSchema === undefined

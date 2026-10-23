@@ -458,6 +458,7 @@ import {
 } from "./threadFeedEndFollow";
 import { useMessageTimeFormatter } from "./useMessageTimeFormatter";
 import { perfProbe, type PerfProbe } from "../development/perf-probe-hooks";
+import { describeInputSource } from "@t3tools/contracts/inputSource";
 
 // iOS interactive dismissal starts only once the finger reaches the keyboard, below the floating
 // composer, so a drag toward older messages dismisses it explicitly.
@@ -2717,6 +2718,11 @@ function renderFeedEntry(
     const isUser = message.role === "user";
     const presentation = resolveUserMessagePresentation(message);
     const styles = isUser ? markdownStyles.user : markdownStyles.assistant;
+    // Fork: a user message shows how it was entered beside its time.
+    const userTimeLabel =
+      isUser && message.inputSource
+        ? `${props.formatMessageTime(message.createdAt)} · ${describeInputSource(message.inputSource)}`
+        : props.formatMessageTime(message.createdAt);
     const attachments = message.attachments ?? [];
     const pendingAttachments = entry.pendingMessage?.attachments ?? [];
     const renderedText = isUser
@@ -3142,7 +3148,7 @@ function renderFeedEntry(
                 !entry.acknowledged &&
                 entry.id !== props.pendingFoldMessageId
                   ? m(msg({ context: "message not yet sent" })`Pending`)
-                  : props.formatMessageTime(message.createdAt)}
+                  : userTimeLabel}
               </Text>
               {props.onEditPendingMessage !== null &&
               entry.pendingMessage &&

@@ -7,6 +7,7 @@ import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { findRevealRef } from "./markdownFindContext";
 import {
+  describeInputSource,
   type EnvironmentId,
   type MessageId,
   type ScheduledTaskId,
@@ -1091,6 +1092,11 @@ function UserTimelineRow({
         floatActions ? "flex-wrap" : "shrink-0",
       )}
     >
+      {row.message.inputSource ? (
+        <span className="text-muted-foreground text-xs">
+          {describeInputSource(row.message.inputSource)}
+        </span>
+      ) : null}
       <SharedTooltipTrigger
         render={<p className="text-muted-foreground text-xs tabular-nums" />}
         label={formatChatTimestampTooltip(row.message.createdAt, ctx.timestampFormat, m)}

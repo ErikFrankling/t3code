@@ -186,6 +186,7 @@ import type { useUsageLimitsPanel } from "./useUsageLimitsPanel";
 import type { useWorktreeSetup } from "./useWorktreeSetup";
 import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
 import { dictationMarker } from "@t3tools/contracts/dictation";
+import { inputSourceFor, useInputDevice } from "../../inputSource";
 
 const ENVIRONMENT_UNAVAILABLE_SEND_TOAST_TRAIL_SIZE = 3;
 
@@ -423,6 +424,7 @@ export function useComposerSend(input: ComposerSendInput) {
   const handleNewThread = useNewThreadHandler();
   const navigate = useNavigate();
   const clientSettingsHydrated = useClientSettingsHydrated();
+  const inputDevice = useInputDevice();
   const startThreadTurn = useOrchestrationCommand(startComposerTurn, {
     reportFailure: false,
   });
@@ -1743,6 +1745,7 @@ export function useComposerSend(input: ComposerSendInput) {
       const launch = startThreadTurn({
         environmentId,
         input: {
+          inputSource: inputSourceFor({ device: inputDevice, dictated: dictation !== undefined }),
           ...(dictation
             ? {
                 commandId: CommandId.make(dictation.id),
