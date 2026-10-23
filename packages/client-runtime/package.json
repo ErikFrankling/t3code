@@ -256,6 +256,10 @@
       "types": "./src/readAloudBriefing.ts",
       "default": "./src/readAloudBriefing.ts"
     },
+    "./activity-log": {
+      "types": "./src/activityLog.ts",
+      "default": "./src/activityLog.ts"
+    },
     "./voice-loop": {
       "types": "./src/voiceLoop.ts",
       "default": "./src/voiceLoop.ts"

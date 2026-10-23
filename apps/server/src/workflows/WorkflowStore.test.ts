@@ -11,16 +11,16 @@ import * as SqlClient from "effect/sql/SqlClient";
 import * as Statement from "effect/sql/Statement";
 import * as TestClock from "effect/testing/TestClock";
 
-import WorkflowsMigration from "../persistence/Migrations/110_Workflows.ts";
-import WorkflowSkippedRunsMigration from "../persistence/Migrations/113_WorkflowSkippedRuns.ts";
-import WorkflowRunIndexesMigration from "../persistence/Migrations/114_WorkflowRunIndexes.ts";
-import WorkflowRunTagsMigration from "../persistence/Migrations/115_WorkflowRunTags.ts";
-import WorkflowMailSenderMigration from "../persistence/Migrations/117_WorkflowMailSender.ts";
-import WorkflowPoolsMigration from "../persistence/Migrations/118_WorkflowPools.ts";
-import WorkflowRunSubjectMigration from "../persistence/Migrations/119_WorkflowRunSubject.ts";
-import WorkflowOpenedRunReceiptsMigration from "../persistence/Migrations/122_WorkflowOpenedRunReceipts.ts";
-import WorkflowRunTagIndexMigration from "../persistence/Migrations/123_WorkflowRunTagIndex.ts";
-import WorkflowRunResultPreviewsMigration from "../persistence/Migrations/131_WorkflowRunResultPreviews.ts";
+import WorkflowsMigration from "../persistence/Migrations/112_Workflows.ts";
+import WorkflowSkippedRunsMigration from "../persistence/Migrations/115_WorkflowSkippedRuns.ts";
+import WorkflowRunIndexesMigration from "../persistence/Migrations/116_WorkflowRunIndexes.ts";
+import WorkflowRunTagsMigration from "../persistence/Migrations/117_WorkflowRunTags.ts";
+import WorkflowMailSenderMigration from "../persistence/Migrations/119_WorkflowMailSender.ts";
+import WorkflowPoolsMigration from "../persistence/Migrations/120_WorkflowPools.ts";
+import WorkflowRunSubjectMigration from "../persistence/Migrations/121_WorkflowRunSubject.ts";
+import WorkflowOpenedRunReceiptsMigration from "../persistence/Migrations/123_WorkflowOpenedRunReceipts.ts";
+import WorkflowRunTagIndexMigration from "../persistence/Migrations/124_WorkflowRunTagIndex.ts";
+import WorkflowRunResultPreviewsMigration from "../persistence/Migrations/132_WorkflowRunResultPreviews.ts";
 import * as MilestoneHub from "../milestones/MilestoneHub.ts";
 import * as WorkflowStore from "./WorkflowStore.ts";
 
