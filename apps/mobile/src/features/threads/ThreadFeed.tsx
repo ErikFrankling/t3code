@@ -82,6 +82,7 @@ import {
   AuthFilesystemReadScope,
   idleCompactionOf,
   isOrchestrationV2WorkActive,
+  describeInputSource,
   type OrchestrationMessageContext,
   ThreadId,
   type ChatAttachment,
@@ -2428,6 +2429,11 @@ function renderFeedEntry(
     const presentation = resolveUserMessagePresentation(message);
     const renderedText = presentation.text;
     const styles = isUser ? markdownStyles.user : markdownStyles.assistant;
+    // Fork: a user message shows how it was entered beside its time.
+    const userTimeLabel =
+      isUser && message.inputSource
+        ? `${props.formatMessageTime(message.createdAt)} · ${describeInputSource(message.inputSource)}`
+        : props.formatMessageTime(message.createdAt);
     const attachments = message.attachments ?? [];
     const hasReviewCommentContext = presentation.text.includes("<review_comment");
     // Android does not reposition children after maxWidth clamps bubbles; definite width prevents wide-block overlap.
@@ -2788,7 +2794,7 @@ function renderFeedEntry(
                 !entry.acknowledged &&
                 entry.id !== props.pendingFoldMessageId
                   ? m(msg({ context: "message not yet sent" })`Pending`)
-                  : props.formatMessageTime(message.createdAt)}
+                  : userTimeLabel}
               </Text>
               {props.onEditPendingMessage !== null &&
               entry.pendingMessage &&
