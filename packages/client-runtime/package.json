@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./activity-log": "./src/activityLog.ts",
     "./commitment-proof": "./src/commitmentProof.ts",
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
