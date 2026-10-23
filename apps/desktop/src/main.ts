@@ -41,6 +41,7 @@ import * as DesktopConnectionCatalogStore from "./app/DesktopConnectionCatalogSt
 import * as DesktopClerk from "./app/DesktopClerk.ts";
 import * as DesktopCustomFrontend from "./app/DesktopCustomFrontend.ts";
 import * as DesktopCliCommand from "./app/DesktopCliCommand.ts";
+import * as DesktopDictation from "./app/DesktopDictation.ts";
 import * as DesktopApplicationMenu from "./window/DesktopApplicationMenu.ts";
 import * as DesktopAssets from "./app/DesktopAssets.ts";
 import * as DesktopClockFormat from "./app/DesktopClockFormat.ts";
@@ -199,6 +200,8 @@ const layerDesktopAppActivation = DesktopAppActivation.layer.pipe(
   Layer.provide(layerDesktopWindow),
   // Merged: the IPC handlers reach the speak-reply window too.
   Layer.provideMerge(layerSpeakReplyWindow),
+  // Merged: the dictation report IPC handler reaches it too.
+  Layer.provideMerge(DesktopDictation.layer),
 );
 
 const layerDesktopBackend = DesktopBackendPool.layer.pipe(
