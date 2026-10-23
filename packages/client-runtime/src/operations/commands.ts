@@ -240,6 +240,8 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
   readonly freshContext?: boolean;
   /** Defaults to true. Callers with their own retry queue opt out so a dead socket fails fast. */
   readonly resendAfterSocketLoss?: boolean;
+  /** Which device and input method wrote the message; the agent is told, the chat is not. */
+  readonly inputSource?: import("@t3tools/contracts").InputSource;
   /**
    * Resends a send whose reply was lost on every new socket until the server answers, for a
    * caller that cannot otherwise learn whether it landed. Stops when the connection stops trying.
@@ -951,6 +953,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         messageId: input.message.messageId,
         text: input.message.text,
         ...(context ? { context } : {}),
+        ...(input.inputSource ? { inputSource: input.inputSource } : {}),
         attachments,
       },
     } satisfies OrchestrationV2ThreadLaunchInput;
@@ -988,6 +991,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         ...(input.message.idleCompaction === undefined
           ? {}
           : { idleCompaction: input.message.idleCompaction }),
+        ...(input.inputSource ? { inputSource: input.inputSource } : {}),
         attachments,
         // The personal agent keeps its name; its first message is not a topic.
         ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
@@ -1031,6 +1035,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       ...(input.message.idleCompaction === undefined
         ? {}
         : { idleCompaction: input.message.idleCompaction }),
+      ...(input.inputSource ? { inputSource: input.inputSource } : {}),
       attachments,
       // The personal agent keeps its name; its first message is not a topic.
       ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
