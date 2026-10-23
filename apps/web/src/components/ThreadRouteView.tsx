@@ -18,18 +18,12 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "
 import { SidebarInset } from "./ui/sidebar";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
-<<<<<<< HEAD
 import { useThreadPopout } from "../threadPopoutStore";
-import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
-||||||| parent of f114f996ee9 (feat: a Needs you list beside the personal agent, on web and Android)
-import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
-=======
 import {
   useAnyEnvironmentHiding,
   useQuietThreadShell,
   useServerConfigs,
 } from "../state/entities";
->>>>>>> f114f996ee9 (feat: a Needs you list beside the personal agent, on web and Android)
 import { environmentUnreachableAtom } from "../state/presentation";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { useEnvironmentShellStatus } from "../state/shell";
