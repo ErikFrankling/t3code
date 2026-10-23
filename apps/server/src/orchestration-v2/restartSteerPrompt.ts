@@ -1,6 +1,7 @@
 import {
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2RunAttempt,
+  withInputSourceHeader,
   withMessageSenderNote,
 } from "@t3tools/contracts";
 import type { ProviderAdapterSessionRuntime } from "@t3tools/provider-core/server/ProviderAdapter";
@@ -58,10 +59,13 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
       .map((part, index) => {
         const text = withMessageSenderNote(
           part,
-          projectComposerContextForProvider({
-            text: part.text,
-            records: part.context?.records ?? [],
-          }),
+          withInputSourceHeader(
+            projectComposerContextForProvider({
+              text: part.text,
+              records: part.context?.records ?? [],
+            }),
+            part === providerMessage ? providerMessage.inputSource : undefined,
+          ),
         );
         return part.createdBy === "user" && promptMessages[index - 1]?.createdBy === "agent"
           ? `User message:\n${text}`
