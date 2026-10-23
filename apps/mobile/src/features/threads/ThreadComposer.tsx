@@ -639,11 +639,17 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       }),
     [props.selectedThread.id, stopVoiceInput],
   );
-  const isRecordingDictation = voiceInput.state.phase === "recording";
+  // Voice mode's card is the one place a voice-mode turn shows (and is sent or
+  // discarded): the composer's own recording controls stay away meanwhile. A
+  // failed recording still shows here, with Retry and Save.
+  const voiceModeTurn =
+    inVoiceCall && voiceInput.state.phase !== "idle" && voiceInput.state.phase !== "error";
+  const isRecordingDictation = voiceInput.state.phase === "recording" && !voiceModeTurn;
   const showDictationLevel =
-    isRecordingDictation ||
-    voiceInput.state.phase === "transcribing" ||
-    voiceInput.state.phase === "post-processing";
+    !voiceModeTurn &&
+    (isRecordingDictation ||
+      voiceInput.state.phase === "transcribing" ||
+      voiceInput.state.phase === "post-processing");
   // The spoken message is the content, so Send takes the slot an empty draft gives to Stop or Resume.
   const dictationOwnsSend = isRecordingDictation || voiceInput.sendPending;
   const isExpanded = isFocused || settingsSheetPresentation.keepsComposerExpanded;
@@ -1366,7 +1372,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   state={voiceInput.state}
                   statusLabel={voicePresentation.statusLabel}
                   rawAudio={acceptsAudio && rawAudioEnabled === true}
-                  isAvailable={voiceInput.isAvailable}
+                  isAvailable={voiceInput.isAvailable && !voiceModeTurn}
                   disabled={isSubmissionLocked}
                   onStart={startVoiceInput}
                   onStop={voiceInput.stop}
