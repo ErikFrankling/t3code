@@ -531,16 +531,24 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     [props.selectedThread.id, startVoiceInput, stopVoiceInput],
   );
   const voicePresentation = resolveVoiceComposerPresentation(voiceInput.state, 0, messages);
-  const isRecordingDictation = voiceInput.state.phase === "recording";
+  // Voice mode's card is the one place a voice-mode turn shows (and is sent or
+  // discarded): the composer's own recording controls stay away meanwhile. A
+  // failed recording still shows here, with Retry and Save.
+  const voiceModeTurn =
+    inVoiceCall && voiceInput.state.phase !== "idle" && voiceInput.state.phase !== "error";
+  const isRecordingDictation = voiceInput.state.phase === "recording" && !voiceModeTurn;
   // The bars stand in for an empty draft until the transcript lands, so stopping never flashes the
   // placeholder. A draft that already had text stays readable, and its level floats above instead.
   const dictationCoversDraft =
+    !voiceModeTurn &&
     !voiceInput.draftHadText &&
     (isRecordingDictation ||
       voiceInput.state.phase === "transcribing" ||
       voiceInput.state.phase === "post-processing");
   const dictationLevelFloats =
-    voiceInput.draftHadText && (isRecordingDictation || voiceInput.state.phase === "transcribing");
+    !voiceModeTurn &&
+    voiceInput.draftHadText &&
+    (isRecordingDictation || voiceInput.state.phase === "transcribing");
   // The spoken message is the content, so Send takes the slot an empty draft gives to Stop or Resume.
   const dictationOwnsSend = isRecordingDictation || voiceInput.sendPending;
   const isExpanded = isFocused || settingsSheetPresentation.keepsComposerExpanded;
@@ -1227,7 +1235,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   size={usesLargeControls ? "large" : "regular"}
                   state={voiceInput.state}
                   statusLabel={voicePresentation.statusLabel}
-                  isAvailable={voiceInput.isAvailable}
+                  isAvailable={voiceInput.isAvailable && !voiceModeTurn}
                   disabled={isSubmissionLocked}
                   onStart={voiceInput.start}
                   onStop={voiceInput.stop}
