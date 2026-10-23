@@ -32,22 +32,13 @@ import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/n
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import type { ReactNode } from "react";
 import {
-<<<<<<< HEAD
   use,
   useCallback,
   useEffect,
   useEffectEvent,
   useRef,
   useState,
-||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
-import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
-=======
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
   useSyncExternalStore,
->>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
   type RefObject,
 } from "react";
 import { Keyboard, Platform, View } from "react-native";
@@ -532,7 +523,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     onChangeDraftMessage: (text) => setComposerDraftText(composerDraftKey, text),
     onChangeSelection: composerMenu.onSelectionChange,
   });
-<<<<<<< HEAD
   const startVoiceInput = () => {
     if (showingAudioHint.current) return;
     if (!acceptsAudio || rawAudioEnabled !== undefined) return voiceInput.start();
@@ -575,11 +565,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const startVoiceInputRef = useRef(startVoiceInput);
   startVoiceInputRef.current = startVoiceInput;
   const stopVoiceInput = voiceInput.stop;
-||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
-  const isSubmissionLocked =
-    props.interactionLocked === true || queuedEdit?.saving === true || voiceInput.blocksSubmission;
-  const { start: startVoiceInput, stop: stopVoiceInput } = voiceInput;
-=======
   // Dictating shows a card over the chat; full screen when chosen. Voice mode
   // records its turns through this composer on its own screen, so neither shows.
   const [dictationFullScreen, setDictationFullScreen] = useDictationFullScreen();
@@ -588,13 +573,9 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     !dictationFullScreen &&
     !inVoiceCall &&
     (voiceInput.state.phase === "preparing" || voiceInput.state.phase === "recording");
-  const isSubmissionLocked =
-    props.interactionLocked === true || queuedEdit?.saving === true || voiceInput.blocksSubmission;
-  const { start: startVoiceInput, stop: stopVoiceInput } = voiceInput;
->>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
   // A tapped voice-reply notification: dictate right away. Voice mode, when
   // on, already runs the conversation, so it carries on untouched.
-  const voiceModeOpen = useVoiceMode().open;
+  const voiceModeOpen = useVoiceMode().on;
   const canStartLinkedDictation =
     props.draftKey === undefined && voiceInput.isAvailable && voiceInput.state.phase === "idle";
   useEffect(() => {
@@ -607,11 +588,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   }, [canStartLinkedDictation, composerOwnerKey, voiceModeOpen]);
   useEffect(
     () =>
-      registerVoiceModeComposer({
+      registerVoiceModeComposer(props.selectedThread.id, {
         start: () => startVoiceInputRef.current(),
         stop: stopVoiceInput,
       }),
-    [stopVoiceInput],
+    [props.selectedThread.id, stopVoiceInput],
   );
   const isRecordingDictation = voiceInput.state.phase === "recording";
   const showDictationLevel =
