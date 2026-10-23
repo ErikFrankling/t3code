@@ -33,12 +33,22 @@ import { StackActions, useFocusEffect, useNavigation } from "@react-navigation/n
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import type { ComponentProps, ReactNode } from "react";
 import {
+<<<<<<< HEAD
   use,
   useCallback,
   useEffect,
   useEffectEvent,
   useRef,
   useState,
+||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
+=======
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  useSyncExternalStore,
+>>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
   type RefObject,
 } from "react";
 import { Keyboard, Platform, View } from "react-native";
@@ -149,7 +159,10 @@ import {
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { rawAudioChoiceAtom } from "../voice-input/VoiceInputProvider";
 import { DictationLivePreview } from "../voice-input/DictationLivePreview";
+import { DictationCard } from "../voice-input/DictationCard";
 import { DictationScreen } from "../voice-input/DictationScreen";
+import { useDictationFullScreen } from "../voice-input/useDictationFullScreen";
+import { voiceCall } from "../../native/voiceCall";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
 import { attachVoiceRecording } from "../voice-input/rawAudio";
 import { hasEnvironmentVoiceCapture } from "../voice-input/voiceDestination";
@@ -559,6 +572,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     },
     onChangeSelection: composerMenu.onSelectionChange,
   });
+<<<<<<< HEAD
   const startVoiceInput = () => {
     if (showingAudioHint.current) return;
     if (!acceptsAudio || rawAudioEnabled !== undefined) return voiceInput.start();
@@ -602,6 +616,23 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const startVoiceInputRef = useRef(startVoiceInput);
   startVoiceInputRef.current = startVoiceInput;
   const stopVoiceInput = voiceInput.stop;
+||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
+  const isSubmissionLocked =
+    props.interactionLocked === true || queuedEdit?.saving === true || voiceInput.blocksSubmission;
+  const { start: startVoiceInput, stop: stopVoiceInput } = voiceInput;
+=======
+  // Dictating shows a card over the chat; full screen when chosen. Voice mode
+  // records its turns through this composer on its own screen, so neither shows.
+  const [dictationFullScreen, setDictationFullScreen] = useDictationFullScreen();
+  const inVoiceCall = useSyncExternalStore(voiceCall.subscribe, () => voiceCall.active);
+  const dictationCardOpen =
+    !dictationFullScreen &&
+    !inVoiceCall &&
+    (voiceInput.state.phase === "preparing" || voiceInput.state.phase === "recording");
+  const isSubmissionLocked =
+    props.interactionLocked === true || queuedEdit?.saving === true || voiceInput.blocksSubmission;
+  const { start: startVoiceInput, stop: stopVoiceInput } = voiceInput;
+>>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
   // A tapped voice-reply notification: dictate right away. Voice mode, when
   // on, already runs the conversation, so it carries on untouched.
   const voiceModeOpen = useVoiceMode().open;
@@ -1084,8 +1115,21 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           />
         ) : null}
 
-        <DictationLivePreview ownerKey={composerDraftKey} />
-        <DictationScreen ownerKey={composerDraftKey} voiceInput={voiceInput} />
+        {dictationCardOpen ? (
+          <DictationCard
+            ownerKey={composerDraftKey}
+            voiceInput={voiceInput}
+            onFullScreen={() => setDictationFullScreen(true)}
+          />
+        ) : (
+          <DictationLivePreview ownerKey={composerDraftKey} />
+        )}
+        <DictationScreen
+          ownerKey={composerDraftKey}
+          voiceInput={voiceInput}
+          fullScreen={dictationFullScreen}
+          onSmall={() => setDictationFullScreen(false)}
+        />
         <ComposerSurface
           animateLayout={false}
           style={{
