@@ -75,6 +75,7 @@ import { preloadWelcomeArt } from "./components/ui/WelcomeIntro";
 import {
   consumeInitialAppURL,
   restoreDraftLinkState,
+  rewriteDictateLink,
   shouldHandleAppLink,
   takeCachedAndroidNotificationPath,
 } from "./lib/appLinking";
@@ -159,7 +160,7 @@ const linkingConfig = {
 
 function getAppStateFromPath(path: string, options: Parameters<typeof getStateFromPath>[1]) {
   return pipe(
-    getStateFromPath(path, options),
+    getStateFromPath(rewriteDictateLink(path), options),
     (state) => restoreDraftLinkState(state, path),
     (state) => restoreSettingsLinkState(state, settingsLinkPage()),
     takeThreadPromptLink,
