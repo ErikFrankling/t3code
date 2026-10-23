@@ -7,6 +7,7 @@ import {
   type OrchestrationV2ConversationMessage,
   type OrchestrationV2Run,
   type OrchestrationV2RunAttempt,
+  withInputSourceHeader,
   withMessageSenderNote,
 } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderAdapterSessionRuntime } from "@t3tools/provider-core/server/ProviderAdapter";
@@ -27,13 +28,18 @@ type PromptPart = Parameters<typeof withMessageSenderNote>[0] &
 const promptPartText = (
   part: PromptPart,
   previousCreatedBy: PromptPart["createdBy"] | undefined,
+  // Fork: the device and input method of the message that starts the turn.
+  inputSource?: Parameters<typeof withInputSourceHeader>[1],
 ) => {
   const text = withMessageSenderNote(
     part,
-    projectComposerContextForProvider({
-      text: part.text,
-      records: part.context?.records ?? [],
-    }),
+    withInputSourceHeader(
+      projectComposerContextForProvider({
+        text: part.text,
+        records: part.context?.records ?? [],
+      }),
+      inputSource,
+    ),
   );
   return part.createdBy === "user" && previousCreatedBy === "agent"
     ? `User message:\n${text}`
@@ -153,7 +159,13 @@ export const restartSteerPrompt = Effect.fn("ProviderTurnStartService.restartSte
         : [];
     const promptMessages = [...carriedSteers, providerMessage];
     const promptText = promptMessages
-      .map((part, index) => promptPartText(part, promptMessages[index - 1]?.createdBy))
+      .map((part, index) =>
+        promptPartText(
+          part,
+          promptMessages[index - 1]?.createdBy,
+          part === providerMessage ? providerMessage.inputSource : undefined,
+        ),
+      )
       .join("\n\n");
     const promptAttachments = promptMessages.flatMap((part) => part.attachments);
     return {

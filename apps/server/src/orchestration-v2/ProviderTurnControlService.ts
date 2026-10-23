@@ -25,6 +25,7 @@ import * as EventSink from "./EventSink.ts";
 import { isLaunchCompletion, withMessageReferences } from "./NotificationMailbox.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
+import { withInputSourceHeader } from "@t3tools/contracts/inputSource";
 
 const INTERRUPT_CONFIRMATION_TIMEOUT = "2 seconds";
 
@@ -451,10 +452,13 @@ export const layer: Layer.Layer<
                 messageId: message.id,
                 text: withMessageSenderNote(
                   message,
+                withInputSourceHeader(
                   projectComposerContextForProvider({
                     text: message.text,
                     records: message.context?.records ?? [],
                   }),
+                  message.inputSource,
+                  ),
                 ),
                 attachments: message.attachments,
                 createdBy: message.createdBy,
