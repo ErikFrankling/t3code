@@ -513,7 +513,7 @@ import {
   AttentionItemDismissResult,
   AttentionItemError,
   AttentionItemListInput,
-  AttentionItemListResult,
+  PersonalAgentHomeState,
   AttentionItemResult,
   AttentionItemSetDoneInput,
 } from "./attention.ts";
@@ -2778,7 +2778,7 @@ const WsHomeWidgetsApplyEditsRpc = Rpc.make(WS_METHODS.homeWidgetsApplyEdits, {
 
 const WsAttentionItemsSubscribeRpc = Rpc.make(WS_METHODS.attentionItemsSubscribe, {
   payload: AttentionItemListInput,
-  success: AttentionItemListResult,
+  success: PersonalAgentHomeState,
   error: Schema.Union([AttentionItemError, EnvironmentAuthorizationError]),
   stream: true,
 });
