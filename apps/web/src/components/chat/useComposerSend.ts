@@ -465,18 +465,18 @@ export function useComposerSend(input: ComposerSendInput) {
     respondingRequestIdsRef.current = respondingRequestIds;
   }, [pendingApprovals, respondingRequestIds]);
 
-  // After a wait the composer can show another draft: another thread's, a question's answer, or a
-  // queued message opened for an edit. Then only the store takes the prompt.
-  const writeToEditor = (
-    prompt: string,
-    cursorState?: { readonly cursor: number; readonly detectTrigger: boolean },
-  ) => {
-    const composer = composerRef.current;
-    if (composer?.getAttachmentTargetKey() !== composerTargetKey(composerDraftTarget)) return false;
-    promptRef.current = prompt;
-    composer.resetCursorState({ prompt, ...cursorState });
-    return true;
-  };
+  /** The chat cannot take a message right now (a reconnect, a revert, a loading thread). */
+  const sendUnavailable = () =>
+    !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
+    isRevertingCheckpoint ||
+    !clientSettingsHydrated ||
+    threadDetailLoading ||
+    readPendingEnvironmentChange() !== null ||
+    feedbackUploadsInFlightRef.current.has(routeThreadKey);
+  /** Unavailable, or still sending another message. */
+  const sendBlocked = () =>
+    sendUnavailable() || (isSendBusy && !sendQueuesBehindSetup) || sendInFlightRef.current;
+
   const onSend = async (
     e?: { preventDefault: () => void },
     dispatchMode: ComposerDispatchMode = "auto",
@@ -571,16 +571,11 @@ export function useComposerSend(input: ComposerSendInput) {
       );
     };
     if (
-      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
       !activeThread ||
       // Saving a queued edit is fine; steering or restarting with it starts a turn.
       (input.workspaceMissing &&
         (!queuedRunEdit.isEditing || dispatchMode === "steer" || dispatchMode === "restart")) ||
-      isRevertingCheckpoint ||
-      !clientSettingsHydrated ||
-      threadDetailLoading ||
-      readPendingEnvironmentChange() !== null ||
-      feedbackUploadsInFlightRef.current.has(routeThreadKey)
+      sendUnavailable()
     ) {
       notifyDirectAnnotationAttached();
       return;
@@ -1821,8 +1816,11 @@ export function useComposerSend(input: ComposerSendInput) {
             checkoutPullRequestUrl,
           );
         }
-        // Like the fresh-session arm, a toggle made during this send belongs to the next message.
-        if (keepFullHistory) setKeepFullHistory(routeThreadKey, false);
+        // The server holds a dictated turn durably and sends it once the transcript
+        // exists, which can take a while or end in "no speech". The composer is free
+        // meanwhile; only the bubble waits (removed if the recording comes back).
+        if (dictation && !sendQueuesBehindSetup) resetLocalDispatch();
+        setKeepFullHistory(routeThreadKey, false);
         if (freshArm !== undefined) disarmFreshSession(routeThreadKey, freshArm);
         clearUsageLimitsFor(routeThreadKey);
         if (turnUsesAttachmentUploads) {
@@ -2102,5 +2100,5 @@ export function useComposerSend(input: ComposerSendInput) {
   // No load-balancing refresh: it bails once the draft is no longer displayed, which is the
   // only time a detached send runs, so the draft keeps the environment it was dictated for.
   const captureDetachedSend = useStableCallback(() => onSend);
-  return { onSend: onSendWithRouting, captureDetachedSend };
+  return { onSend: onSendWithRouting, captureDetachedSend, sendBlocked };
 }
