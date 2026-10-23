@@ -113,7 +113,7 @@ describe("runMigrations", () => {
   it.effect("keeps the migrations that finished before a later one failed", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 81 });
+      yield* runMigrations({ toMigrationInclusive: 82 });
       yield* sql`CREATE TABLE orchestration_v2_projection_turn_item_counts (thread_id TEXT)`;
 
       const current = yield* Ref.make<Progress | null>(null);
@@ -127,7 +127,7 @@ describe("runMigrations", () => {
       assert.isNull(yield* Ref.get(current));
       assert.deepStrictEqual(
         yield* history,
-        migrationManifest.filter(([id]) => id <= 84),
+        migrationManifest.filter(([id]) => id <= 85),
       );
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
@@ -148,7 +148,7 @@ describe("runMigrations", () => {
   it.effect("strips image bytes stored before #49136 from tool rows with a viewedImagePath", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 131 });
+      yield* runMigrations({ toMigrationInclusive: 132 });
       const data = "iVBORw0KGgo".padEnd(4096, "A");
       const payload = {
         id: "item-read",
