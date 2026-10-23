@@ -9841,28 +9841,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         status: "queued",
         ...(command.explicitQueue === true ? { explicitQueue: true as const } : {}),
         ...(steerWhenReadyRunId === undefined ? {} : { steerWhenReadyRunId }),
-<<<<<<< HEAD
-        // A restart cancels its run; nobody knows whether the provider read the steer, so a person decides.
-        ...(worktreeMissingRun !== undefined ||
-        stoppedFollowUp ||
-        steerFollowUpSource?.status === "cancelled" ||
-        (heldRunsToRelease.length === 0 &&
-          queueIsHeld &&
-          !wakeSkipsHold &&
-          queuedRunStop?.skipsHeldQueue !== true)
-          ? { queueHeld: true }
-          : {}),
-||||||| parent of f95131579ce (fix: queued messages always start once a thread is idle)
-        // A restart cancels its run; nobody knows whether the provider read the steer, so a person decides.
-        ...(worktreeMissingRun !== undefined ||
-        steerFollowUpSource?.status === "cancelled" ||
-        (heldRunsToRelease.length === 0 &&
-          queueIsHeld &&
-          !wakeSkipsHold &&
-          queuedRunStop?.skipsHeldQueue !== true)
-          ? { queueHeld: true }
-          : {}),
-=======
         // Only a hold that waits for the user (a stop, a missing worktree)
         // holds new messages too; an automatic hold (a restart, a failure)
         // must not strand every later message behind it.
@@ -9885,7 +9863,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                   : { queueHoldReason: inheritedQueueHold.queueHoldReason }),
               }
             : {}),
->>>>>>> f95131579ce (fix: queued messages always start once a thread is idle)
         queuePosition:
           queuedRunStop !== undefined
             ? 1
