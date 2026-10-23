@@ -90,6 +90,7 @@ import {
   AuthFilesystemReadScope,
   idleCompactionOf,
   isOrchestrationV2WorkActive,
+  describeInputSource,
   type OrchestrationMessageContext,
   type ReviewCommentContextRecord,
   type ThreadId,
@@ -2644,6 +2645,11 @@ function renderFeedEntry(
     const isUser = message.role === "user";
     const presentation = resolveUserMessagePresentation(message);
     const styles = isUser ? markdownStyles.user : markdownStyles.assistant;
+    // Fork: a user message shows how it was entered beside its time.
+    const userTimeLabel =
+      isUser && message.inputSource
+        ? `${props.formatMessageTime(message.createdAt)} · ${describeInputSource(message.inputSource)}`
+        : props.formatMessageTime(message.createdAt);
     const attachments = message.attachments ?? [];
     const pendingAttachments = entry.pendingMessage?.attachments ?? [];
     const renderedText = isUser
@@ -3042,7 +3048,7 @@ function renderFeedEntry(
                 !entry.acknowledged &&
                 entry.id !== props.pendingFoldMessageId
                   ? m(msg({ context: "message not yet sent" })`Pending`)
-                  : props.formatMessageTime(message.createdAt)}
+                  : userTimeLabel}
               </Text>
               {props.onEditPendingMessage !== null &&
               entry.pendingMessage &&
