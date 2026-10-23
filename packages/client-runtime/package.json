@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     "./access-matrix": "./src/accessMatrix.ts",
+    "./activity-log": "./src/activityLog.ts",
     "./commitment-proof": "./src/commitmentProof.ts",
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
