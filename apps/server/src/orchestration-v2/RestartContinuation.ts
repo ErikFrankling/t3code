@@ -1,4 +1,3 @@
-import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import {
   CommandId,
@@ -40,6 +39,35 @@ const CONTINUE_PROMPT =
   "Continue where you left off. Your last turn was cut short, so a command or other action it started may have finished or may still be running. Before you repeat one that changes state, confirm it did not take effect and is not still running; if you cannot tell, say so instead of repeating it.";
 
 const MAX_CONTINUATION_CHAIN = 3;
+// A run interrupted longer ago than this is stale: its context and the
+// user's intent have moved on, so a restart does not wake it.
+const MAX_CONTINUATION_AGE_MS = 6 * 60 * 60 * 1_000;
+
+/**
+ * Whether `run` ended after `other`, robust to clock jumps. A hard reboot on a
+ * machine whose RTC runs in local time can start the server hours ahead until
+ * NTP corrects it; runs ended in that window carry future timestamps and would
+ * otherwise look newer than every later run, so no restart ever continued
+ * their threads again. A future end time is not trusted and the ordinal,
+ * which a run that starts ahead of the queue renews, decides instead.
+ */
+function ranAfter(
+  run: Pick<OrchestrationV2Run, "ordinal" | "completedAt">,
+  other: Pick<OrchestrationV2Run, "ordinal" | "completedAt">,
+  nowMs: number,
+): boolean {
+  const end = (candidate: typeof run) =>
+    candidate.completedAt == null
+      ? Number.POSITIVE_INFINITY
+      : DateTime.toEpochMillis(candidate.completedAt);
+  const runEnd = end(run);
+  const otherEnd = end(other);
+  // A finished run cannot have ended in the future: its clock was wrong, so
+  // only the ordinal orders it.
+  const untrusted =
+    (Number.isFinite(runEnd) && runEnd > nowMs) || (Number.isFinite(otherEnd) && otherEnd > nowMs);
+  return untrusted || runEnd === otherEnd ? run.ordinal > other.ordinal : runEnd > otherEnd;
+}
 const CONTINUATION_LOOP_WINDOW_MS = 5 * 60 * 1_000;
 
 function restartContinuationBlockReason(
@@ -191,7 +219,7 @@ export function restartContinuationRun(
     (latest, candidate) =>
       candidate.status !== "queued" &&
       !neverStarted(candidate) &&
-      (!latest || runRanAfter(candidate, latest))
+      (!latest || ranAfter(candidate, latest, DateTime.toEpochMillis(now)))
         ? candidate
         : latest,
     undefined,
@@ -273,6 +301,8 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
     if (projection.messages.some((message) => message.id === messageId))
       return yield* skip("already-dispatched");
     const source = projection.runs.find((run) => run.id === input.sourceRunId);
+    const now = yield* DateTime.now;
+    const nowMs = DateTime.toEpochMillis(now);
     if (!source) return yield* skip("source-not-found");
     if (
       !isRestartContinuationSource(source, projection.providerTurns) &&
@@ -282,17 +312,20 @@ export const continueRestartedRun = Effect.fn("RestartContinuation.continueResta
     const reason = restartContinuationBlockReason(
       projection,
       source,
-      yield* DateTime.now,
+      now,
       isRestartNoteSource(source, projection.providerTurns),
     );
     if (reason) return yield* skip(reason);
+    const startedAt = source.startedAt ?? source.requestedAt;
+    if (startedAt != null && nowMs - DateTime.toEpochMillis(startedAt) > MAX_CONTINUATION_AGE_MS)
+      return yield* skip("stale");
     if (
       projection.runs.some(
         (run) =>
           run.id !== source.id &&
           run.status !== "queued" &&
           !cancelledBeforeStart(run) &&
-          runRanAfter(run, source),
+          ranAfter(run, source, nowMs),
       )
     )
       return yield* skip("newer-run");
