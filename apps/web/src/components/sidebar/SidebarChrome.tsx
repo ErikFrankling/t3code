@@ -1,17 +1,10 @@
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ChartNoAxesColumnIcon,
-  SettingsIcon,
-  SparklesIcon,
-} from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
 import { useAtomValue } from "@effect/atom-react";
-import { usePersonalAgent } from "../../hooks/usePersonalAgent";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { useHiddenNavigationEntries } from "../../hooks/useHiddenNavigationEntries";
 import { shortcutLabelForCommand } from "../../keybindings";
@@ -338,32 +331,10 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   );
 });
 
-const SidebarPersonalAgentItem = memo(function SidebarPersonalAgentItem() {
-  const { openPersonalAgent, isPersonalAgentOpen } = usePersonalAgent();
-  const { isMobile, setOpenMobile } = useSidebar();
-  const handleClick = () => {
-    if (isMobile) setOpenMobile(false);
-    void openPersonalAgent();
-  };
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton isActive={isPersonalAgentOpen} onClick={handleClick}>
-          <SparklesIcon />
-          <span>Personal agent</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  );
-});
-
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
-  personalAgentListed = false,
 }: {
   isElectron: boolean;
-  /** The thread already leads the pinned list, so the footer shortcut would repeat it. */
-  personalAgentListed?: boolean;
 }) {
   return (
     <SidebarFooter className="@container">
@@ -372,7 +343,6 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
       </div>
-      {personalAgentListed ? null : <SidebarPersonalAgentItem />}
       <div className={cn(isElectron && "drag-region")}>
         <SidebarUtilityMenu />
       </div>
