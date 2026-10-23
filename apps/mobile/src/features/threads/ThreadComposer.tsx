@@ -135,7 +135,8 @@ import { DictationScreen } from "../voice-input/DictationScreen";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
 import { attachVoiceRecording } from "../voice-input/rawAudio";
 import { hasEnvironmentVoiceCapture } from "../voice-input/voiceDestination";
-import { registerVoiceModeComposer } from "../voice-mode/voiceMode";
+import { registerVoiceModeComposer, useVoiceMode } from "../voice-mode/voiceMode";
+import { subscribeLinkedDictation, takeLinkedDictation } from "../voice-input/linkedDictation";
 import { resolveVoiceComposerPresentation } from "../voice-input/voiceInputPresentation";
 import type { ExistingThreadSettingsRouteParams } from "./ThreadSettingsSheet";
 import { perfProbe } from "../development/perf-probe-hooks";
@@ -560,6 +561,19 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const startVoiceInputRef = useRef(startVoiceInput);
   startVoiceInputRef.current = startVoiceInput;
   const stopVoiceInput = voiceInput.stop;
+  // A tapped voice-reply notification: dictate right away. Voice mode, when
+  // on, already runs the conversation, so it carries on untouched.
+  const voiceModeOpen = useVoiceMode().open;
+  const canStartLinkedDictation =
+    props.draftKey === undefined && voiceInput.isAvailable && voiceInput.state.phase === "idle";
+  useEffect(() => {
+    if (!canStartLinkedDictation) return;
+    const startIfRequested = () => {
+      if (takeLinkedDictation(composerOwnerKey) && !voiceModeOpen) void startVoiceInputRef.current();
+    };
+    startIfRequested();
+    return subscribeLinkedDictation(startIfRequested);
+  }, [canStartLinkedDictation, composerOwnerKey, voiceModeOpen]);
   useEffect(
     () =>
       registerVoiceModeComposer({
