@@ -34,6 +34,7 @@ import {
 import { isLaunchCompletion, withMessageReferences } from "./NotificationMailbox.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as ProviderSessionManager from "./ProviderSessionManager.ts";
+import { withInputSourceHeader } from "@t3tools/contracts/inputSource";
 
 const INTERRUPT_CONFIRMATION_TIMEOUT = "2 seconds";
 
@@ -460,10 +461,13 @@ export const layer: Layer.Layer<
           );
           const steerText = withMessageSenderNote(
             message,
-            projectComposerContextForProvider({
-              text: message.text,
-              records: message.context?.records ?? [],
-            }),
+            withInputSourceHeader(
+              projectComposerContextForProvider({
+                text: message.text,
+                records: message.context?.records ?? [],
+              }),
+              message.inputSource,
+            ),
           );
           const { captain } = yield* projections.getThread(input.threadId);
           const untoldMoves =
