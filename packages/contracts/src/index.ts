@@ -85,4 +85,5 @@ export * from "./clientRpcPermissions.ts";
 export * from "./readAloud.ts";
 export * from "./dictation.ts";
 export * from "./readAloudBriefing.ts";
+export * from "./activityLog.ts";
 export * from "./personalAgent.ts";
