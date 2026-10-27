@@ -126,6 +126,8 @@ describe("UsageLimitRecoveryCard", () => {
         <UsageLimitRecoveryCard
           thread={failedThread(resetAt, code, errorClass)}
           environmentId={"env-1" as EnvironmentId}
+          providers={[]}
+          onSelectModel={() => {}}
         />,
       ),
     );
