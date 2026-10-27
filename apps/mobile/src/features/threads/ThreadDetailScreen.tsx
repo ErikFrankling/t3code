@@ -1982,7 +1982,13 @@ function ThreadDetailBody(
                       thread={props.selectedThread}
                       environmentId={props.environmentId}
                       providers={props.serverConfig?.providers ?? []}
-                      onSelectModel={props.onUpdateThreadModelSelection}
+                      onSelectModel={(selection) =>
+                        updateThreadDraftModelSelection(
+                          selectedThreadKey,
+                          selection,
+                          props.serverConfig?.providers ?? [],
+                        )
+                      }
                     />
                     <ChildThreadApprovals
                       threadRef={props.selectedThreadDetailRef}
