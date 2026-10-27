@@ -1,5 +1,4 @@
 import { AudioModule, setAudioModeAsync, setIsAudioActiveAsync } from "expo-audio";
-import { Platform } from "react-native";
 
 type AudioSessionToken = {
   readonly kind: "playback" | "recording";
@@ -68,6 +67,7 @@ export function activateAudioSession(
     readonly allowBluetoothRecording?: boolean;
     readonly backgroundPlayback?: boolean;
     readonly mixWithOthers?: boolean;
+    readonly backgroundRecording?: boolean;
   } = {},
 ): Promise<boolean> {
   return enqueue(async () => {
@@ -82,9 +82,7 @@ export function activateAudioSession(
       interruptionMode: options.mixWithOthers ? "mixWithOthers" : "doNotMix",
       playsInSilentMode: true,
       shouldPlayInBackground: options.backgroundPlayback ?? false,
-      // Locking the phone or a screen on top (a sign-in, a call) never stops a
-      // dictation: expo-audio records on in a foreground service.
-      allowsBackgroundRecording: token.kind === "recording" && Platform.OS === "android",
+      ...(options.backgroundRecording ? { allowsBackgroundRecording: true } : {}),
     });
     if (!isAudioSessionOwner(token)) return false;
     await setIsAudioActiveAsync(true);
