@@ -39,6 +39,7 @@ vi.mock("../../components/ui/Button", () => ({
 }));
 vi.mock("../../state/threads", () => ({ threadEnvironment: { updateMetadata: {} } }));
 vi.mock("../../state/use-atom-command", () => ({ useAtomCommand: () => vi.fn() }));
+vi.mock("../../lib/uuid", () => ({ uuidv4: () => "uuid" }));
 
 import {
   getMobileThemeVariables,
@@ -60,6 +61,7 @@ function failedThread(
     snoozedUntil: null,
     latestRun: { runId: "run-1", completedAt: new Date(0).toISOString() },
     limitRecovery: null,
+    modelSelection: { instanceId: "claudeAgent", model: "claude" },
     runtime: { status: "failed", lastErrorClass, lastErrorCode, usageLimitResetAt: resetAt },
   } as unknown as EnvironmentThreadShell;
 }
