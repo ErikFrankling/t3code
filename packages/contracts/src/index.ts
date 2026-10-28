@@ -88,4 +88,5 @@ export * from "./readAloud.ts";
 export * from "./dictation.ts";
 export * from "./readAloudBriefing.ts";
 export * from "./activityLog.ts";
+export * from "./speakMode.ts";
 export * from "./personalAgent.ts";
