@@ -5882,6 +5882,14 @@ it.layer(layerTest)("queue watchdog", (it) => {
             MessageId.make("queue-watchdog:sent while held:restart-failed-continuation"),
         )!;
         assert.notEqual(later.queueHeld, true);
+        // An unheld message starts past the held queue; the thread is idle once it ends.
+        assert.equal(later.status, "starting");
+        yield* fx.write("later-done", {
+          ...later,
+          status: "completed",
+          startedAt: fx.now,
+          completedAt: fx.now,
+        });
 
         // Too soon after the run ended: the watchdog leaves it to the normal path.
         assert.equal(yield* fx.orchestrator.superviseQueues, 0);
