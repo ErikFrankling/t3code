@@ -5891,10 +5891,8 @@ it.layer(layerTest)("queue watchdog", (it) => {
           completedAt: fx.now,
         });
 
-        // Too soon after the run ended: the watchdog leaves it to the normal path.
+        // The completed run releases the held agent message itself, so the watchdog has nothing to do.
         assert.equal(yield* fx.orchestrator.superviseQueues, 0);
-        yield* TestClock.adjust("31 seconds");
-        assert.equal(yield* fx.orchestrator.superviseQueues, 1);
         const started = (yield* fx.runs()).find((run) => run.id === queued.id)!;
         assert.notEqual(started.status, "queued");
         assert.equal(started.providerInstanceId, alternateInstanceId);
