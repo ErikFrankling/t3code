@@ -534,15 +534,8 @@ export function HomeScreen(props: HomeScreenProps) {
     items: threadListItems,
     contentOnlyThreadKeys,
     olderSettledShelf,
-<<<<<<< HEAD
     olderSettledFailed,
   } = useThreadList({
-    threads: props.threads,
-||||||| parent of dc496904 (feat: the personal agent is one tap away on web and Android)
-  } = useThreadListV2({
-    threads: props.threads,
-=======
-  } = useThreadListV2({
     threads:
       personalAgentThread === null
         ? props.threads
@@ -551,7 +544,6 @@ export function HomeScreen(props: HomeScreenProps) {
               thread.id !== personalAgentThread.id ||
               thread.environmentId !== personalAgentThread.environmentId,
           ),
->>>>>>> dc496904 (feat: the personal agent is one tap away on web and Android)
     pendingTasks: props.pendingTasks,
     environmentId: props.selectedEnvironmentId,
     projectRefs: scopedProjectGroup === null ? null : scopedProjectGroup.projectRefs,
@@ -997,54 +989,49 @@ export function HomeScreen(props: HomeScreenProps) {
 
   const topSpacer = Platform.OS === "ios" ? undefined : <HomeTopContentSpacer />;
 
-<<<<<<< HEAD
-  const listHeader = (
-||||||| parent of dc496904 (feat: the personal agent is one tap away on web and Android)
-  const v2ListHeader = (
-=======
   const personalAgentCard =
     props.personalAgent === null || hasSearchQuery ? null : (
       <PersonalAgentCard entry={props.personalAgent} pane={primaryColumn ? "sidebar" : "screen"} />
     );
 
-  const v2ListHeader = (
->>>>>>> dc496904 (feat: the personal agent is one tap away on web and Android)
+  const filterRow =
+    Platform.OS === "android" || workspace ? (
+      <ThreadListFilters
+        activeOnly={Platform.OS === "android"}
+        gutter={sidebarSurface ? 8 : 0}
+        environments={props.environments}
+        projects={pickableProjectGroups(
+          sortHomeProjectScopes({
+            scopes: projectScopes,
+            threads: props.threads,
+            pendingTasks: [],
+            projectSortOrder: "updated_at",
+          }),
+        ).map((scope) => ({
+          key: scope.key,
+          label: scope.title,
+        }))}
+        selectedEnvironmentId={props.selectedEnvironmentId}
+        selectedProjectKey={props.selectedProjectKey}
+        onEnvironmentChange={props.onEnvironmentChange}
+        onProjectChange={props.onProjectChange}
+        {...(Platform.OS === "ios"
+          ? {
+              selectionActive: selectionMode,
+              onToggleSelectionMode:
+                visibleThreads.length > 0 || selectionMode
+                  ? () => (selectionMode ? cancelSelection() : startSelection())
+                  : undefined,
+            }
+          : {})}
+      />
+    ) : null;
+
+  const listHeader = (
     <>
-<<<<<<< HEAD
       {topSpacer}
-||||||| parent of dc496904 (feat: the personal agent is one tap away on web and Android)
-      {listHeader}
-=======
-      {listHeader}
       {personalAgentCard}
->>>>>>> dc496904 (feat: the personal agent is one tap away on web and Android)
-      {Platform.OS === "ios" && workspace ? (
-        <ThreadListFilters
-          gutter={sidebarSurface ? 8 : 0}
-          environments={props.environments}
-          projects={pickableProjectGroups(
-            sortHomeProjectScopes({
-              scopes: projectScopes,
-              threads: props.threads,
-              pendingTasks: [],
-              projectSortOrder: "updated_at",
-            }),
-          ).map((scope) => ({
-            key: scope.key,
-            label: scope.title,
-          }))}
-          selectedEnvironmentId={props.selectedEnvironmentId}
-          selectedProjectKey={props.selectedProjectKey}
-          onEnvironmentChange={props.onEnvironmentChange}
-          onProjectChange={props.onProjectChange}
-          selectionActive={selectionMode}
-          onToggleSelectionMode={
-            visibleThreads.length > 0 || selectionMode
-              ? () => (selectionMode ? cancelSelection() : startSelection())
-              : undefined
-          }
-        />
-      ) : null}
+      {filterRow}
     </>
   );
 
@@ -1087,21 +1074,13 @@ export function HomeScreen(props: HomeScreenProps) {
       />
     );
 
-<<<<<<< HEAD
-  if (Platform.OS === "android" && threadListItems.length === 0) {
-||||||| parent of dc496904 (feat: the personal agent is one tap away on web and Android)
-  if (Platform.OS === "android" && threadListV2Items.length === 0) {
-=======
-  if (Platform.OS === "android" && threadListV2Items.length === 0 && personalAgentCard === null) {
->>>>>>> dc496904 (feat: the personal agent is one tap away on web and Android)
+  if (Platform.OS === "android" && threadListItems.length === 0 && personalAgentCard === null) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface="screen">
-          <View
-            className="flex-1 items-center justify-center px-4"
-            style={{ paddingBottom: insets.bottom }}
-          >
-            {listEmpty}
+          <View className="flex-1" style={{ paddingBottom: insets.bottom }}>
+            {filterRow}
+            <View className="flex-1 items-center justify-center px-4">{listEmpty}</View>
           </View>
         </ScreenContent>
         {bottomNotice}
