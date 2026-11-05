@@ -718,7 +718,7 @@ describe("V2 environment commands", () => {
           },
         },
       ]);
-    }).pipe(Effect.provide(layerTestCrypto)),
+    }).pipe(Effect.provide(layerTestRandom)),
   );
 
   it.effect("holds a message sent between two sessions for the next one, then gives it back", () =>
