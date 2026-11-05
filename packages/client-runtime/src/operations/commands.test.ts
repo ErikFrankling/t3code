@@ -725,7 +725,7 @@ describe("V2 environment commands", () => {
           },
         },
       ]);
-    }).pipe(Effect.provide(layerTestCrypto)),
+    }).pipe(Effect.provide(layerTestRandom)),
   );
 
   // The registry closes the supervisor's scope when it replaces or removes an environment.
