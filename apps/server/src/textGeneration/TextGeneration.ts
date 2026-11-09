@@ -98,6 +98,42 @@ export const make = Effect.gen(function* () {
         (instance) => instance.instanceId === instanceId && instance.investigatesCheckout === true,
       );
     const now = DateTime.toEpochMillis(yield* DateTime.now);
+    const fallbackFrom = Effect.fn("TextGeneration.fallbackFrom")(function* (
+      failed: ModelSelection,
+      sameInstance = false,
+    ) {
+      const settings = yield* serverSettings.getSettings.pipe(
+        Effect.mapError(
+          (cause) =>
+            new TextGenerationError({
+              operation,
+              detail: "Could not read fallback model settings.",
+              cause,
+            }),
+        ),
+      );
+      return fallbackTextGenerationModelSelection(
+        settings.providerInstances,
+        (instanceId, _driver, model) => {
+          const provider = snapshots.find((candidate) => candidate.instanceId === instanceId);
+          return (
+            (sameInstance ? model !== failed.model : instanceId !== failed.instanceId) &&
+            provider?.enabled === true &&
+            resolveProjectProviderInstanceEnabled(settings, projectId ?? null, instanceId) &&
+            provider.installed &&
+            provider.auth.status !== "unauthenticated" &&
+            provider.status !== "error" &&
+            isProviderAvailable(provider) &&
+            isProviderTextGenerationCapable(provider) &&
+            provider.models.find((candidate) => candidate.slug === model)
+              ?.supportsTextGeneration !== false &&
+            (operation !== "generateReviewGuide" || investigates(instanceId)) &&
+            !exhaustedUsageWindow(provider, now, model)
+          );
+        },
+        { defaultModelSelection: settings.defaultModelSelection },
+      );
+    });
     const selected = snapshots.find((provider) => provider.instanceId === selection.instanceId);
     const selectedDisabled = selected?.enabled === false;
     // A review guide reaches a text generator or non-investigating agent only through a fallback.
@@ -116,41 +152,9 @@ export const make = Effect.gen(function* () {
           (selected.status === "error" &&
             (!selected.installed || selected.auth.status === "unauthenticated"))));
     if (unusable || exhaustedUsageWindow(selected, now, selection.model)) {
-      const settings = yield* serverSettings.getSettings.pipe(
-        Effect.mapError(
-          (cause) =>
-            new TextGenerationError({
-              operation,
-              detail: "Could not read fallback model settings.",
-              cause,
-            }),
-        ),
-      );
-      const rejected = selection;
-      const fallbackWhere = (sameInstance: boolean) =>
-        fallbackTextGenerationModelSelection(
-          settings.providerInstances,
-          (instanceId, _driver, model) => {
-            const provider = snapshots.find((candidate) => candidate.instanceId === instanceId);
-            return (
-              (sameInstance ? model !== rejected.model : instanceId !== rejected.instanceId) &&
-              provider?.enabled === true &&
-              resolveProjectProviderInstanceEnabled(settings, projectId ?? null, instanceId) &&
-              provider.installed &&
-              provider.auth.status !== "unauthenticated" &&
-              provider.status !== "error" &&
-              isProviderAvailable(provider) &&
-              isProviderTextGenerationCapable(provider) &&
-              provider.models.find((candidate) => candidate.slug === model)
-                ?.supportsTextGeneration !== false &&
-              (operation !== "generateReviewGuide" || investigates(instanceId)) &&
-              !exhaustedUsageWindow(provider, now, model)
-            );
-          },
-          { defaultModelSelection: settings.defaultModelSelection },
-        );
       // Another instance first; the rejected instance's other models only when none qualifies.
-      selection = fallbackWhere(false) ?? fallbackWhere(true) ?? selection;
+      selection =
+        (yield* fallbackFrom(selection)) ?? (yield* fallbackFrom(selection, true)) ?? selection;
     }
     if (cannotInvestigate && selection.instanceId === rejectedId) {
       return yield* new TextGenerationError({
@@ -166,10 +170,35 @@ export const make = Effect.gen(function* () {
           "No text generation provider is available. Enable a provider that can generate text in Settings → Providers.",
       });
     }
-    return yield* installationGate.execute(
-      selection.instanceId,
-      resolveInstance(registry, operation, selection.instanceId).pipe(
-        Effect.flatMap((service) => invoke(service, selection)),
+    const attempt = (modelSelection: ModelSelection) =>
+      installationGate.execute(
+        modelSelection.instanceId,
+        resolveInstance(registry, operation, modelSelection.instanceId).pipe(
+          Effect.flatMap((service) => invoke(service, modelSelection)),
+        ),
+      );
+    const primary = selection;
+    // A provider can fail without its snapshot knowing (a rate limit, a broken config):
+    // try one other provider before giving up, so a title does not stay a truncated prompt.
+    return yield* attempt(primary).pipe(
+      Effect.catch((error) =>
+        fallbackFrom(primary).pipe(
+          Effect.orElseSucceed(() => null),
+          Effect.flatMap((fallback) =>
+            fallback === null
+              ? Effect.fail(error)
+              : Effect.logWarning("Text generation failed; trying another provider", {
+                  operation,
+                  failed: primary.instanceId,
+                  fallback: fallback.instanceId,
+                  detail: error.detail,
+                }).pipe(
+                  Effect.andThen(attempt(fallback)),
+                  // The first provider's error says what is actually misconfigured.
+                  Effect.mapError(() => error),
+                ),
+          ),
+        ),
       ),
     );
   });
