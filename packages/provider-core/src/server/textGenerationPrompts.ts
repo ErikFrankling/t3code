@@ -414,6 +414,7 @@ function titleStyleRules(hasInstructions: boolean): string {
     return "- Follow the user's title instructions at the end of this prompt. Where they conflict with these rules, including on length and format, they win.";
   }
   return `- Write a natural, specific sidebar label in the user's language, in sentence case. Aim for 24 characters and 2-4 words.
+- Lead with the most distinctive keyword: the system, feature, or problem the user would search for.
 - Before shortening, identify what would make a similar title wrong. Keep that distinction: the affected platform rather than the working one, an exact code name, or both sides of a comparison. Use “vs” for a true comparison.
 - Omit the project even if spaced differently. Cut generic verbs, process words, and redundant modifiers first. Go longer to keep meaning. Never clip a word or use ellipses.`;
 }
@@ -468,6 +469,7 @@ Determine the title in this order:
 
 Editorial rules:
 ${titleStyleRules(hasInstructions)}
+- A previous title that is longer than this, or that copies the start of a message, is not accurate: shorten it.
 - Preserve the umbrella subject when later messages focus on one finding, provider, platform, or implementation detail.
 - When asked about thread behavior, never include the referenced titles' topics. "[Fix login] why didn't this thread start?" means "Thread startup failure". Use linked topics only for requests about that work.
 - A thread progressing through research, planning, implementation, review, CI, merge, and monitoring has usually not changed subjects.
