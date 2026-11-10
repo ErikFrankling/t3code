@@ -29,6 +29,7 @@ import type { useMissingWorkspace } from "./useThreadWorkspace";
 import { UsageLimitRecoveryCard } from "./UsageLimitRecoveryCard";
 import { threadHandoffClosesComposer } from "@t3tools/client-runtime/state/peerLinks";
 import { ThreadHandoffCard } from "./ThreadHandoffCard";
+import { selectThreadModel } from "../../state/thread-model-selection";
 import { useFocusEffect, useIsFocused, useNavigation } from "@react-navigation/native";
 import { useAppActive } from "../../lib/appState";
 import {
@@ -1995,10 +1996,9 @@ function ThreadDetailBody(
                       environmentId={props.environmentId}
                       providers={props.serverConfig?.providers ?? []}
                       onSelectModel={(selection) =>
-                        updateThreadDraftModelSelection(
-                          selectedThreadKey,
+                        selectThreadModel(
+                          { environmentId: props.environmentId, threadId: props.selectedThread.id },
                           selection,
-                          props.serverConfig?.providers ?? [],
                         )
                       }
                     />
