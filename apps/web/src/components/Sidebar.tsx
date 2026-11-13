@@ -299,6 +299,7 @@ import {
   useSidebarDrafts,
 } from "./sidebar/SidebarDraftBlock";
 import {
+  SidebarPinnedProjectHeading,
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
@@ -562,8 +563,14 @@ function useSidebarThreads(input: {
     clockKey: `${nowMinute}:${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
 
-  const { pinnedThreads, activeThreads, workingThreads, snoozedThreads, settledThreads } =
-    partition;
+  const { activeThreads, workingThreads, snoozedThreads, settledThreads } = partition;
+  // Grouped by project, pinned threads follow the folder order, newest first in each
+  // project, and each project's first pinned row gets a heading. Folder mode has no
+  // in-list reordering, so this order never fights a drag.
+  const { pinnedThreads, pinnedProjectStarts } = groupPinnedThreadsByProject(
+    partition.pinnedThreads,
+    folderGroups,
+  );
   // Older settled threads load in pages; the shelf lists them only as far as they are loaded.
   const olderSettledShelf = useOlderSettledShelf({
     scopes: resolveOlderSettledScopes({
@@ -666,6 +673,7 @@ function useSidebarThreads(input: {
     workingShelfExpanded,
     toggleWorkingShelf: () => setWorkingShelfExpanded((value) => !value),
     projectFolders,
+    pinnedProjectStarts,
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
       setProjectExpanded(keys, !resolveProjectExpanded(projectExpandedById, keys));
@@ -700,6 +708,36 @@ function useSidebarThreads(input: {
       ].map(([thread, key]) => [threadShellKey(thread), key] as const),
     ]),
   };
+}
+
+const NO_PINNED_PROJECT_STARTS: ReadonlyMap<string, SidebarProjectSnapshot> = new Map();
+
+function groupPinnedThreadsByProject(
+  pinned: readonly EnvironmentThreadShell[],
+  folderGroups: readonly SidebarProjectSnapshot[] | null,
+): {
+  pinnedThreads: readonly EnvironmentThreadShell[];
+  pinnedProjectStarts: ReadonlyMap<string, SidebarProjectSnapshot>;
+} {
+  if (folderGroups === null || pinned.length === 0) {
+    return { pinnedThreads: pinned, pinnedProjectStarts: NO_PINNED_PROJECT_STARTS };
+  }
+  // The personal agent keeps leading the block, outside any project.
+  const lead = pinned.filter((thread) => thread.id === PERSONAL_AGENT_THREAD_ID);
+  const rest = sortWorkingThreadsBySend(
+    pinned.filter((thread) => thread.id !== PERSONAL_AGENT_THREAD_ID),
+  );
+  const folders = groupSidebarThreadsByProject(folderGroups, rest, () => false);
+  const starts = new Map<string, SidebarProjectSnapshot>();
+  const grouped: EnvironmentThreadShell[] = [...lead];
+  for (const folder of folders) {
+    starts.set(threadShellKey(folder.threads[0]!), folder.group);
+    grouped.push(...folder.threads);
+  }
+  // A pinned thread whose project has no folder (archived or filtered out) still shows, last.
+  const placed = new Set(grouped);
+  grouped.push(...rest.filter((thread) => !placed.has(thread)));
+  return { pinnedThreads: grouped, pinnedProjectStarts: starts };
 }
 
 function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
@@ -970,6 +1008,8 @@ const SIDEBAR_DRAG_DISTANCE = 6;
 const SIDEBAR_AUTO_SCROLL: AutoScrollOptions = { threshold: { x: 0, y: 0.05 }, acceleration: 3 };
 
 const SIDEBAR_DRAG_LABEL_HEIGHT = 24;
+// With pinned threads present the boundaries stay drawn as headings this tall (SidebarDragBoundary).
+const SIDEBAR_PINNED_HEADING_HEIGHT = 32;
 
 const threadSearchResultId = (index: number) => `sidebar-thread-search-result-${index}`;
 
@@ -1383,6 +1423,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     workingShelfExpanded,
     toggleWorkingShelf,
     projectFolders,
+    pinnedProjectStarts,
     toggleProjectFolder,
     toggleProjectFolderShowAll,
     renderedSettledThreads,
@@ -2140,6 +2181,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     }
   });
 
+  const boundaryLabelHeight =
+    pinnedThreads.length > 0 ? SIDEBAR_PINNED_HEADING_HEIGHT : SIDEBAR_DRAG_LABEL_HEIGHT;
   const handleThreadDragStart = (event: DragStartEvent) => {
     const activeKey = String(event.active.id);
     contextDragKeyRef.current = activeKey;
@@ -2152,10 +2195,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const list = threadListRef.current;
     const viewport = list?.closest('[data-slot="scroll-area-viewport"]');
     // The labels are sized in rem, and the interface font size setting changes the root size.
-    const labelHeight =
-      (SIDEBAR_DRAG_LABEL_HEIGHT *
-        Number.parseFloat(getComputedStyle(document.documentElement).fontSize)) /
-      16;
+    const rootScale = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
+    // With pinned threads the headings are always drawn (persistent), so a pickup grows nothing.
+    const persistentHeadings = pinnedThreads.length > 0;
+    const labelHeight = persistentHeadings ? 0 : SIDEBAR_DRAG_LABEL_HEIGHT * rootScale;
+    const headingHeight = boundaryLabelHeight * rootScale;
     // dnd-kit compensates for the headers above the lifted row once, on pickup.
     dragScrollRef.current =
       viewport && projectFolders === null && activeSection !== "working" && !draggedGroup
@@ -2178,7 +2222,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       dragLabelOffsetRef.current =
         header.getBoundingClientRect().top -
         listRect.top +
-        (draggedGroup ? 0 : labelHeight * scale);
+        (draggedGroup ? 0 : headingHeight * scale);
     } else {
       dragLabelOffsetRef.current = 0;
     }
@@ -3916,8 +3960,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       if (item.kind === "thread") {
                         // Folders draw active rows in their own place below.
                         if (projectFolders !== null && item.section === "active") continue;
-                        if (!item.hidden)
-                          items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
+                        if (item.hidden) continue;
+                        const pinnedProject =
+                          item.section === "pinned" ? pinnedProjectStarts.get(item.key) : undefined;
+                        if (pinnedProject) {
+                          items.push(
+                            <SidebarPinnedProjectHeading
+                              key={`pinned-project:${pinnedProject.projectKey}`}
+                              group={pinnedProject}
+                            />,
+                          );
+                        }
+                        items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {
@@ -3992,7 +4046,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             <SidebarDragBoundary
                               key="pinned-divider"
                               marker="pinned-divider"
-                              label={gt({ context: "sidebar section" })`Active`}
+                              label={
+                                pinnedThreads.length === 0
+                                  ? gt("Active", { $context: "sidebar section" })
+                                  : projectFolders !== null
+                                    ? gt("Projects", { $context: "sidebar section" })
+                                    : gt("Threads", { $context: "sidebar section" })
+                              }
                               visible={from !== null}
                               persistent={pinnedThreads.length > 0}
                               isDropTarget={dragTargetSection === "active"}
