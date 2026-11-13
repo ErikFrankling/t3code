@@ -2418,9 +2418,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
+  // Fork: the Dictation button is the composer's one mic. Upstream's voice input shows no idle mic
+  // of its own; its shortcut still starts it, and these controls show it while it is active.
+  const speechInputActive = speechInput.state.phase !== "idle";
   const speechControls =
-    // Another draft's recording dims this mic in place, so the footer keeps its width.
-    speechInput.available || speechDownload || speechInput.busyElsewhere ? (
+    (speechInput.available && speechInputActive) || speechDownload ? (
       <ComposerSpeechControls
         joined={joinsSpeechControls}
         floatingStatus
