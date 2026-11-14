@@ -56,6 +56,8 @@ interface MarkdownFileLinkProps {
   resolveCopyPaths: () => Promise<ReturnType<typeof markdownFileCopyPaths>>;
   openInEditorMenuLabel: string;
   onOpenInBrowser?: (() => Promise<AtomCommandResult<unknown, unknown>>) | undefined;
+  /** A plain click runs `onOpen` too: HTML files open in the system browser. */
+  primaryOpensExternally?: boolean | undefined;
   onOpenMedia?: (() => void) | undefined;
   onReveal?: (() => Promise<AtomCommandResult<unknown, unknown>>) | undefined;
   revealLabel?: string | undefined;
@@ -85,6 +87,7 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
   resolveOpenInDiff,
   openInEditorMenuLabel,
   onOpenInBrowser,
+  primaryOpensExternally = false,
   onOpenMedia,
   onReveal,
   revealLabel,
@@ -354,7 +357,7 @@ export const MarkdownFileLink = memo(function MarkdownFileLink({
   const handlePrimaryClick = (event: ReactMouseEvent<HTMLElement>) => {
     event.preventDefault();
     event.stopPropagation();
-    if (onOpen && shouldOpenMarkdownFileLinkInEditor(event)) {
+    if (onOpen && (primaryOpensExternally || shouldOpenMarkdownFileLinkInEditor(event))) {
       handleOpenInEditor();
       return;
     }
@@ -480,6 +483,7 @@ function areMarkdownFileLinkPropsEqual(
     previous.resolveOpenInDiff === next.resolveOpenInDiff &&
     previous.openInEditorMenuLabel === next.openInEditorMenuLabel &&
     previous.onOpenInBrowser === next.onOpenInBrowser &&
+    previous.primaryOpensExternally === next.primaryOpensExternally &&
     previous.onOpenMedia === next.onOpenMedia &&
     previous.onReveal === next.onReveal &&
     previous.resolveCopyPaths === next.resolveCopyPaths &&
