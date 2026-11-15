@@ -50,6 +50,10 @@ const backgroundThreadId = ThreadId.make("thread:background");
 const oldProviderThreadId = ThreadId.make("thread:old-provider-background");
 const archivedThreadId = ThreadId.make("thread:archived-background");
 const unknownOwnerThreadId = ThreadId.make("thread:unknown-background-owner");
+const waitingThreadId = ThreadId.make("thread:waiting-run");
+const providerTurnThreadId = ThreadId.make("thread:provider-started-turn");
+const stoppedThreadId = ThreadId.make("thread:stopped-run");
+const failedThreadId = ThreadId.make("thread:failed-run");
 
 const seedThread = (
   projections: ProjectionStore.ProjectionStoreV2["Service"],
@@ -76,7 +80,7 @@ const seedThread = (
 
 const seedRun = (
   projections: ProjectionStore.ProjectionStoreV2["Service"],
-  threadId: ThreadId,
+  status: "running" | "waiting" | "completed" | "failed",
   status: "running" | "completed",
 ) => {
   const runId = RunId.make(`run:${threadId}`);
@@ -98,7 +102,7 @@ const seedRun = (
       activeAttemptId: null,
       status,
       requestedAt: EPOCH,
-      startedAt: EPOCH,
+      completedAt: status === "completed" || status === "failed" ? EPOCH : null,
       completedAt: status === "completed" ? EPOCH : null,
       checkpointId: null,
       contextHandoffId: null,
@@ -106,13 +110,46 @@ const seedRun = (
   });
 };
 
+// A stop the user asked for: the completed run no longer counts as a provider-started turn.
+const seedStopRequest = (
+  projections: ProjectionStore.ProjectionStoreV2["Service"],
+  threadId: ThreadId,
+) =>
+  projections.apply({
+    id: EventId.make(`stop-request:${threadId}`),
+    type: "turn-item.updated",
+    threadId,
+    runId: RunId.make(`run:${threadId}`),
+    occurredAt: EPOCH,
+    payload: {
+      id: TurnItemId.make(`stop:${threadId}`),
+      threadId,
+      runId: RunId.make(`run:${threadId}`),
+      nodeId: NodeId.make(`node:${threadId}`),
+      providerThreadId: null,
+      providerTurnId: null,
+      nativeItemRef: null,
+      parentItemId: null,
+      ordinal: 1,
+      status: "completed",
+      title: null,
+      startedAt: EPOCH,
+      completedAt: EPOCH,
+      updatedAt: EPOCH,
+      type: "run_interrupt_request",
+      message: "Stop",
+    },
+  });
+
+// The parent run failed, so only the background subagent can keep the caller live (a run that
+// completed normally counts as live for provider-started turns).
 const seedBackgroundProviderSubagent = (
   projections: ProjectionStore.ProjectionStoreV2["Service"],
   threadId: ThreadId,
   providerInstanceId: ProviderInstanceId,
 ) =>
   Effect.gen(function* () {
-    yield* seedRun(projections, threadId, "completed");
+    yield* seedRun(projections, threadId, "failed");
     const driver = ProviderDriverKind.make(
       providerInstanceId === claudeInstanceId ? "claudeAgent" : "codex",
     );
@@ -149,7 +186,7 @@ const seedUnknownOwnerSubagent = (
   threadId: ThreadId,
 ) =>
   Effect.gen(function* () {
-    yield* seedRun(projections, threadId, "completed");
+    yield* seedRun(projections, threadId, "failed");
     yield* projections.apply({
       id: EventId.make(`turn-item:${threadId}`),
       type: "turn-item.updated",
@@ -218,6 +255,21 @@ const makeSeededThreadsLayer = () => {
 
       yield* seedThread(projections, unknownOwnerThreadId);
       yield* seedUnknownOwnerSubagent(projections, unknownOwnerThreadId);
+
+      // A `waiting` run has no `activeRunId`; a command or monitor holds it, never a subagent.
+      yield* seedThread(projections, waitingThreadId);
+      yield* seedRun(projections, waitingThreadId, "waiting");
+
+      // The provider started a turn itself (cross-session message, task notification): T3 has no run.
+      yield* seedThread(projections, providerTurnThreadId);
+      yield* seedRun(projections, providerTurnThreadId, "completed");
+
+      yield* seedThread(projections, stoppedThreadId);
+      yield* seedRun(projections, stoppedThreadId, "completed");
+      yield* seedStopRequest(projections, stoppedThreadId);
+
+      yield* seedThread(projections, failedThreadId);
+      yield* seedRun(projections, failedThreadId, "failed");
     }),
   );
   return seed.pipe(Layer.provideMerge(layerBase));
@@ -392,6 +444,10 @@ const background = threadCaller(backgroundThreadId);
 const oldProviderBackground = threadCaller(oldProviderThreadId);
 const archivedBackground = threadCaller(archivedThreadId);
 const unknownOwnerBackground = threadCaller(unknownOwnerThreadId);
+const waitingRun = threadCaller(waitingThreadId);
+const providerTurn = threadCaller(providerTurnThreadId);
+const stoppedRun = threadCaller(stoppedThreadId);
+const failedRun = threadCaller(failedThreadId);
 const mismatchedProvider = {
   ...background,
   thread: { ...background.thread!, providerInstanceId: ProviderInstanceId.make("claude") },
@@ -437,6 +493,14 @@ it.layer(probeServer())("local tool access", (it) => {
     ["acts_as_caller", mismatchedProvider, {}, "parent_not_active"],
     ["acts_as_caller", archivedBackground, {}, "parent_not_active"],
     ["acts_as_caller", unknownOwnerBackground, {}, "parent_not_active"],
+    ["acts_as_caller", waitingRun, {}, "ran"],
+    ["acts_as_caller", providerTurn, {}, "ran"],
+    ["acts_as_caller", stoppedRun, {}, "parent_not_active"],
+    ["acts_as_caller", failedRun, {}, "parent_not_active"],
+    ["writes_threads", waitingRun, { threadId: supervisedThreadId }, "ran"],
+    ["writes_threads", providerTurn, { threadId: supervisedThreadId }, "ran"],
+    ["writes_threads", stoppedRun, { threadId: supervisedThreadId }, "parent_not_active"],
+    ["acts_as_caller", fullAccessClient, {}, "thread_credential_required"],
 
     ["writes", supervised, {}, "ran"],
     ["writes", ended, {}, "parent_not_active"],
