@@ -1340,9 +1340,10 @@ it.effect("preserves remote observation guards with no active parent run", () =>
       const parentRun = parent.runs.find((run) => run.id === parentRunId);
       if (parentRun === undefined) return yield* Effect.die("The parent run was not seeded.");
       const now = yield* DateTime.now;
-      const completedParentRun: OrchestrationV2Run = {
+      // A run that completed normally still counts as live (provider-started turns), so it fails.
+      const failedParentRun: OrchestrationV2Run = {
         ...parentRun,
-        status: "completed",
+        status: "failed",
         completedAt: now,
       };
       yield* a.sink.write({
@@ -1352,10 +1353,10 @@ it.effect("preserves remote observation guards with no active parent run", () =>
             id: EventId.make("event:change-remote-result-observer"),
             type: "run.updated",
             threadId: parentThreadId,
-            runId: completedParentRun.id,
-            providerInstanceId: completedParentRun.providerInstanceId,
+            runId: failedParentRun.id,
+            providerInstanceId: failedParentRun.providerInstanceId,
             occurredAt: now,
-            payload: completedParentRun,
+            payload: failedParentRun,
           },
         ],
       });
