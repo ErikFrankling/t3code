@@ -28,7 +28,7 @@ import {
   readPastedComposerClipboard,
   readPastedPlainText,
 } from "../composerInlineTokenPaste";
-import { Dictation } from "./Dictation";
+import { Dictation, type DictationControls } from "./Dictation";
 import { useVoiceMode } from "./VoiceMode";
 import {
   createPendingUserInputVoicePersistentDraft,
@@ -2470,9 +2470,22 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const composerSuggestionsVisible =
     composerMenuOpen && !hiddenThread && !speechInput.freezesEditor;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
+  // The dictation shortcut drives the fork's Dictation, the composer's one mic. It
+  // drove upstream's voice input, which is off here, so it only opened Settings.
+  const dictationControls = useRef<DictationControls | null>(null);
   const dictationShortcutLabel = useDictationShortcut({
     keybindings,
-    speech: speechInput,
+    speech: {
+      available: true,
+      state: { phase: dictationBusy ? "recording" : "idle", error: null, errorAction: null },
+      start: async () => dictationControls.current?.start(),
+      stop: async () => dictationControls.current?.pause(),
+      bindRecording: () => ({
+        stop: async () => dictationControls.current?.pause(),
+        cancel: () => dictationControls.current?.hide(),
+      }),
+      cancel: () => dictationControls.current?.hide(),
+    },
     menuOpen: composerSuggestionsVisible,
     disabled: dictationDisabled,
     terminalOpen,
@@ -2508,25 +2521,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
-<<<<<<< HEAD
-  // Another draft's recording dims this mic in place, so the footer keeps its width.
-  const showMic = speechInput.available || speechDownload || speechInput.busyElsewhere;
-||||||| parent of d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
-=======
   // Fork: the Dictation button is the composer's one mic. Upstream's voice input shows no idle mic
   // of its own; its shortcut still starts it, and these controls show it while it is active.
   const speechInputActive = speechInput.state.phase !== "idle";
->>>>>>> d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
+  // Another draft's recording dims this mic in place, so the footer keeps its width.
+  const showMic =
+    (speechInput.available && speechInputActive) || speechDownload || speechInput.busyElsewhere;
   const speechControls =
-<<<<<<< HEAD
     showMic || speechInput.state.phase === "error" ? (
-||||||| parent of d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
-    // Another draft's recording dims this mic in place, so the footer keeps its width.
-    speechInput.available || speechDownload || speechInput.busyElsewhere ? (
-=======
-    // Another draft's recording still shows in place while it is active.
-    (speechInput.available && speechInputActive) || speechDownload ? (
->>>>>>> d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
       <>
         <ComposerSpeechNotice
           state={speechInput.state}
@@ -5354,6 +5356,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     project={gitCwd}
                     threadId={activeThreadId}
                     onBusyChange={setDictationBusy}
+                    controls={dictationControls}
                     onSend={onDictationSend}
                     onInsert={insertDictationStable}
                   />
