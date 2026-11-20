@@ -22,6 +22,7 @@ import * as PairingGrantStore from "./PairingGrantStore.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import { AuthStandardClientScopes } from "@t3tools/contracts/auth";
 
 // Opts into unsafe-no-auth for one test without touching the process environment.
 const unsafeNoAuthConfig = ConfigProvider.layer(
