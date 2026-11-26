@@ -36661,5 +36661,6 @@
   "cf13d3cec58613fb": "No project",
   "dbdefddd97dbdbac": "Move thread",
   "469007bc0796d729": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
-  "1deef9ed60a747d6": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume"
+  "1deef9ed60a747d6": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
+  "644eafa9048b62df": "{count, plural, =1 {1st try} =2 {2nd try} =3 {3rd try} other {{count}th try}}"
 }

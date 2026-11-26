@@ -36673,5 +36673,6 @@
   "c2bda9fb5f80e710": "Open in default browser",
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "instalado cli versiones más recientes disponibles codex claude cursor grok fx kiro lobby opencode",
-  "1deef9ed60a747d6": "agentes cli codex claude cursor grok fx kiro lobby opencode antigravity google iniciar sesión cerrar sesión instalar suscripción instancias autenticación clave de api modelos configuración binario ruta directorio de configuración codex_home shadow home endpoint argumentos variables de entorno nombre visible color de acento personalizado favorito oculto compactación automática sesiones nativas importar reanudar"
+  "1deef9ed60a747d6": "agentes cli codex claude cursor grok fx kiro lobby opencode antigravity google iniciar sesión cerrar sesión instalar suscripción instancias autenticación clave de api modelos configuración binario ruta directorio de configuración codex_home shadow home endpoint argumentos variables de entorno nombre visible color de acento personalizado favorito oculto compactación automática sesiones nativas importar reanudar",
+  "644eafa9048b62df": "{count, plural, =1 {1.er intento} =2 {2.º intento} =3 {3.er intento} other {{count}.º intento}}"
 }
