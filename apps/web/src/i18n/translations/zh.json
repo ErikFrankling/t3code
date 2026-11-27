@@ -33312,5 +33312,28 @@
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "已安装 cli 版本 更新 可用 codex claude cursor grok fx kiro lobby opencode",
   "1deef9ed60a747d6": "智能体 cli codex claude cursor grok fx kiro lobby opencode antigravity google 登录 退出登录 安装 订阅 实例 身份验证 api 密钥 模型 配置 可执行文件 路径 配置目录 codex_home 影子主目录 端点 参数 环境变量 显示名称 强调色 自定义 收藏 隐藏 自动压缩 原生 运行实例 导入 恢复",
-  "644eafa9048b62df": "{count, plural, =1 {第 1 次尝试} =2 {第 2 次尝试} =3 {第 3 次尝试} other {第 {count} 次尝试}}"
+  "644eafa9048b62df": "{count, plural, =1 {第 1 次尝试} =2 {第 2 次尝试} =3 {第 3 次尝试} other {第 {count} 次尝试}}",
+  "2f4a47129f89fe22": "未连接。添加个人 API 密钥即可列出其 issue。",
+  "2613c232516f3c72": "已连接为 {account} · 尚未关联项目。为项目选择团队即可列出其 issue。",
+  "4bed196a655ab14f": "{total} 个智能体中有 {live} 个正在工作",
+  "7a4b3f3b83e121d7": "{organization} 已关闭匿名使用数据。",
+  "e1ac859f1e48d3ba": "此 EPUB 没有可读取的 XHTML 章节。",
+  "1c23e08fcf99f59d": "此工作簿的自定义数字格式过多。",
+  "bf65cedd89849991": "此文件已损坏、已加密，或不是有效的 Office 文档。",
+  "73b9f84158ee314d": "这不是有效的 Office Open XML 文件。不支持加密文件。",
+  "71f3822326109c8e": [
+    "T3 Code 会收集匿名使用数据以改进应用。如需退出，请参阅",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "隐私政策"
+    },
+    "。"
+  ],
+  "b395b88284e3bca2": "智能体打开浏览器或设备时显示浮动预览，除非智能体另有要求。",
+  "85f0adb1de45cbc1": "启动 {processStarts} 次 · 退出 {processExits} 次",
+  "d6d3ea46ac979e1c": "我们如何处理你的数据，包括 T3 Code 收集的匿名使用数据。",
+  "5b8b854de7ee6f4d": "已安装 cli 版本 更新 可用 codex claude cursor grok fx kiro opencode",
+  "f8d32e19131fd5b3": "智能体 cli codex claude cursor grok fx kiro opencode antigravity google 登录 退出登录 安装 订阅 实例 身份验证 api 密钥 模型 配置 可执行文件 路径 配置目录 codex_home 影子主目录 端点 参数 环境变量 显示名称 强调色 自定义 收藏 隐藏 自动压缩 原生 运行实例 导入 恢复"
 }

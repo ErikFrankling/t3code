@@ -36592,5 +36592,28 @@
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "installerade cli versioner nyare tillgänglig codex claude cursor grok fx kiro lobby opencode",
   "1deef9ed60a747d6": "agenter cli codex claude cursor grok fx kiro lobby opencode antigravity google logga in logga ut installera prenumeration instanser autentisering api-nyckel modeller konfiguration binär sökväg konfigurationskatalog codex_home skugghem slutpunkt argument miljövariabler visningsnamn accentfärg anpassad favorit dold automatisk komprimering inbyggda sessioner importera återuppta",
-  "644eafa9048b62df": "{count, plural, =1 {1:a försöket} =2 {2:a försöket} =3 {3:e försöket} other {försök {count}}}"
+  "644eafa9048b62df": "{count, plural, =1 {1:a försöket} =2 {2:a försöket} =3 {3:e försöket} other {försök {count}}}",
+  "2f4a47129f89fe22": "Inte ansluten. Lägg till en personlig API-nyckel för att lista dess ärenden.",
+  "2613c232516f3c72": "Ansluten som {account} · inga projekt länkade än. Välj ett team för ett projekt för att lista dess ärenden.",
+  "4bed196a655ab14f": "{live} av {total} agenter arbetar",
+  "7a4b3f3b83e121d7": "{organization} har stängt av anonym användningsdata.",
+  "e1ac859f1e48d3ba": "Den här EPUB-filen har inga läsbara XHTML-kapitel.",
+  "1c23e08fcf99f59d": "Den här arbetsboken har för många anpassade talformat.",
+  "bf65cedd89849991": "Den här filen är skadad, krypterad eller inget giltigt Office-dokument.",
+  "73b9f84158ee314d": "Det här är ingen giltig Office Open XML-fil. Krypterade filer stöds inte.",
+  "71f3822326109c8e": [
+    "T3 Code samlar in anonym användningsdata för att förbättra appen. Se",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "integritetspolicyn"
+    },
+    " för att välja bort det."
+  ],
+  "b395b88284e3bca2": "Visa den flytande förhandsvisningen när en agent öppnar en webbläsare eller enhet, om inte agenten säger något annat.",
+  "85f0adb1de45cbc1": "{processStarts} starter · {processExits} avslut",
+  "d6d3ea46ac979e1c": "Hur vi hanterar dina data, inklusive de anonyma användningsdata som T3 Code samlar in.",
+  "5b8b854de7ee6f4d": "installerade cli versioner nyare tillgänglig codex claude cursor grok fx kiro opencode",
+  "f8d32e19131fd5b3": "agenter cli codex claude cursor grok fx kiro opencode antigravity google logga in logga ut installera prenumeration instanser autentisering api-nyckel modeller konfiguration binär sökväg konfigurationskatalog codex_home skugghem slutpunkt argument miljövariabler visningsnamn accentfärg anpassad favorit dold automatisk komprimering inbyggda sessioner importera återuppta"
 }

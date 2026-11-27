@@ -36606,5 +36606,28 @@
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "cli instaladas versões mais novas disponíveis codex claude cursor grok fx kiro lobby opencode",
   "1deef9ed60a747d6": "agentes cli codex claude cursor grok fx kiro lobby opencode antigravity google entrar sair instalar assinatura instâncias autenticação chave de api modelos configuração caminho do binário diretório de configuração codex_home shadow home endpoint argumentos variáveis de ambiente nome de exibição cor de destaque personalizado favorito oculto compactação automática sessões nativas importar retomar",
-  "644eafa9048b62df": "{count, plural, =1 {1ª tentativa} =2 {2ª tentativa} =3 {3ª tentativa} other {{count}ª tentativa}}"
+  "644eafa9048b62df": "{count, plural, =1 {1ª tentativa} =2 {2ª tentativa} =3 {3ª tentativa} other {{count}ª tentativa}}",
+  "2f4a47129f89fe22": "Não conectado. Adicione uma chave de API pessoal para listar as issues.",
+  "2613c232516f3c72": "Conectado como {account} · nenhum projeto vinculado ainda. Escolha uma equipe para um projeto para listar as issues dele.",
+  "4bed196a655ab14f": "{live} de {total} agentes trabalhando",
+  "7a4b3f3b83e121d7": "{organization} desativou os dados de uso anônimos.",
+  "e1ac859f1e48d3ba": "Este EPUB não tem capítulos XHTML legíveis.",
+  "1c23e08fcf99f59d": "Esta pasta de trabalho tem formatos de número personalizados demais.",
+  "bf65cedd89849991": "Este arquivo está danificado, criptografado ou não é um documento do Office válido.",
+  "73b9f84158ee314d": "Este não é um arquivo Office Open XML válido. Arquivos criptografados não são suportados.",
+  "71f3822326109c8e": [
+    "O T3 Code coleta dados de uso anônimos para melhorar o app. Para recusar, consulte a",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "política de privacidade"
+    },
+    "."
+  ],
+  "b395b88284e3bca2": "Mostra a pré-visualização flutuante quando um agente abre um navegador ou dispositivo, a menos que o agente diga o contrário.",
+  "85f0adb1de45cbc1": "{processStarts} inícios · {processExits} saídas",
+  "d6d3ea46ac979e1c": "Como tratamos seus dados, incluindo os dados de uso anônimos que o T3 Code coleta.",
+  "5b8b854de7ee6f4d": "cli instaladas versões mais novas disponíveis codex claude cursor grok fx kiro opencode",
+  "f8d32e19131fd5b3": "agentes cli codex claude cursor grok fx kiro opencode antigravity google entrar sair instalar assinatura instâncias autenticação chave de api modelos configuração caminho do binário diretório de configuração codex_home shadow home endpoint argumentos variáveis de ambiente nome de exibição cor de destaque personalizado favorito oculto compactação automática sessões nativas importar retomar"
 }

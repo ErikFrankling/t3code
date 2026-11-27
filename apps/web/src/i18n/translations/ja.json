@@ -33009,5 +33009,28 @@
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "インストール済み CLI バージョン 新しい 利用可能 Codex Claude Cursor Grok fx Kiro OpenCode update lobby",
   "1deef9ed60a747d6": "エージェント CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google サインイン サインアウト インストール サブスクリプション インスタンス 認証 API キー モデル 構成 バイナリ パス 構成ディレクトリ CODEX_HOME シャドウホーム エンドポイント 引数 環境変数 表示名 アクセントカラー カスタム お気に入り 非表示 自動圧縮 ネイティブセッション インポート 再開 agents lobby",
-  "644eafa9048b62df": "{count, plural, =1 {1 回目の試行} =2 {2 回目の試行} =3 {3 回目の試行} other {{count} 回目の試行}}"
+  "644eafa9048b62df": "{count, plural, =1 {1 回目の試行} =2 {2 回目の試行} =3 {3 回目の試行} other {{count} 回目の試行}}",
+  "2f4a47129f89fe22": "未接続です。Issue を一覧表示するには個人用 API キーを追加してください。",
+  "2613c232516f3c72": "{account} として接続済み · リンクされたプロジェクトはまだありません。Issue を一覧表示するには、プロジェクトのチームを選択してください。",
+  "4bed196a655ab14f": "{total} 個中 {live} 個のエージェントが作業中",
+  "7a4b3f3b83e121d7": "{organization} は匿名の使用状況データを無効にしています。",
+  "e1ac859f1e48d3ba": "この EPUB には読み取り可能な XHTML の章がありません。",
+  "1c23e08fcf99f59d": "このブックはカスタムの数値書式が多すぎます。",
+  "bf65cedd89849991": "このファイルは破損しているか、暗号化されているか、有効な Office ドキュメントではありません。",
+  "73b9f84158ee314d": "有効な Office Open XML ファイルではありません。暗号化されたファイルはサポートされていません。",
+  "71f3822326109c8e": [
+    "T3 Code はアプリの改善のために匿名の使用状況データを収集します。オプトアウトの方法は",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "プライバシーポリシー"
+    },
+    " をご覧ください。"
+  ],
+  "b395b88284e3bca2": "エージェントがブラウザーやデバイスを開いたときに、エージェントが別途指定しない限りフローティングプレビューを表示します。",
+  "85f0adb1de45cbc1": "開始 {processStarts} 件 · 終了 {processExits} 件",
+  "d6d3ea46ac979e1c": "T3 Code が収集する匿名の使用状況データを含め、データの取り扱いについて。",
+  "5b8b854de7ee6f4d": "インストール済み CLI バージョン 新しい 利用可能 Codex Claude Cursor Grok fx Kiro OpenCode update",
+  "f8d32e19131fd5b3": "エージェント CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google サインイン サインアウト インストール サブスクリプション インスタンス 認証 API キー モデル 構成 バイナリ パス 構成ディレクトリ CODEX_HOME シャドウホーム エンドポイント 引数 環境変数 表示名 アクセントカラー カスタム お気に入り 非表示 自動圧縮 ネイティブセッション インポート 再開 agents"
 }

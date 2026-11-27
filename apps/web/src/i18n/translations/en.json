@@ -36662,5 +36662,28 @@
   "dbdefddd97dbdbac": "Move thread",
   "469007bc0796d729": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
   "1deef9ed60a747d6": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
-  "644eafa9048b62df": "{count, plural, =1 {1st try} =2 {2nd try} =3 {3rd try} other {{count}th try}}"
+  "644eafa9048b62df": "{count, plural, =1 {1st try} =2 {2nd try} =3 {3rd try} other {{count}th try}}",
+  "2f4a47129f89fe22": "Not connected. Add a personal api key to list its issues.",
+  "2613c232516f3c72": "Connected as {account} · no projects linked yet. Pick a team for a project to list its issues.",
+  "4bed196a655ab14f": "{live} of {total} agents working",
+  "7a4b3f3b83e121d7": "{organization} turned off anonymous usage data.",
+  "e1ac859f1e48d3ba": "This EPUB has no readable XHTML chapters.",
+  "1c23e08fcf99f59d": "This workbook has too many custom number formats.",
+  "bf65cedd89849991": "This file is damaged, encrypted, or not a valid Office document.",
+  "73b9f84158ee314d": "This is not a valid Office Open XML file. Encrypted files are not supported.",
+  "71f3822326109c8e": [
+    "T3 Code collects anonymous usage data to improve the app. To opt out, see the",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "privacy policy"
+    },
+    "."
+  ],
+  "b395b88284e3bca2": "Show the floating preview when an agent opens a browser or device unless the agent says otherwise.",
+  "85f0adb1de45cbc1": "{processStarts} starts · {processExits} exits",
+  "d6d3ea46ac979e1c": "How we handle your data, including the anonymous usage data T3 Code collects.",
+  "5b8b854de7ee6f4d": "installed cli versions newer available codex claude cursor grok fx kiro opencode",
+  "f8d32e19131fd5b3": "agents cli codex claude cursor grok fx kiro opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume"
 }

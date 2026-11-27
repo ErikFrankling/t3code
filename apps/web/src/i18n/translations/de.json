@@ -36620,5 +36620,28 @@
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "installierte cli versionen neuer verfügbar codex claude cursor grok fx kiro lobby opencode",
   "1deef9ed60a747d6": "agenten cli codex claude cursor grok fx kiro lobby opencode antigravity google anmelden abmelden installieren abonnement instanzen authentifizierung api-schlüssel modelle konfiguration binärdatei pfad konfigurationsverzeichnis codex_home shadow home endpunkt argumente umgebungsvariablen anzeigename akzentfarbe benutzerdefiniert favorit ausgeblendet automatisch komprimieren native sitzungen import fortsetzen",
-  "644eafa9048b62df": "{count, plural, =1 {1. Versuch} =2 {2. Versuch} =3 {3. Versuch} other {{count}. Versuch}}"
+  "644eafa9048b62df": "{count, plural, =1 {1. Versuch} =2 {2. Versuch} =3 {3. Versuch} other {{count}. Versuch}}",
+  "2f4a47129f89fe22": "Nicht verbunden. Füge einen persönlichen API-Schlüssel hinzu, um die Issues aufzulisten.",
+  "2613c232516f3c72": "Verbunden als {account} · noch keine Projekte verknüpft. Wähle für ein Projekt ein Team, um seine Issues aufzulisten.",
+  "4bed196a655ab14f": "{live} von {total} Agenten arbeiten",
+  "7a4b3f3b83e121d7": "{organization} hat anonyme Nutzungsdaten deaktiviert.",
+  "e1ac859f1e48d3ba": "Dieses EPUB hat keine lesbaren XHTML-Kapitel.",
+  "1c23e08fcf99f59d": "Diese Arbeitsmappe hat zu viele benutzerdefinierte Zahlenformate.",
+  "bf65cedd89849991": "Diese Datei ist beschädigt, verschlüsselt oder kein gültiges Office-Dokument.",
+  "73b9f84158ee314d": "Dies ist keine gültige Office-Open-XML-Datei. Verschlüsselte Dateien werden nicht unterstützt.",
+  "71f3822326109c8e": [
+    "T3 Code erfasst anonyme Nutzungsdaten, um die App zu verbessern. Wie du widersprichst, steht in der",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "Datenschutzerklärung"
+    },
+    "."
+  ],
+  "b395b88284e3bca2": "Die schwebende Vorschau anzeigen, wenn ein Agent einen Browser oder ein Gerät öffnet, sofern der Agent nichts anderes angibt.",
+  "85f0adb1de45cbc1": "{processStarts} gestartet · {processExits} beendet",
+  "d6d3ea46ac979e1c": "Wie wir mit deinen Daten umgehen, einschließlich der anonymen Nutzungsdaten, die T3 Code erfasst.",
+  "5b8b854de7ee6f4d": "installierte cli versionen neuer verfügbar codex claude cursor grok fx kiro opencode",
+  "f8d32e19131fd5b3": "agenten cli codex claude cursor grok fx kiro opencode antigravity google anmelden abmelden installieren abonnement instanzen authentifizierung api-schlüssel modelle konfiguration binärdatei pfad konfigurationsverzeichnis codex_home shadow home endpunkt argumente umgebungsvariablen anzeigename akzentfarbe benutzerdefiniert favorit ausgeblendet automatisch komprimieren native sitzungen import fortsetzen"
 }

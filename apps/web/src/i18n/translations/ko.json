@@ -33094,5 +33094,28 @@
   "517e0bee75df8668": "Threads",
   "469007bc0796d729": "설치된 CLI 버전 최신 사용 가능 Codex Claude Cursor Grok fx Kiro OpenCode lobby",
   "1deef9ed60a747d6": "에이전트 CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google 로그인 로그아웃 설치 구독 인스턴스 인증 API 키 모델 구성 바이너리 경로 구성 디렉터리 codex_home 섀도 홈 엔드포인트 인수 환경 변수 표시 이름 강조 색상 사용자 지정 즐겨찾기 숨김 자동 압축 네이티브 세션 가져오기 재개 lobby",
-  "644eafa9048b62df": "{count, plural, =1 {1번째 시도} =2 {2번째 시도} =3 {3번째 시도} other {{count}번째 시도}}"
+  "644eafa9048b62df": "{count, plural, =1 {1번째 시도} =2 {2번째 시도} =3 {3번째 시도} other {{count}번째 시도}}",
+  "2f4a47129f89fe22": "연결되지 않았습니다. 이슈 목록을 보려면 개인 API 키를 추가하세요.",
+  "2613c232516f3c72": "{account}(으)로 연결됨 · 아직 연결된 프로젝트가 없습니다. 이슈 목록을 보려면 프로젝트의 팀을 선택하세요.",
+  "4bed196a655ab14f": "에이전트 {total}개 중 {live}개 작업 중",
+  "7a4b3f3b83e121d7": "{organization}에서 익명 사용 데이터를 껐습니다.",
+  "e1ac859f1e48d3ba": "이 EPUB에는 읽을 수 있는 XHTML 장이 없습니다.",
+  "1c23e08fcf99f59d": "이 통합 문서에 사용자 지정 숫자 서식이 너무 많습니다.",
+  "bf65cedd89849991": "이 파일이 손상되었거나, 암호화되었거나, 올바른 Office 문서가 아닙니다.",
+  "73b9f84158ee314d": "올바른 Office Open XML 파일이 아닙니다. 암호화된 파일은 지원되지 않습니다.",
+  "71f3822326109c8e": [
+    "T3 Code는 앱 개선을 위해 익명 사용 데이터를 수집합니다. 거부하려면",
+    " ",
+    {
+      "t": "a",
+      "i": 1,
+      "c": "개인정보처리방침"
+    },
+    "을 확인하세요."
+  ],
+  "b395b88284e3bca2": "에이전트가 별도로 지정하지 않으면, 에이전트가 브라우저나 기기를 열 때 플로팅 미리 보기를 표시합니다.",
+  "85f0adb1de45cbc1": "시작 {processStarts}회 · 종료 {processExits}회",
+  "d6d3ea46ac979e1c": "T3 Code가 수집하는 익명 사용 데이터를 포함해 데이터를 처리하는 방법입니다.",
+  "5b8b854de7ee6f4d": "설치된 CLI 버전 최신 사용 가능 Codex Claude Cursor Grok fx Kiro OpenCode",
+  "f8d32e19131fd5b3": "에이전트 CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google 로그인 로그아웃 설치 구독 인스턴스 인증 API 키 모델 구성 바이너리 경로 구성 디렉터리 codex_home 섀도 홈 엔드포인트 인수 환경 변수 표시 이름 강조 색상 사용자 지정 즐겨찾기 숨김 자동 압축 네이티브 세션 가져오기 재개"
 }
