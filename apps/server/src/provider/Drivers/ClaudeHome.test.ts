@@ -8,6 +8,7 @@ import * as Path from "effect/Path";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 
 import {
+  CLAUDE_HOST_CONTINUATION_KEY,
   claudeLocalSettingsDirectory,
   makeClaudeCapabilitiesCacheKey,
   makeClaudeContinuationGroupKey,

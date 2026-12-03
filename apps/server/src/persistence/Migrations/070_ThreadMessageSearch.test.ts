@@ -144,7 +144,7 @@ it.effect.each(["message", "thread"])(
   (corrupt) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 68 });
+      yield* runMigrations({ toMigrationInclusive: 69 });
       const timestamp = "2026-09-01T00:00:00.000Z";
       yield* sql`
         INSERT INTO orchestration_v2_projection_threads (
@@ -175,8 +175,8 @@ it.effect.each(["message", "thread"])(
             ('corrupt-user', 'thread-1', 'user', 0, ${timestamp}, ${timestamp}, '{not json')
         `;
       }
-      yield* runMigrations({ toMigrationInclusive: 99 });
-      // Migration 100's index still stops on a damaged user message, a separate fix.
+      yield* runMigrations({ toMigrationInclusive: 100 });
+      // Migration 101's index still stops on a damaged user message, a separate fix.
       yield* sql`DELETE FROM orchestration_v2_projection_messages WHERE message_id = 'corrupt-user'`;
       yield* runMigrations();
       const indexed = () =>
