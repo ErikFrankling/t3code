@@ -3647,7 +3647,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         const now = yield* DateTime.now;
         const queueHoldReason = worktreeMissing
           ? ("worktree" as const)
-          : instanceDisabledForProject
+          : instanceDisabled
             ? ("instance_disabled" as const)
             : ("failure" as const);
         yield* writeSystemEvents(
