@@ -1,4 +1,5 @@
 import {
+  AgentToolsListError,
   GitCommandError,
   OrchestrationDispatchCommandError,
   dictationMarker,

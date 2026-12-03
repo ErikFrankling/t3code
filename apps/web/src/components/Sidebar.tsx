@@ -4057,8 +4057,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               marker="pinned-divider"
                               label={
                                 showPinnedSection
-                                  ? gt("Threads", { $context: "sidebar section" })
-                                  : gt("Active", { $context: "sidebar section" })
+                                  ? gt({ context: "sidebar section" })`Threads`
+                                  : gt({ context: "sidebar section" })`Active`
                               }
                               visible={from !== null}
                               persistent={showPinnedSection}

@@ -11245,7 +11245,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     const getThreadsWithPullRequests: ProjectionStoreV2Shape["getThreadsWithPullRequests"] =
       Effect.fn("ProjectionStore.getThreadsWithPullRequests")(
         function* (threadId, options) {
-          // Keep the pull request filter identical to migration 123's WHERE so sweeps walk that index.
+          // Keep the pull request filter identical to migration 125's WHERE so sweeps walk that index.
           const rows = yield* sql<PayloadRow & { readonly thread_id: string }>`
           SELECT thread_id, payload_json
           FROM orchestration_v2_projection_threads

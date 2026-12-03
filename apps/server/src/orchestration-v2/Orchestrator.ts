@@ -3045,7 +3045,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         const now = yield* DateTime.now;
         const queueHoldReason = worktreeMissing
           ? ("worktree" as const)
-          : instanceDisabledForProject
+          : instanceDisabled
             ? ("instance_disabled" as const)
             : ("failure" as const);
         yield* writeSystemEvents(
@@ -18568,7 +18568,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               turnItemRunId: latest.id,
             },
           );
-          if (usageLimitHoldsQueue({ ...failure, runs }, nextInstanceId)) {
+          // Fork: a sibling account that can continue the session lifts the hold.
+          if (
+            (yield* routeQueuedRunAroundLimits(
+              { ...failure, runs },
+              nextRun === undefined
+                ? projection.thread.modelSelection
+                : queuedRunModelSelection(projection, nextRun),
+              undefined,
+            )) === null
+          ) {
             return yield* new OrchestratorDispatchError({
               commandId: command.commandId,
               commandType: command.type,
@@ -18577,13 +18586,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           }
         }
         if (
-          (yield* routeQueuedRunAroundLimits(
+          selectedRun !== undefined &&
           instanceDisabledForProject(
             yield* serverSettings.getSettings.pipe(Effect.orDie),
-              ? projection.thread.modelSelection
-              : queuedRunModelSelection(projection, nextRun),
-            undefined,
-          )) === null
+            projection.thread.projectId,
+            nextInstanceId,
+          )
         ) {
           return yield* new OrchestratorDispatchError({
             commandId: command.commandId,

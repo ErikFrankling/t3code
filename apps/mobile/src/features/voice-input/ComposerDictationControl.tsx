@@ -474,7 +474,7 @@ export function ComposerDictationError(props: {
       ) : null}
       <Pressable
         accessibilityLabel={
-          failedRecording ? gt("Delete the kept recording") : gt("Dismiss voice input error")
+          failedRecording ? gt`Delete the kept recording` : gt`Dismiss voice input error`
         }
         accessibilityRole="button"
         className="size-7 items-center justify-center active:opacity-70"

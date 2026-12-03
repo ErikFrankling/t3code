@@ -15284,6 +15284,33 @@ export const makeClaudeAdapterV2 = Effect.fn("makeClaudeAdapterV2")(function* (
             turnInput.nativeThreadHasTurns ?? turnInput.providerTurnOrdinal > 1;
           const shouldResume =
             resumeSessionAt !== undefined || openedWithResume || hasPersistedProviderTurn;
+          const configDir = adapterOptions.configDir;
+          if (shouldResume && configDir !== undefined) {
+            // The thread may have last run on another Claude account.
+            yield* syncClaudeSessionTranscript({
+              configDir,
+              nativeThreadId,
+              candidateConfigDirs: registeredClaudeConfigDirs().filter((dir) => dir !== configDir),
+            }).pipe(
+              Effect.provideService(FileSystem.FileSystem, fileSystem),
+              Effect.provideService(Path.Path, path),
+              Effect.tap((copied) =>
+                copied
+                  ? Effect.logInfo("Copied Claude session transcript from another account", {
+                      nativeThreadId,
+                      configDir,
+                    })
+                  : Effect.void,
+              ),
+              Effect.catch((cause) =>
+                Effect.logWarning("Could not sync Claude session transcript", {
+                  nativeThreadId,
+                  configDir,
+                  cause,
+                }),
+              ),
+            );
+          }
           const sdkSettings = withThreadSkillSettings(
             launchArgSettings === undefined
               ? undefined
