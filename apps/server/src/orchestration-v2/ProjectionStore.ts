@@ -14802,7 +14802,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             options?.watchCandidatesOnly === true &&
             threadId === undefined &&
             options?.includeArchived !== true;
-          // Keep the pull request filter identical to migration 123's WHERE so sweeps walk that index.
+          // Keep the pull request filter identical to migration 124's WHERE so sweeps walk that index.
           const rows = watchCandidatesOnly
             ? yield* sql<PayloadRow & { readonly thread_id: string }>`
                 SELECT thread_id, json_remove(payload_json, ${unusedSweepPaths}) AS payload_json
