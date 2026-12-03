@@ -47,13 +47,13 @@ export function ThreadListFilters(props: {
     >
       {props.activeOnly && props.selectedEnvironmentId === null ? null : (
         <ListFilterMenu
-          label={selectedEnvironment?.label ?? gt("All environments")}
-          accessibilityLabel={gt("Filter threads by environment")}
+          label={selectedEnvironment?.label ?? gt`All environments`}
+          accessibilityLabel={gt`Filter threads by environment`}
           active={selectedEnvironment !== undefined}
           actions={[
             {
               id: "all",
-              title: gt("All environments"),
+              title: gt`All environments`,
               state: props.selectedEnvironmentId === null ? "on" : "off",
             },
             ...props.environments.map((environment) => ({
@@ -78,13 +78,13 @@ export function ThreadListFilters(props: {
       )}
       {props.activeOnly && props.selectedProjectKey === null ? null : (
         <ListFilterMenu
-          label={selectedProject?.label ?? gt("All projects")}
-          accessibilityLabel={gt("Filter threads by project")}
+          label={selectedProject?.label ?? gt`All projects`}
+          accessibilityLabel={gt`Filter threads by project`}
           active={selectedProject !== undefined}
           actions={[
             {
               id: "all",
-              title: gt("All projects"),
+              title: gt`All projects`,
               state: props.selectedProjectKey === null ? "on" : "off",
             },
             ...props.projects.map((project) => ({
@@ -106,9 +106,9 @@ export function ThreadListFilters(props: {
       )}
       {props.activeOnly ? (
         <Chip
-          label={gt("Show all threads")}
+          label={gt`Show all threads`}
           icon="xmark"
-          accessibilityLabel={gt("Reset thread filters")}
+          accessibilityLabel={gt`Reset thread filters`}
           onPress={clearFilters}
         />
       ) : filtered ? (
