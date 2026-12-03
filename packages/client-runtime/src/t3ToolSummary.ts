@@ -1255,16 +1255,22 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Updated {count} Needs you item} other {Updated {count} Needs you items}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Updated ${{ count }} Needs you item`,
+                other: part`Updated ${{ count }} Needs you items`,
+              },
+            )}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to update {count} Needs you item} other {Tried to update {count} Needs you items}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Tried to update ${{ count }} Needs you item`,
+                other: part`Tried to update ${{ count }} Needs you items`,
+              },
+            )}`,
           );
       break;
     }
@@ -1272,16 +1278,22 @@ export function summarizeT3ToolCalls(
       const count = selected.length;
       label = done
         ? resolve(
-            msg(
-              "{count, plural, one {Listed Needs you items {count} time} other {Listed Needs you items {count} times}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Listed Needs you items ${{ count }} time`,
+                other: part`Listed Needs you items ${{ count }} times`,
+              },
+            )}`,
           )
         : resolve(
-            msg(
-              "{count, plural, one {Tried to list Needs you items {count} time} other {Tried to list Needs you items {count} times}}",
+            msg`${plural(
               { count },
-            ),
+              {
+                one: part`Tried to list Needs you items ${{ count }} time`,
+                other: part`Tried to list Needs you items ${{ count }} times`,
+              },
+            )}`,
           );
       break;
     }
