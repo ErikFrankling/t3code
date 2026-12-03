@@ -1167,9 +1167,9 @@ function useChatMarkdownState(
         }
         openInEditorMenuLabel={
           canOpenApp
-            ? gt("Open app")
+            ? gt`Open app`
             : opensInSystemBrowser(fileLinkMeta.filePath, availableEditors)
-              ? gt("Open in default browser")
+              ? gt`Open in default browser`
               : preferredEditorMenuLabel
         }
         primaryOpensExternally={
