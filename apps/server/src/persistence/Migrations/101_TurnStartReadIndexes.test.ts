@@ -11,11 +11,11 @@ import { runMigrations } from "../Migrations.ts";
 
 const layer = it.layer(NodeSqliteClient.layer({ filename: ":memory:" }));
 
-layer("100_TurnStartReadIndexes", (it) => {
+layer("101_TurnStartReadIndexes", (it) => {
   it.effect("keeps a user message with a malformed payload migratable", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 99 });
+      yield* runMigrations({ toMigrationInclusive: 100 });
       yield* sql`
         INSERT INTO orchestration_v2_projection_messages (
           message_id, thread_id, role, streaming, created_at, updated_at, payload_json

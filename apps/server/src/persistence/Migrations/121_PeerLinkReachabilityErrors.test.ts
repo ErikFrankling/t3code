@@ -7,11 +7,11 @@ import { runMigrations } from "../Migrations.ts";
 
 const layer = it.layer(NodeSqliteClient.layer({ filename: ":memory:" }));
 
-layer("120_PeerLinkReachabilityErrors", (it) => {
+layer("121_PeerLinkReachabilityErrors", (it) => {
   it.effect("forgets a stored peer not answering and keeps the peer's refusals", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 119 });
+      yield* runMigrations({ toMigrationInclusive: 120 });
 
       const errors = {
         asleep: "Box did not answer at http://127.0.0.1:47812.",
@@ -33,7 +33,7 @@ layer("120_PeerLinkReachabilityErrors", (it) => {
         `;
       }
 
-      yield* runMigrations({ toMigrationInclusive: 120 });
+      yield* runMigrations({ toMigrationInclusive: 121 });
 
       const rows = yield* sql<{ environment_id: string; last_error: string | null }>`
         SELECT environment_id, last_error FROM peer_environment_links ORDER BY environment_id
