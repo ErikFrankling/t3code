@@ -1,6 +1,4 @@
 {
-  "20bcb51b72f81d18": "Load anyway",
-  "ff043b6f11a3c75e": "This file is too large to preview.",
   "1cddd78588e82fc5": "Chats",
   "b6bcd5a674924f68": "Pull requests",
   "fa6d4078ba835d1f": "Issues",
@@ -319,17 +317,6 @@
   "79be67c8885af022": "Reconnect",
   "d3525873a1d4f72a": "New tab",
   "25ac3bfd75b701a9": ["New device signed in to ", ["environment"]],
-  "eafabd7f251f7a5b": [
-    "New device signed in to ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " environment"],
-        "other": [["count"], " environments"]
-      }
-    ]
-  ],
   "dc169b011b0738a6": [
     ["device"],
     " connected through ",
@@ -348,25 +335,6 @@
     " connected through ",
     ["product"],
     ". If this was not you, remove them in Settings → Access in T3 Code on that computer."
-  ],
-  "264a434905bff2fe": [
-    ["device"],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove it in Settings → Access in T3 Code on each computer."
-  ],
-  "6d9f3fb9c7f97392": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " device"],
-        "other": [["count"], " devices"]
-      }
-    ],
-    " connected through ",
-    ["product"],
-    ". If this was not you, remove them in Settings → Access in T3 Code on each computer."
   ],
   "1b724aa461039271": "Deny",
   "24cb27df6ff1c9fc": "Approve",
@@ -469,12 +437,13 @@
   "0510d67033913b3f": "Couldn't browse this ZIP",
   "af8f2a96e9672196": [["error"], " Save the ZIP to open it in another app."],
   "7fcd2323ff2d0db8": "It may be incomplete or damaged. Save the ZIP to open it in another app.",
-  "c93f1b3dfbe58a92": "Too large to browse here",
+  "ff043b6f11a3c75e": "This file is too large to preview.",
   "b401dc3c2f7e61bb": "Couldn't download this ZIP",
   "8c18fd07bd45995d": "Check the connection to this environment and try again.",
   "da7046455e7d4ecb": "Opening ZIP...",
   "ea130b171ebcb8cd": "Download cancelled",
   "bde787813659d239": "The ZIP wasn't downloaded. Try again to list its files.",
+  "20bcb51b72f81d18": "Load anyway",
   "fecb660d5f347ef9": "Save ZIP",
   "1b3dad9b33723237": [
     [
@@ -501,6 +470,7 @@
     ]
   ],
   "dacf5e91681c0bf1": "Back",
+  "c93f1b3dfbe58a92": "Too large to browse here",
   "e484739922d1e141": ["Previews stop at ", ["size"], ". Save the file to open it in another app."],
   "e37a0d0f47315ac9": [
     [
@@ -901,14 +871,14 @@
   "c64ab020a8d1c210": "Model",
   "aaefb2f83f151149": "Default",
   "0487e070e5500e83": "Legacy",
+  "7c8d8879807f87f4": "Show less",
+  "31339673e5f0d894": "Show more",
   "9102cb0042528fe0": "Runtime",
   "7ea4418c69b344ce": "Options",
   "3affeaee1763fbcb": "Favorites",
   "64f1aeaf473ec492": "No matching models",
   "7aad45683a1c4096": "No favorite models",
   "d6fc8b1c41dc890e": "No available models",
-  "056a7d2d40da10d3": "Favorites only",
-  "3810eda57e4cf9bb": "Show legacy models",
   "c5d0d5f1f2266b17": "Find a model",
   "8c56b3d0091c0616": "current",
   "7b40332712128cb9": "worktree",
@@ -1485,8 +1455,6 @@
   "aab252b6f21fd9e3": "Edit",
   "a23adc330fb9a3a3": "Show less",
   "c269e209043238c5": "Show more",
-  "7c8d8879807f87f4": "Show less",
-  "31339673e5f0d894": "Show more",
   "9ff8fea51677383d": "Checks completed",
   "157fff4c984665e4": "Checks failing",
   "e4069c27c3532b77": "Checks running",
@@ -3517,6 +3485,13 @@
   "46537f0d9f731ba8": "Could not open the sign-in page.",
   "26b95e1b582381ed": "Approve access in your browser. It then opens a page that may not load: copy that page's address and paste it here.",
   "08ace06c89b1257e": "Finish sign-in",
+  "59663bc2895bd020": "Thread not found",
+  "c7e754bdace59255": ["It may be deleted or not on ", ["environment"], "."],
+  "9950fe1527269349": "Environment not added",
+  "1ff116090cdf42cb": "Add it to open this thread.",
+  "3751256d2cd6d469": "Copy full path",
+  "a8d56811af708de0": "Copy relative path",
+  "dc739255cb39d311": "Open in file viewer",
   "9fe86c1eda93d28b": ["Image unavailable. ", ["detail"]],
   "b0869ddd3f0cf8c2": "This connection cannot read host files. Pair again with a new link to view it.",
   "bd07c6957afd1119": "Could not load subagent work.",
@@ -3795,6 +3770,7 @@
   "2a114c4f5385d50d": "Loading output…",
   "6c7a46304d5a10a9": ["Usage limit reached. Retry after ", ["resetTime"], "."],
   "1879b8ed43369156": "Usage limit reached.",
+  "8657b4fbc05cc08e": "Verify Google account",
   "6000c9d9d237a5f1": "Enter a workspace path",
   "0cd7bc65f49511c7": "Plan saved to workspace",
   "63dd1b5421a581ed": "Could not save plan",
@@ -3887,6 +3863,7 @@
   "9740d4ee4eb5763d": "Cancelled",
   "efb476970bebe324": "Interrupted",
   "9e54267112d61252": "Other",
+  "47405be6479f2642": "Thread",
   "4c363d865e9f082e": "Choose a project",
   "5d3ec9d6b326fe06": "Could not start triage",
   "38f9abb166d8185b": [
@@ -5718,6 +5695,46 @@
       }
     ]
   ],
+  "296b3f39fb2a46e4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " Needs you item"],
+        "other": ["Updated ", ["count"], " Needs you items"]
+      }
+    ]
+  ],
+  "3107de9659576901": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " Needs you item"],
+        "other": ["Tried to update ", ["count"], " Needs you items"]
+      }
+    ]
+  ],
+  "c5788dba01b17ad0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed Needs you items ", ["count"], " time"],
+        "other": ["Listed Needs you items ", ["count"], " times"]
+      }
+    ]
+  ],
+  "015f4edd4bd68155": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list Needs you items ", ["count"], " time"],
+        "other": ["Tried to list Needs you items ", ["count"], " times"]
+      }
+    ]
+  ],
   "da775c6c76a38780": [
     [
       "count",
@@ -5995,6 +6012,66 @@
       {
         "one": ["Tried to set the theme ", ["count"], " time"],
         "other": ["Tried to set the theme ", ["count"], " times"]
+      }
+    ]
+  ],
+  "aef5df95b3f3c660": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked MCP servers ", ["count"], " time"],
+        "other": ["Checked MCP servers ", ["count"], " times"]
+      }
+    ]
+  ],
+  "888e374f90f72c5c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check MCP servers ", ["count"], " time"],
+        "other": ["Tried to check MCP servers ", ["count"], " times"]
+      }
+    ]
+  ],
+  "e9b9f9db57cc859f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Set up ", ["count"], " MCP server"],
+        "other": ["Set up ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "f80b4b6d124f8863": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to set up ", ["count"], " MCP server"],
+        "other": ["Tried to set up ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "b4bd920198f2446f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Removed ", ["count"], " MCP server"],
+        "other": ["Removed ", ["count"], " MCP servers"]
+      }
+    ]
+  ],
+  "b9a1b086b2f18ed6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to remove ", ["count"], " MCP server"],
+        "other": ["Tried to remove ", ["count"], " MCP servers"]
       }
     ]
   ],
@@ -8008,6 +8085,8 @@
   "1d14864a4e15c953": "Could not finish voice recording.",
   "30ddc1e7b6b674a5": "The draft changed while voice input was running. The transcript was not added.",
   "b41988d3bac56d0c": "No speech was detected.",
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
   "7f312331e19e4fea": "Live transcription stopped responding.",
   "2dbbedc82a1e6f3b": "Voice transcription was cancelled.",
   "3fe7f357b504912f": "Voice consent was revoked.",
@@ -9491,6 +9570,48 @@
       }
     ]
   ],
+  "51963f5d0bd9ccdf": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Listed MCP servers",
+        "declined": "Declined to list MCP servers",
+        "failed": "Failed to list MCP servers",
+        "inProgress": "Listing MCP servers",
+        "other": "Listing MCP servers",
+        "stopped": "Stopped listing MCP servers"
+      }
+    ]
+  ],
+  "e6cda34a73899236": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Set up an MCP server",
+        "declined": "Declined to set up an MCP server",
+        "failed": "Failed to set up an MCP server",
+        "inProgress": "Setting up an MCP server",
+        "other": "Setting up an MCP server",
+        "stopped": "Stopped setting up an MCP server"
+      }
+    ]
+  ],
+  "5ab61492f25b40ff": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Removed an MCP server",
+        "declined": "Declined to remove an MCP server",
+        "failed": "Failed to remove an MCP server",
+        "inProgress": "Removing an MCP server",
+        "other": "Removing an MCP server",
+        "stopped": "Stopped removing an MCP server"
+      }
+    ]
+  ],
   "18b653ce619754d2": [
     [
       "status",
@@ -9901,6 +10022,9 @@
   "4dd1e2dd1d52ded5": "Update environment preferences",
   "ed540e076c53684e": "Read themes",
   "d2adc348f98c2ee6": "Set the theme",
+  "97c5edf5963a188d": "List MCP servers",
+  "eb9a5eca00ab1289": "Set up an MCP server",
+  "8c543c73a3b7c3f5": "Remove an MCP server",
   "5d0073f8f89c6872": "Launch a project thread",
   "4409a4deca3eda41": "List projects",
   "f9e808763f69d497": "Read a project",
@@ -10222,32 +10346,10 @@
   "6c2de1d96da46394": "Open quote",
   "08423c29da470aa7": "Send Message",
   "a0fc44bac27fef26": "Search",
-  "350ec8605ea56527": "On-device voice transcription is not available for this device language.",
-  "8089a2d787dd6276": "Not enough storage for on-device dictation. Free device storage and retry.",
-  "fcac5dbd74aa519c": "On-device speech quota reached. Let the device rest or charge it, then retry.",
-  "0645eef229b535b3": "No speech was detected. Speak again and retry dictation.",
-  "e23b66ef9bf17fd7": "On-device speech is busy. Wait for it to finish, then retry dictation.",
-  "13088a28b16e51e8": [
-    "Update ",
-    ["platform"],
-    " and its on-device speech services, then retry dictation."
-  ],
-  "8a19f6f0c1001fca": "Speech model download failed. Check your network connection and retry.",
-  "4d1c8a139b5f9076": "The speech engine could not process the complete recording. No text was added. Retry dictation.",
-  "643be3611cc2511b": "Speech recognition could not process the complete recording. No text was added. Retry dictation.",
-  "0a60a223d64956ab": [
-    "Voice transcription could not prepare this language. Check ",
-    ["service"],
-    " and try again."
-  ],
   "aa738d5fa6a52e05": "This connection cannot change attachments.",
   "887ada5ce3e05577": "Remove attachments from the composer before editing this message.",
-  "47405be6479f2642": "Thread",
   "3326a14ee3ac5341": "Add to chat",
-  "3751256d2cd6d469": "Copy full path",
-  "a8d56811af708de0": "Copy relative path",
   "e3c66e03f487e479": "Copy URL",
-  "dc739255cb39d311": "Open in file viewer",
   "bfea4e1c08096661": "Saving video…",
   "185e40f146327a75": "Saving image…",
   "4a9289e77a1b2b26": "Opening share sheet…",
@@ -10586,6 +10688,7 @@
   "25ea9413fd563724": "Failed to pair with the environment.",
   "ba2b444c4aebc6ec": "This connection cannot update the thread's branch.",
   "9ca21d8f7622f31a": "Attachments are not ready",
+  "42e35a6d1296e101": "Too many attachments",
   "e8e508394f9ae7ab": "Wait for uploads to finish, or retry failed uploads.",
   "7f900c33fec31cf9": [
     [
@@ -10610,7 +10713,6 @@
   "ee73f305272c8fa9": "Could not save the queued message",
   "023ea5007bca3f66": "Wait for draft changes to finish before saving.",
   "452f59906fb9d03b": "Add a message",
-  "42e35a6d1296e101": "Too many attachments",
   "84c79b5ed7054100": "Queued message not updated",
   "d73ffe0a484114e2": [
     "A queued message can't move to a side chat. Remove ",
@@ -10744,6 +10846,36 @@
   "607d719bf7cd6933": ["Enable ", ["environment"]],
   "a35685d9ad9de747": "Loading linked cloud environments.",
   "91ca3ba7b2f9d6b6": "No additional linked cloud environments.",
+  "eafabd7f251f7a5b": [
+    "New device signed in to ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " environment"],
+        "other": [["count"], " environments"]
+      }
+    ]
+  ],
+  "264a434905bff2fe": [
+    ["device"],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove it in Settings → Access in T3 Code on each computer."
+  ],
+  "6d9f3fb9c7f97392": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " device"],
+        "other": [["count"], " devices"]
+      }
+    ],
+    " connected through ",
+    ["product"],
+    ". If this was not you, remove them in Settings → Access in T3 Code on each computer."
+  ],
   "30da3cd3e5597bc9": "What to try",
   "561f8e3097bf9636": ["Collapse details for ", ["environment"]],
   "e3bd74271920fc48": ["Expand details for ", ["environment"]],
@@ -10968,6 +11100,7 @@
   "da26d922c7e1895b": ["Force stop ", ["name"]],
   "c4664e872a13bbbb": "Filter threads by environment",
   "52df2c66071357de": "Filter threads by project",
+  "9d86aa16167ae06e": "Show all threads",
   "e0b74d6b4e32d3af": "Reset thread filters",
   "f046283284b14165": "Opens environment settings",
   "c690eb4cecfe1ee0": "Show threads from every environment",
@@ -12439,12 +12572,8 @@
   "62180f6d3648fd2f": "No messages waiting in this queue.",
   "d506b798402041ab": "Send now",
   "93588122692ad0be": "Opening thread…",
-  "9950fe1527269349": "Environment not added",
-  "1ff116090cdf42cb": "Add it to open this thread.",
   "8f8642c009bcb299": [["environment"], " is switched off"],
-  "59663bc2895bd020": "Thread not found",
   "25d88defe97b83fd": "Turn it on to open this thread.",
-  "c7e754bdace59255": ["It may be deleted or not on ", ["environment"], "."],
   "3736b4f57bef5d72": "Turn on",
   "867fcf71df86d4e0": ["Connecting to ", ["environment"]],
   "004a7c346792b455": ["Can't reach ", ["environment"]],
@@ -12483,7 +12612,9 @@
   "fd0e3dabf28f6c06": "Thread settings",
   "92482884b20a2264": "Cancel thread settings",
   "686ff5c5493e3e5b": "Model filters",
+  "056a7d2d40da10d3": "Favorites only",
   "c1899370994a56c8": "Provider",
+  "3810eda57e4cf9bb": "Show legacy models",
   "6981a79a41fb2188": "Save",
   "58ca2fa0558f5710": "Done",
   "44e006e05711cd76": "Option",
@@ -12673,7 +12804,6 @@
   "dcdf040dcbb09692": "Retry workspace preparation",
   "63023e9894d35df8": [["summary"], ": ", ["message"]],
   "7d74a624fd65f8a2": "Long press to copy.",
-  "8657b4fbc05cc08e": "Verify Google account",
   "5bc8a1e94c73fec7": [["preview"], ", tool call failed"],
   "8c619cae0c6c6a08": [["preview"], ", signed in"],
   "366f45c9a43941f7": "Opens this agent's thread. Long press to copy.",
@@ -12971,6 +13101,7 @@
   ],
   "d1c32e217a2344a5": "Scanning provider transcripts…",
   "49c4cd88ca4d260a": "No activity in this window.",
+  "53744ef7e79e7ab8": "Delete the kept recording",
   "a3edb5a4f8bb2dce": "Dismiss voice input error",
   "e530f384a0d19632": "Cancel dictation",
   "f03e8cc5b9869a42": "Finish dictation",
@@ -13215,110 +13346,5 @@
   "1ab119761e56e578": "Sets both light and dark appearances",
   "24acaf6376f08666": [["theme"], " theme"],
   "fc81bc22e1922b68": [["mode"], " appearance"],
-  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
-  "8c543c73a3b7c3f5": "Remove an MCP server",
-  "97c5edf5963a188d": "List MCP servers",
-  "aef5df95b3f3c660": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Checked MCP servers ", ["count"], " time"],
-        "other": ["Checked MCP servers ", ["count"], " times"]
-      }
-    ]
-  ],
-  "51963f5d0bd9ccdf": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Listed MCP servers",
-        "declined": "Declined to list MCP servers",
-        "failed": "Failed to list MCP servers",
-        "inProgress": "Listing MCP servers",
-        "other": "Listing MCP servers",
-        "stopped": "Stopped listing MCP servers"
-      }
-    ]
-  ],
-  "b4bd920198f2446f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Removed ", ["count"], " MCP server"],
-        "other": ["Removed ", ["count"], " MCP servers"]
-      }
-    ]
-  ],
-  "eb9a5eca00ab1289": "Set up an MCP server",
-  "e6cda34a73899236": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Set up an MCP server",
-        "declined": "Declined to set up an MCP server",
-        "failed": "Failed to set up an MCP server",
-        "inProgress": "Setting up an MCP server",
-        "other": "Setting up an MCP server",
-        "stopped": "Stopped setting up an MCP server"
-      }
-    ]
-  ],
-  "e9b9f9db57cc859f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Set up ", ["count"], " MCP server"],
-        "other": ["Set up ", ["count"], " MCP servers"]
-      }
-    ]
-  ],
-  "5ab61492f25b40ff": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Removed an MCP server",
-        "declined": "Declined to remove an MCP server",
-        "failed": "Failed to remove an MCP server",
-        "inProgress": "Removing an MCP server",
-        "other": "Removing an MCP server",
-        "stopped": "Stopped removing an MCP server"
-      }
-    ]
-  ],
-  "f80b4b6d124f8863": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to set up ", ["count"], " MCP server"],
-        "other": ["Tried to set up ", ["count"], " MCP servers"]
-      }
-    ]
-  ],
-  "b9a1b086b2f18ed6": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to remove ", ["count"], " MCP server"],
-        "other": ["Tried to remove ", ["count"], " MCP servers"]
-      }
-    ]
-  ],
-  "888e374f90f72c5c": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to check MCP servers ", ["count"], " time"],
-        "other": ["Tried to check MCP servers ", ["count"], " times"]
-      }
-    ]
-  ]
+  "8d545d54c0a9e950": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show."
 }
