@@ -22,7 +22,10 @@ import {
   MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
+  MenuItem,
+  MenuItemLabel,
   MenuPopup,
+  MenuSeparator,
   MenuTrigger,
 } from "../ui/menu";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
