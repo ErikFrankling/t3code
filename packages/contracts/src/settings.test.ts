@@ -19,6 +19,7 @@ import {
   resolveProviderInstanceEnabled,
   ServerSettings,
   ServerSettingsPatch,
+  globalIdleCompaction,
   withIdleCompaction,
 } from "./settings.ts";
 
