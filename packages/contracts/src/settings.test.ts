@@ -20,6 +20,7 @@ import {
   resolveReportedProviderEnabled,
   ServerSettings,
   ServerSettingsPatch,
+  globalIdleCompaction,
   withIdleCompaction,
 } from "./settings.ts";
 
