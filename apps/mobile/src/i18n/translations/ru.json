@@ -30055,5 +30055,11 @@
   ],
   "9391c14f43d2300f": "Ожидает синхронизации",
   "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
-  "d002bfbe2083f3b8": "Saved, retrying by itself."
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
+  "296b3f39fb2a46e4": [["count", "plural",{"one":["Updated ", ["count"], " Needs you item"], "other":["Updated ", ["count"], " Needs you items"]}]],
+  "3107de9659576901": [["count", "plural",{"one":["Tried to update ", ["count"], " Needs you item"], "other":["Tried to update ", ["count"], " Needs you items"]}]],
+  "c5788dba01b17ad0": [["count", "plural",{"one":["Listed Needs you items ", ["count"], " time"], "other":["Listed Needs you items ", ["count"], " times"]}]],
+  "015f4edd4bd68155": [["count", "plural",{"one":["Tried to list Needs you items ", ["count"], " time"], "other":["Tried to list Needs you items ", ["count"], " times"]}]],
+  "9d86aa16167ae06e": "Show all threads",
+  "53744ef7e79e7ab8": "Delete the kept recording"
 }
