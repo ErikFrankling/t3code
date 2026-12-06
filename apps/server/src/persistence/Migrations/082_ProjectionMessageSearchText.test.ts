@@ -71,7 +71,7 @@ it.layer(NodeSqliteClient.layer({ filename: ":memory:" }))(
         );
 
         assert.deepEqual(yield* runMigrations({ toMigrationInclusive: 82 }), [
-          [81, "ProjectionMessageSearchText"],
+          [82, "ProjectionMessageSearchText"],
         ]);
         const rows = yield* sql<{
           readonly message_id: string;
