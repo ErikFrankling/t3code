@@ -23,12 +23,14 @@ import {
   MenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
+  MenuItem,
+  MenuItemLabel,
   MenuPopup,
+  MenuSeparator,
   MenuTrigger,
 } from "../ui/menu";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuItemLabel, MenuSeparator } from "../ui/menu";
 import { textDirection } from "~/textDirection";
 import { useSearchQueryHistoryStore } from "../../searchQueryHistoryStore";
 
