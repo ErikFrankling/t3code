@@ -2,7 +2,7 @@ import {
   ReadAloudPlayer,
   readAloudSpeed,
   type ReadAloudAudio,
-} from "@t3tools/client-runtime/read-aloud";
+} from "@t3tools/client-runtime/read-aloud-briefing";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
 import { voiceLoopCueWav } from "@t3tools/client-runtime/voice-loop";
 import { ReadAloudState } from "@t3tools/contracts";
