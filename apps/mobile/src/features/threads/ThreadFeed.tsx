@@ -250,7 +250,7 @@ import {
   type MediaVideoPreviewSource,
 } from "../../lib/videoPreviewSource";
 import { CopyTextButton } from "./CopyTextButton";
-import { ReadAloudButton } from "./ReadAloudButton";
+import { ReadAloudButton as BriefingReadAloudButton } from "./ReadAloudButton";
 import { Menu } from "../../components/ui/Menu";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
 import { useBarInset, useContentTopInset } from "../../components/ui/useBarInset";
@@ -2214,7 +2214,7 @@ const AssistantMessageRow = memo(function AssistantMessageRow(props: AssistantMe
             buttonSize={props.replyActionSize.button}
             iconSize={props.replyActionSize.icon}
           />
-          <ReadAloudButton
+          <BriefingReadAloudButton
             environmentId={props.environmentId}
             messageId={message.id}
             text={renderedText}
