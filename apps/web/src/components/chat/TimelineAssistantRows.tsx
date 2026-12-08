@@ -31,7 +31,7 @@ import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
 import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
 import { MessageCopyButton } from "./MessageCopyButton";
-import { ReadAloudButton } from "./ReadAloud";
+import { ReadAloudButton as BriefingReadAloudButton } from "./ReadAloud";
 import { AssistantCitationSource } from "./AssistantCitationSource";
 import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
 import { cn } from "~/lib/utils";
@@ -327,7 +327,7 @@ function AssistantMessageMeta({
         streaming={copyStreaming}
       />
       {!message.streaming && message.text ? (
-        <ReadAloudButton
+        <BriefingReadAloudButton
           environmentId={ctx.activeThreadEnvironmentId}
           messageId={message.id}
           text={message.text}
