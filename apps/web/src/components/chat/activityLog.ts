@@ -6,7 +6,7 @@ import {
   voiceModeEvent,
   type ActivityClient,
 } from "@t3tools/client-runtime/activity-log";
-import type { ReadAloudPlayed } from "@t3tools/client-runtime/read-aloud";
+import type { ReadAloudPlayed } from "@t3tools/client-runtime/read-aloud-briefing";
 import type { VoiceLoopSpan } from "@t3tools/client-runtime/voice-loop";
 
 import { isElectron } from "../../env";

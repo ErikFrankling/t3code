@@ -1,4 +1,4 @@
-import type { ReadAloudPlayer, ReadAloudTake } from "./readAloud.ts";
+import type { ReadAloudPlayer, ReadAloudTake } from "./readAloudBriefing.ts";
 
 /**
  * Voice mode's conversation loop, shared by web, desktop and the phone: read
