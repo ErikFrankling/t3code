@@ -1,4 +1,4 @@
-import type { ReadAloudAudio, ReadAloudClip } from "@t3tools/client-runtime/read-aloud";
+import type { ReadAloudAudio, ReadAloudClip } from "@t3tools/client-runtime/read-aloud-briefing";
 
 /** The part of an expo-audio player that playback uses (a fake in tests). */
 export interface ClipPlayer {
