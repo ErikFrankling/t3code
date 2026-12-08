@@ -1,7 +1,7 @@
 // @effect-diagnostics globalTimers:off -- Plain promises, like voiceLoop.test.ts.
 import { describe, expect, it } from "vite-plus/test";
 
-import type { ReadAloudPlayer, ReadAloudSnapshot } from "./readAloud.ts";
+import type { ReadAloudPlayer, ReadAloudSnapshot } from "./readAloudBriefing.ts";
 import { VOICE_LOOP_CUE_KEY } from "./voiceLoop.ts";
 import { VoiceSession } from "./voiceSession.ts";
 
