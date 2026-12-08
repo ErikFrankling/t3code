@@ -1,4 +1,4 @@
-import { ReadAloudPlayer } from "@t3tools/client-runtime/read-aloud";
+import { ReadAloudPlayer } from "@t3tools/client-runtime/read-aloud-briefing";
 import { describe, expect, it } from "vite-plus/test";
 
 import { createReadAloudAudio, type ClipPlayer } from "./readAloudAudio";

@@ -2,7 +2,7 @@
 // @effect-diagnostics globalTimers:off -- Plain timers, shared with React Native; no Effect runtime here.
 import type { ActivityEvent } from "@t3tools/contracts";
 
-import type { ReadAloudPlayed } from "./readAloud.ts";
+import type { ReadAloudPlayed } from "./readAloudBriefing.ts";
 import { VOICE_LOOP_CUE_KEY, type VoiceLoopSpan } from "./voiceLoop.ts";
 
 /**
