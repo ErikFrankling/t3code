@@ -199,6 +199,9 @@ import * as AnalyticsService from "../src/telemetry/AnalyticsService.ts";
 import * as TerminalManager from "../src/terminal/Manager.ts";
 import * as TextGenerators from "../src/textGeneration/TextGenerators.ts";
 import * as TriageService from "../src/triage/TriageService.ts";
+import * as AttentionItems from "../src/attention/AttentionItemService.ts";
+import * as PersonalAgentHome from "../src/attention/PersonalAgentHome.ts";
+import * as DictationDelivery from "../src/DictationDelivery.ts";
 import * as UsageLimitSources from "../src/usage/UsageLimitSources.ts";
 import * as UsageService from "../src/usage/UsageService.ts";
 import * as VcsAutomaticFetchInterval from "../src/vcs/VcsAutomaticFetchInterval.ts";
@@ -1314,6 +1317,9 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(WorkspacePaths.WorkspacePaths)({}),
         Layer.mock(TraceDiagnostics.TraceDiagnostics)({}),
         Layer.mock(TriageService.TriageService)({}),
+        Layer.mock(AttentionItems.AttentionItemService)({}),
+        Layer.mock(PersonalAgentHome.PersonalAgentHome)({}),
+        Layer.mock(DictationDelivery.DictationDelivery)({} as never),
         Layer.mock(TextGenerators.TextGenerators)({}),
         Layer.mock(ProjectFaviconResolver.ProjectFaviconResolver)({}),
         Layer.mock(AcpRegistryRuntimeCoordinator.AcpRegistryRuntimeCoordinator)({}),

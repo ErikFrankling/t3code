@@ -19,6 +19,9 @@ vi.mock("../../components/ui/Chip", () => ({
 vi.mock("../layout/workspace/ListFilterMenu", () => ({
   ListFilterMenu: (props: { label: string }) => <span>{props.label}</span>,
 }));
+vi.mock("../settings/appearance/AppearancePreferencesProvider", () => ({
+  useAppearancePreferences: () => ({ themeAppearance: "light" }),
+}));
 
 import { ThreadListFilters } from "./ThreadListFilters";
 
