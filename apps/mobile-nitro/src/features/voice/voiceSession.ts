@@ -165,8 +165,10 @@ class GlobalVoiceSession {
     prepareToRecordAsync: async () => {
       this.recorder.uri = await getNativeVoice().prepareRecording();
     },
-    record: ({ forDuration }) => {
-      getNativeVoice().startRecording(forDuration);
+    // The fork's recorder has no duration cap (a recording lasts until the user stops it);
+    // the native module still wants a ceiling, so give it six hours.
+    record: () => {
+      getNativeVoice().startRecording(6 * 60 * 60);
     },
     stop: () => getNativeVoice().stopRecording(),
   };
