@@ -2378,6 +2378,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       state: { phase: dictationBusy ? "recording" : "idle", error: null, errorAction: null },
       start: async () => dictationControls.current?.start(),
       stop: async () => dictationControls.current?.pause(),
+      bindRecording: () => ({
+        stop: async () => dictationControls.current?.pause(),
+        cancel: () => dictationControls.current?.hide(),
+      }),
       cancel: () => dictationControls.current?.hide(),
     },
     disabled: dictationDisabled,
