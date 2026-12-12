@@ -53,7 +53,7 @@ const deliverTurn = Effect.fn("DictationDelivery.deliverTurn")(function* (turn: 
     yield* ThreadMessageIntake.dispatchCommand(
       ThreadManagementService.withCreationProvenance(command, {
         createdBy: "user",
-        creationSource: "creationSource" in command ? command.creationSource : "web",
+        creationSource: ("creationSource" in command ? command.creationSource : undefined) ?? "web",
       }),
       // Only a queued-run edit reads this, and a dictation never sends one.
       { managesProviders: false },
