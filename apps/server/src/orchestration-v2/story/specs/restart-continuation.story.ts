@@ -86,7 +86,8 @@ describe("Spec: Server Restart Continuation & Recovery", () => {
   );
 
   it.effect(
-    "continues a cut run ahead of queued follow-ups, leaving queued follow-ups held",
+    // Fork: a restart hold is not kept. Once the continuation finishes, the queued follow-up starts.
+    "continues a cut run ahead of queued follow-ups, then starts the follow-ups",
     () => {
       const t1 = Thread.ref("restart-queued");
       return autoContinueStory(
@@ -94,15 +95,15 @@ describe("Spec: Server Restart Continuation & Recovery", () => {
         Story.when(Thread.queue(t1, "queued follow-up")),
         Story.runs(t1, ["running", "queued"]),
 
-        // Restart cancels run 1 and runs continuation FIRST while keeping the queued follow-up held.
+        // Restart cancels run 1 and runs the continuation FIRST, ahead of the queued follow-up.
         Story.reconcile("startup"),
         Story.turnStarts(t1),
         Story.emit(Provider.turnCompleted(t1)),
 
+        // The thread is idle again, so the follow-up the restart held starts.
+        Story.turnStarts(t1, /queued follow-up/),
         Story.projection(t1, (p) => {
-          const queued = p.runs.find((r) => r.status === "queued");
-          assert.isDefined(queued);
-          assert.isTrue(queued.queueHeld);
+          assert.isUndefined(p.runs.find((r) => r.status === "queued"));
         }),
       );
     },
