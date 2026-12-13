@@ -40,7 +40,7 @@ function render(selection: {
       <ThreadListFilters
         activeOnly
         gutter={0}
-        environments={[{ environmentId: ENVIRONMENT, label: "pc" }]}
+        environments={[{ environmentId: ENVIRONMENT, label: "pc", icon: "desktopcomputer" }]}
         projects={[{ key: "cars", label: "cars" }]}
         onEnvironmentChange={onEnvironmentChange}
         onProjectChange={onProjectChange}
