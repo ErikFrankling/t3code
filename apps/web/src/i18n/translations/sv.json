@@ -35099,7 +35099,6 @@
   "6aa85bf2d9d5f5e1": "enter retur command ctrl flera rader prompt ny rad inmatningsfält",
   "f4746c09bca05263": "kö styr om pågående omgång skicka standardbeteende inmatningsfält",
   "638e14382e89a758": "subagent sidochatt länkad tråd klick högerpanel sidopanel huvudvy kommando ctrl mittenklick",
-  "dc537c6650e2c7b3": "installerade cli versioner nyare tillgänglig codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "återuppta pågående aktiv avbrutet arbete omstart starta om dator krasch skrivbord uppdatering automatiskt",
   "613eaeb9848690c9": "caffeinate viloläge förhindra håll vaken ström laptop lock förhindra",
   "97da9f198299a802": "balanserad prestanda batterisparläge avancerat git fetch leverantör hälsa uppdatera värd ström övervakning inaktiv policy",
@@ -35138,7 +35137,6 @@
   "712489f7d888b1d7": "Fångstljud",
   "6cd876a197a18762": "Fångstblink",
   "5984818f07f6decd": "Fångstanimeringar",
-  "7d8c4fc69eb08bd8": "agenter cli codex claude cursor grok fx kiro opencode antigravity google logga in logga ut installera prenumeration instanser autentisering api-nyckel modeller konfiguration binär sökväg konfigurationskatalog codex_home skugghem slutpunkt argument miljövariabler visningsnamn accentfärg anpassad favorit dold automatisk komprimering inbyggda sessioner importera återuppta",
   "c7d523a8080278d1": "Användningsleverantörer",
   "5adabd515ad931c3": "användningskällor CLIProxyAPI CLI-proxy hubb kvot prenumeration gränser hanteringsnyckel lägg till ta bort",
   "9064800223f7e641": "Textgeneratorer",
@@ -38788,186 +38786,98 @@
     ],
     " manuellt på den här datorn."
   ],
-  "4f9386d0bebc066a": [
-    "Mer för ",
-    [
-      "server"
-    ]
-  ],
-  "b8754f7527d78d38": "Agenterna slutar få den från T3 Code, och T3 Code loggar ut från den.",
-  "3c308ae0ad70a2b1": "Högerklicka på en tråd för att öppna den i ett eget fönster.",
-  "86035892a3da1db2": [
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
+  "9e9a50a17a9ed2a2": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
+  "abcabb0c6adccf9f": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
+  "296b3f39fb2a46e4": [
     [
       "count",
       "plural",
       {
         "one": [
-          "Importera ",
+          "Updated ",
           [
             "count"
           ],
-          " projekt och dess trådar"
+          " Needs you item"
         ],
         "other": [
-          "Importera ",
+          "Updated ",
           [
             "count"
           ],
-          " projekt och deras trådar"
+          " Needs you items"
         ]
       }
     ]
   ],
-  "91944040850cf263": "Miljöns etikett får inte vara tom.",
-  "29c315e16c5b92cc": "T3 Connect-miljöer kan inte byta namn här.",
-  "a3bf51268bc1a6eb": "Konversationshistorik",
-  "76e2fbdd0af19a6b": [
+  "3107de9659576901": [
     [
-      "free"
-    ],
-    " ledigt"
-  ],
-  "b1f5101e4ce5006d": "Där T3 Code sparar sina data och worktrees",
-  "850c0ee1a4e84cdc": [
-    "Konfigurera: ",
-    [
-      "agent"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you item"
+        ],
+        "other": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you items"
+        ]
+      }
     ]
   ],
-  "1f756cddcf5cbbd2": "Kunde inte spara Codex-konfigurationen",
-  "85e54785ad23f0a9": [
-    "Konfigurerar",
-    " ",
-    {
-      "c": {
-        "i": 2,
-        "v": "v"
-      },
-      "i": 1,
-      "t": "span"
-    },
-    "."
-  ],
-  "501ce2d99da8bfd1": "Konfigurera en agent för att starta.",
-  "5b0a41a3a0a0caba": "Ersätt API-nyckel",
-  "5b2c6347bde9c5e5": [
-    "Alla med dikteringsåtkomst till ",
+  "c5788dba01b17ad0": [
     [
-      "environment"
-    ],
-    " kan debitera den här nyckeln."
-  ],
-  "e22c03de4e764460": "Hantera diktering med OpenRouter",
-  "8198a326afacb515": "Ansluten med ditt Codex CLI.",
-  "3910d7460bbb090c": "Kontrollerar ditt Codex CLI...",
-  "d231933c667aec40": "Koda med ditt ChatGPT-abonnemang.",
-  "b44b7feeda729d88": "Kunde inte läsa konfigurationsstatusen. Återanslut och försök igen.",
-  "6d23170d98e6ecbb": "Ansluten till ChatGPT.",
-  "a697d09d9d25dd04": "Redo",
-  "71adc93e24141120": "Kontrollerar...",
-  "adb02e7b08c65a4a": "Fortsätt med ChatGPT",
-  "4cf0b3f33d06a841": "Konfiguration av Antigravity",
-  "27d6b47d06fe4af6": "Uppdatera miljön för att hantera Antigravity.",
-  "fd92bce32a0965f3": "Kontrollerar Antigravity-körmiljön.",
-  "d072dc45541c7eba": "Packar upp Antigravity.",
-  "4a5552a96b6b96c3": "Kontrollerar den nedladdade körmiljön.",
-  "1ec29f1f7d559e0f": "Den konfigurerade Antigravity-körmiljön är inte tillgänglig.",
-  "df1177f86abd8b79": "Den konfigurerade Antigravity-körmiljön har inte kontrollerats.",
-  "74c54131272cc171": "Installera och hantera Antigravity.",
-  "d272c89b1bd1efcf": "Nedladdning av Antigravity",
-  "bc85bb8d4aef91a2": "Uppdatera Antigravity",
-  "71d9dcb4ac0430f8": "Installera om Antigravity",
-  "9171a17ebce5bfc3": "Installera Antigravity",
-  "1608adbee6a360c8": "Aktivera Antigravity",
-  "e5998552f8cae195": "Det gick inte att byta namn på miljön",
-  "f0e9c50b8128116f": "Etiketten sparades inte.",
-  "12213bee093a9859": "Etikett",
-  "0be9c94f32dd62cd": "t.ex. Aurora",
-  "b12c91a8ad1a965e": "Hantera OpenRouter",
-  "53e3445f40979e50": "Läser konversationshistoriken.",
-  "17362e8085667426": "Körs på den här datorn; agenter startar den själva.",
-  "03e5beb5c9f04c32": "Okrypterad HTTP till en annan dator; T3 Code skickar ingen inloggning dit.",
-  "473f599abfbde3ca": "Inloggad. Slå på Labs → MCP-gateway så att agenter kan använda den.",
-  "541922f7002fad01": "Slå på Labs → MCP-gateway för att logga in här.",
-  "e9527838e38b52d1": "Avstängd i inställningarna. T3 Code har kvar inloggningen.",
-  "3c68f10b11e4853c": "Avstängd i inställningarna.",
-  "7146ffd6532f52e0": [
-    "Redan i T3 Code. Från ",
-    [
-      "agents"
-    ],
-    "."
-  ],
-  "2df577e0378886e8": [
-    "Använder SSE, som T3 Code inte stöder. Från ",
-    [
-      "agents"
-    ],
-    "."
-  ],
-  "79f1be4f3baf28e9": [
-    "Från ",
-    [
-      "agents"
-    ],
-    "."
-  ],
-  "11d647aba8edc375": "Lägg till i T3 Code",
-  "3813b5c58b2276b0": "Inloggad. Alla agenter når den via T3 Code.",
-  "b693502ec1a40dde": "Loggar in med OAuth. Logga in en gång så kan alla agenter använda den.",
-  "42c76af5160f47ba": "Kunde inte nå den för att kontrollera inloggning.",
-  "eda816c2b93ad4bc": "Använder rubrikerna som anges här. Alla agenter får den.",
-  "881e38e7ede78c94": "Behöver ingen inloggning. Alla agenter får den.",
-  "a50daba49bf3deeb": "Servrar som dina agenter läser in från sina egna konfigurationer. Lägg till en i T3 Code så får alla agenter den, med en enda inloggning som T3 Code håller. Agentens egen konfiguration förblir som den är.",
-  "7bae8ad099c8ab34": "Mer",
-  "078f2b8cc66de67c": "Det gick inte att läsa in förhandsvisningen av filen.",
-  "e08377f02017f8f7": "Den här filen är inte tillgänglig eller för stor för att förhandsvisas.",
-  "1dee3d6aebe912dd": "Textförhandsvisning stöder filer på upp till 256 MB.",
-  "46872f05bed2a4fa": "Förhandsvisning av notebooks är begränsad till filer under 8 MB.",
-  "2f306aeccaa55cf6": "Förhandsvisning av RTF är begränsad till filer under 8 MB.",
-  "402ea76cc48ce536": "Sökväg till Grok CLI-binären.",
-  "3525064e6cf55976": [
-    "Minnet gör agenterna långsamma på ",
-    [
-      "count"
-    ],
-    " datorer"
-  ],
-  "847ec2ad5b53f900": "Minnet gör agenterna långsamma",
-  "4da3405f90f44f9a": [
-    "Minnet gör agenterna långsamma på ",
-    [
-      "name"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
     ]
   ],
-  "d2332b6459392f0d": [
-    "Använder ",
+  "015f4edd4bd68155": [
     [
-      "usage"
-    ],
-    " medan minnet gör agenterna långsamma. Att stoppa den hjälper resten."
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
+    ]
   ],
-  "5fce5b793c892c28": [
-    "API-uppskattningen utesluter",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " poster utan pris."
-  ],
-  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
-  "d002bfbe2083f3b8": "Saved, retrying by itself.",
-  "f6d97f9b7f3d8ace": "Vald mikrofon (inte tillgänglig)",
-  "c0324e108c6974ad": "Vald mikrofon (inte tillgänglig)",
-  "0b52e7b44f85c726": "Den mikrofonen är urkopplad. Välj en annan.",
-  "9e9a50a17a9ed2a2": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
-  "abcabb0c6adccf9f": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
-  "05c953d942199bee": "Uppdatering redo att laddas ned",
-  "296b3f39fb2a46e4": [["count", "plural",{"one":["Updated ", ["count"], " Needs you item"], "other":["Updated ", ["count"], " Needs you items"]}]],
-  "3107de9659576901": [["count", "plural",{"one":["Tried to update ", ["count"], " Needs you item"], "other":["Tried to update ", ["count"], " Needs you items"]}]],
-  "c5788dba01b17ad0": [["count", "plural",{"one":["Listed Needs you items ", ["count"], " time"], "other":["Listed Needs you items ", ["count"], " times"]}]],
-  "015f4edd4bd68155": [["count", "plural",{"one":["Tried to list Needs you items ", ["count"], " time"], "other":["Tried to list Needs you items ", ["count"], " times"]}]],
   "56ff22334a588367": "Open in default browser",
   "a91cc6e129cab524": "Threads"
 }

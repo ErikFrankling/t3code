@@ -16439,28 +16439,6 @@
   "6c2de1d96da46394": "打开引用",
   "08423c29da470aa7": "发送消息",
   "a0fc44bac27fef26": "搜索",
-  "350ec8605ea56527": "此设备语言不支持设备端语音转写。",
-  "8089a2d787dd6276": "存储空间不足，无法使用设备端听写。请释放设备存储空间后重试。",
-  "fcac5dbd74aa519c": "已达到设备端语音配额。请让设备休息或充电后重试。",
-  "0645eef229b535b3": "未检测到语音。请再说一遍并重试听写。",
-  "e23b66ef9bf17fd7": "设备端语音服务正忙。请等待其完成后重试听写。",
-  "13088a28b16e51e8": [
-    "请更新 ",
-    [
-      "platform"
-    ],
-    " 及其设备端语音服务，然后重试听写。"
-  ],
-  "8a19f6f0c1001fca": "语音模型下载失败。请检查网络连接后重试。",
-  "4d1c8a139b5f9076": "语音引擎无法处理完整的录音。未添加任何文本。请重试听写。",
-  "643be3611cc2511b": "语音识别无法处理完整的录音。未添加任何文本。请重试听写。",
-  "0a60a223d64956ab": [
-    "语音转写无法准备此语言。请检查 ",
-    [
-      "service"
-    ],
-    " 后重试。"
-  ],
   "aa738d5fa6a52e05": "此连接无法更改附件。",
   "887ada5ce3e05577": "编辑此消息前，请先从输入框中移除附件。",
   "47405be6479f2642": "会话",
@@ -21876,236 +21854,96 @@
     "。"
   ],
   "21b356f469c39669": "未读",
-  "fe7ed9a799b19956": [
-    "扫描 ",
-    [
-      "command"
-    ],
-    " 或桌面端“连接”设置中的二维码"
-  ],
-  "aa07e5e83f9b1045": "或手动输入",
-  "215302adde97fdc9": "随时随地访问你的机器，无需网络设置。",
-  "13ab80ef96f9c2ad": [
-    [
-      "statusLabel"
-    ],
-    " · 独立运行"
-  ],
-  "c7fbdfe4a3bb4ac9": "需要用户输入",
-  "dbee4a379a014b98": "填写待回答的问题",
-  "7b93ae1a94cbf801": "原始 token 费用",
-  "5adf08393a398d50": "* 按完整 API 费率计费时",
-  "f76787a89714a83e": [
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
+  "296b3f39fb2a46e4": [
     [
       "count",
       "plural",
       {
-        "other": [
-          "共 ",
+        "one": [
+          "Updated ",
           [
-            "sessions"
+            "count"
           ],
-          " 个会话"
+          " Needs you item"
+        ],
+        "other": [
+          "Updated ",
+          [
+            "count"
+          ],
+          " Needs you items"
         ]
       }
     ]
   ],
-  "fc558c93bfb05661": [
-    "占成本的 ",
+  "3107de9659576901": [
     [
-      "share"
-    ],
-    " · ",
-    [
-      "tokens"
-    ],
-    " 个令牌"
-  ],
-  "537e46319d96bb6d": [
-    "占 token 的 ",
-    [
-      "share"
-    ],
-    " · ",
-    [
-      "cost"
-    ]
-  ],
-  "fa9f7f538b97854d": [
-    "占 token 的 ",
-    [
-      "share"
-    ],
-    " · 无已知费率"
-  ],
-  "c6cd87704b0dea55": [
-    "无已知费率 · ",
-    [
-      "tokens"
-    ],
-    " 个令牌"
-  ],
-  "357e12a1c75e47a0": [
-    "正在录制 ",
-    [
-      "time"
-    ]
-  ],
-  "b39cfcc77695cca9": "或手动输入",
-  "c690eb4cecfe1ee0": "显示所有环境的会话",
-  "95777969dc4e701b": "显示所有项目的会话",
-  "4a498d0b15b91d52": "需要用户输入",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you item"
+        ],
         "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " 个问题"
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you items"
         ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "填写待回答的问题",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · 独立运行"
-  ],
-  "e42976095384db57": [
-    [
-      "label"
-    ],
-    "，",
-    [
-      "summary"
+      }
     ]
   ],
-  "15e5138588b1ae1d": [
-    "剩余",
-    " ",
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    }
-  ],
-  "a9f93d88f46da966": [
-    "占费用的 ",
+  "c5788dba01b17ad0": [
     [
-      "share"
-    ],
-    " · ",
-    [
-      "tokens"
-    ],
-    " token"
-  ],
-  "cf2ff8847f78cd79": [
-    "无已知费率 · ",
-    [
-      "tokens"
-    ],
-    " token"
-  ],
-  "f03e8cc5b9869a42": "完成听写",
-  "28e0e9951a3121ab": [
-    [
-      "status"
-    ],
-    "，正在听写到 ",
-    [
-      "destination"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
     ]
   ],
-  "26fd3bee79115f93": "显示听写控件",
-  "c43ff42b3f7fabea": "隐藏听写控件",
-  "5b846858b8f65524": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "已用"
-  ],
-  "7a394a97cf7b831e": "已用",
-  "172840d0f1bef435": "关闭会话设置",
-  "eb9aaa1c6dc69dd7": [
+  "015f4edd4bd68155": [
     [
-      "label"
-    ],
-    "（",
-    [
-      "count"
-    ],
-    "）"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
+    ]
   ],
-  "4511b9ef8154582f": "标签",
-  "85ef3a0deeaf2ece": "我的 MacBook",
-  "0a1c9427cbd01f9d": "关于侧边栏的简短问题",
-  "91944040850cf263": "环境名称不能为空。",
-  "29c315e16c5b92cc": "无法在此处重命名 T3 Connect 环境。",
-  "a3bf51268bc1a6eb": "对话历史",
-  "11d80d67a8861a8c": "测试版",
-  "c1d2d725cc63205d": [
-    "最多可浏览 ",
-    [
-      "size"
-    ],
-    "。保存 ZIP 后在其他应用中打开。"
-  ],
-  "3525064e6cf55976": [
-    "内存正在拖慢 ",
-    [
-      "count"
-    ],
-    " 台机器上的智能体"
-  ],
-  "847ec2ad5b53f900": "内存正在拖慢智能体",
-  "4da3405f90f44f9a": [
-    "内存正在拖慢 ",
-    [
-      "name"
-    ],
-    " 上的智能体"
-  ],
-  "da0dc475b7661db3": "当有六个分区（包括“设置”）时，即可自定义标签栏。",
-  "c614c08c639817dd": "示例线程",
-  "909dbf92f5234c01": "按住一个项目可将其拖到另一行，或拖到“隐藏”以隐藏它。点按标题、分支或环境可更改其显示方式。",
-  "d2332b6459392f0d": [
-    "内存正在拖慢智能体，而它占用了 ",
-    [
-      "usage"
-    ],
-    "。停止它可以帮助其余智能体。"
-  ],
-  "9391c14f43d2300f": "等待同步",
-  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
-  "d002bfbe2083f3b8": "Saved, retrying by itself.",
-  "296b3f39fb2a46e4": [["count", "plural",{"one":["Updated ", ["count"], " Needs you item"], "other":["Updated ", ["count"], " Needs you items"]}]],
-  "3107de9659576901": [["count", "plural",{"one":["Tried to update ", ["count"], " Needs you item"], "other":["Tried to update ", ["count"], " Needs you items"]}]],
-  "c5788dba01b17ad0": [["count", "plural",{"one":["Listed Needs you items ", ["count"], " time"], "other":["Listed Needs you items ", ["count"], " times"]}]],
-  "015f4edd4bd68155": [["count", "plural",{"one":["Tried to list Needs you items ", ["count"], " time"], "other":["Tried to list Needs you items ", ["count"], " times"]}]],
   "9d86aa16167ae06e": "Show all threads",
   "53744ef7e79e7ab8": "Delete the kept recording"
 }

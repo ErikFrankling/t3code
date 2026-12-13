@@ -35144,7 +35144,6 @@
   "6aa85bf2d9d5f5e1": "enter return befehl strg ctrl mehrzeilig prompt neue zeile eingabefeld",
   "f4746c09bca05263": "warteschlange einreihen umlenken laufende runde senden standardverhalten eingabefeld",
   "638e14382e89a758": "subagent nebenchat verknüpfter thread klick rechte leiste seitenleiste hauptansicht befehl strg mittelklick",
-  "dc537c6650e2c7b3": "installierte cli versionen neuer verfügbar codex claude cursor grok fx kiro opencode",
   "e53f6cbec5550e10": "fortsetzen laufende aktive unterbrochene arbeit neustart rechner absturz desktop update automatisch",
   "613eaeb9848690c9": "caffeinate ruhezustand verhindern wach bleiben energie laptop deckel inhibit",
   "97da9f198299a802": "ausgewogen leistung akku sparen erweitert git fetch anbieter zustand aktualisieren host energie überwachen inaktiv richtlinie",
@@ -35183,7 +35182,6 @@
   "712489f7d888b1d7": "Aufnahmeton",
   "6cd876a197a18762": "Aufblitzen bei Aufnahme",
   "5984818f07f6decd": "Aufnahmeanimationen",
-  "7d8c4fc69eb08bd8": "agenten cli codex claude cursor grok fx kiro opencode antigravity google anmelden abmelden installieren abonnement instanzen authentifizierung api-schlüssel modelle konfiguration binärdatei pfad konfigurationsverzeichnis codex_home shadow home endpunkt argumente umgebungsvariablen anzeigename akzentfarbe benutzerdefiniert favorit ausgeblendet automatisch komprimieren native sitzungen import fortsetzen",
   "c7d523a8080278d1": "Nutzungsanbieter",
   "5adabd515ad931c3": "nutzungsquellen CLIProxyAPI cli proxy hub kontingent abonnement limits verwaltung schlüssel hinzufügen entfernen",
   "9064800223f7e641": "Textgeneratoren",
@@ -38852,183 +38850,98 @@
     ],
     "."
   ],
-  "4f9386d0bebc066a": [
-    "Mehr zu ",
-    [
-      "server"
-    ]
-  ],
-  "b8754f7527d78d38": "Agenten erhalten ihn nicht mehr über T3 Code, und T3 Code meldet sich von ihm ab.",
-  "3c308ae0ad70a2b1": "Klicke mit der rechten Maustaste auf einen Thread, um ihn in einem eigenen Fenster zu öffnen.",
-  "86035892a3da1db2": [
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
+  "9e9a50a17a9ed2a2": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
+  "abcabb0c6adccf9f": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
+  "296b3f39fb2a46e4": [
     [
       "count",
       "plural",
       {
         "one": [
+          "Updated ",
           [
             "count"
           ],
-          " Projekt mit seinen Threads importieren"
+          " Needs you item"
         ],
         "other": [
+          "Updated ",
           [
             "count"
           ],
-          " Projekte mit ihren Threads importieren"
+          " Needs you items"
         ]
       }
     ]
   ],
-  "91944040850cf263": "Die Bezeichnung der Umgebung darf nicht leer sein.",
-  "29c315e16c5b92cc": "T3 Connect-Umgebungen können hier nicht umbenannt werden.",
-  "a3bf51268bc1a6eb": "Gesprächsverlauf",
-  "76e2fbdd0af19a6b": [
+  "3107de9659576901": [
     [
-      "free"
-    ],
-    " frei"
-  ],
-  "b1f5101e4ce5006d": "Wo T3 Code seine Daten und Worktrees speichert",
-  "850c0ee1a4e84cdc": [
-    "Einrichten: ",
-    [
-      "agent"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you item"
+        ],
+        "other": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you items"
+        ]
+      }
     ]
   ],
-  "1f756cddcf5cbbd2": "Codex-Einrichtung konnte nicht gespeichert werden",
-  "85e54785ad23f0a9": [
-    {
-      "c": {
-        "i": 2,
-        "v": "v"
-      },
-      "i": 1,
-      "t": "span"
-    },
-    " wird eingerichtet."
-  ],
-  "501ce2d99da8bfd1": "Richte einen Agenten ein, um zu starten.",
-  "5b0a41a3a0a0caba": "API-Schlüssel ersetzen",
-  "5b2c6347bde9c5e5": [
-    "Alle mit Diktat-Zugriff auf ",
+  "c5788dba01b17ad0": [
     [
-      "environment"
-    ],
-    " können über diesen Schlüssel abrechnen."
+      "count",
+      "plural",
+      {
+        "one": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
+    ]
   ],
-  "e22c03de4e764460": "OpenRouter-Diktat verwalten",
-  "8198a326afacb515": "Mit deiner Codex-CLI verbunden.",
-  "3910d7460bbb090c": "Deine Codex-CLI wird geprüft...",
-  "d231933c667aec40": "Programmiere mit deinem ChatGPT-Abo.",
-  "b44b7feeda729d88": "Der Einrichtungsstatus konnte nicht gelesen werden. Verbinde dich neu und versuche es erneut.",
-  "6d23170d98e6ecbb": "Mit ChatGPT verbunden.",
-  "a697d09d9d25dd04": "Bereit",
-  "71adc93e24141120": "Wird geprüft...",
-  "adb02e7b08c65a4a": "Mit ChatGPT fortfahren",
-  "4cf0b3f33d06a841": "Antigravity-Einrichtung",
-  "27d6b47d06fe4af6": "Aktualisiere diese Umgebung, um Antigravity zu verwalten.",
-  "fd92bce32a0965f3": "Antigravity-Laufzeit wird geprüft.",
-  "d072dc45541c7eba": "Antigravity wird entpackt.",
-  "4a5552a96b6b96c3": "Heruntergeladene Laufzeit wird geprüft.",
-  "1ec29f1f7d559e0f": "Die konfigurierte Antigravity-Laufzeit ist nicht verfügbar.",
-  "df1177f86abd8b79": "Die konfigurierte Antigravity-Laufzeit wurde noch nicht geprüft.",
-  "74c54131272cc171": "Antigravity installieren und verwalten.",
-  "d272c89b1bd1efcf": "Antigravity-Download",
-  "bc85bb8d4aef91a2": "Antigravity aktualisieren",
-  "71d9dcb4ac0430f8": "Antigravity neu installieren",
-  "9171a17ebce5bfc3": "Antigravity installieren",
-  "1608adbee6a360c8": "Antigravity aktivieren",
-  "e5998552f8cae195": "Umgebung konnte nicht umbenannt werden",
-  "f0e9c50b8128116f": "Die Bezeichnung wurde nicht gespeichert.",
-  "12213bee093a9859": "Bezeichnung",
-  "0be9c94f32dd62cd": "z. B. Aurora",
-  "b12c91a8ad1a965e": "OpenRouter verwalten",
-  "53e3445f40979e50": "Liest den Gesprächsverlauf.",
-  "17362e8085667426": "Läuft auf diesem Rechner; Agenten starten ihn selbst.",
-  "03e5beb5c9f04c32": "Unverschlüsseltes HTTP zu einem anderen Rechner; T3 Code sendet keine Anmeldung dorthin.",
-  "473f599abfbde3ca": "Angemeldet. Aktiviere Labs → MCP-Gateway, damit Agenten ihn nutzen.",
-  "541922f7002fad01": "Aktiviere Labs → MCP-Gateway, um dich hier anzumelden.",
-  "e9527838e38b52d1": "In den Einstellungen deaktiviert. T3 Code ist weiterhin angemeldet.",
-  "3c68f10b11e4853c": "In den Einstellungen deaktiviert.",
-  "7146ffd6532f52e0": [
-    "Bereits in T3 Code. Aus ",
+  "015f4edd4bd68155": [
     [
-      "agents"
-    ],
-    "."
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
+    ]
   ],
-  "2df577e0378886e8": [
-    "Nutzt SSE, was T3 Code nicht unterstützt. Aus ",
-    [
-      "agents"
-    ],
-    "."
-  ],
-  "79f1be4f3baf28e9": [
-    "Aus ",
-    [
-      "agents"
-    ],
-    "."
-  ],
-  "11d647aba8edc375": "Zu T3 Code hinzufügen",
-  "3813b5c58b2276b0": "Angemeldet. Jeder Agent erreicht ihn über T3 Code.",
-  "b693502ec1a40dde": "Meldet sich per OAuth an. Einmal anmelden, dann kann ihn jeder Agent nutzen.",
-  "42c76af5160f47ba": "Konnte ihn nicht erreichen, um eine Anmeldung zu prüfen.",
-  "eda816c2b93ad4bc": "Nutzt die hier gesetzten Header. Jeder Agent erhält ihn.",
-  "881e38e7ede78c94": "Braucht keine Anmeldung. Jeder Agent erhält ihn.",
-  "a50daba49bf3deeb": "Server, die deine Agenten aus ihren eigenen Konfigurationen laden. Füge einen zu T3 Code hinzu, dann erhält ihn jeder Agent, mit einer Anmeldung, die T3 Code verwaltet. Die eigene Konfiguration des Agenten bleibt unverändert.",
-  "7bae8ad099c8ab34": "Mehr",
-  "078f2b8cc66de67c": "Dateivorschau kann nicht geladen werden.",
-  "e08377f02017f8f7": "Diese Datei ist nicht verfügbar oder zu groß für die Vorschau.",
-  "1dee3d6aebe912dd": "Textvorschauen unterstützen Dateien bis 256 MB.",
-  "46872f05bed2a4fa": "Die Notebook-Vorschau ist auf Dateien unter 8 MB beschränkt.",
-  "2f306aeccaa55cf6": "Die Rich-Text-Vorschau ist auf Dateien unter 8 MB beschränkt.",
-  "402ea76cc48ce536": "Pfad zur Grok-CLI-Binärdatei.",
-  "3525064e6cf55976": [
-    "Arbeitsspeicher bremst Agents auf ",
-    [
-      "count"
-    ],
-    " Rechnern aus"
-  ],
-  "847ec2ad5b53f900": "Arbeitsspeicher bremst Agents aus",
-  "4da3405f90f44f9a": [
-    "Arbeitsspeicher bremst Agents auf ",
-    [
-      "name"
-    ],
-    " aus"
-  ],
-  "d2332b6459392f0d": [
-    "Belegt ",
-    [
-      "usage"
-    ],
-    ", während Arbeitsspeicher Agents ausbremst. Ihn zu stoppen hilft den übrigen."
-  ],
-  "5fce5b793c892c28": [
-    "Die API-Schätzung schließt",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " Einträge ohne Preis aus."
-  ],
-  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
-  "d002bfbe2083f3b8": "Saved, retrying by itself.",
-  "f6d97f9b7f3d8ace": "Ausgewähltes Mikrofon (nicht verfügbar)",
-  "c0324e108c6974ad": "Ausgewähltes Mikrofon (nicht verfügbar)",
-  "0b52e7b44f85c726": "Dieses Mikrofon ist nicht angeschlossen. Wähle ein anderes.",
-  "9e9a50a17a9ed2a2": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
-  "abcabb0c6adccf9f": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
-  "05c953d942199bee": "Update bereit zum Herunterladen",
-  "296b3f39fb2a46e4": [["count", "plural",{"one":["Updated ", ["count"], " Needs you item"], "other":["Updated ", ["count"], " Needs you items"]}]],
-  "3107de9659576901": [["count", "plural",{"one":["Tried to update ", ["count"], " Needs you item"], "other":["Tried to update ", ["count"], " Needs you items"]}]],
-  "c5788dba01b17ad0": [["count", "plural",{"one":["Listed Needs you items ", ["count"], " time"], "other":["Listed Needs you items ", ["count"], " times"]}]],
-  "015f4edd4bd68155": [["count", "plural",{"one":["Tried to list Needs you items ", ["count"], " time"], "other":["Tried to list Needs you items ", ["count"], " times"]}]],
   "56ff22334a588367": "Open in default browser",
   "a91cc6e129cab524": "Threads"
 }

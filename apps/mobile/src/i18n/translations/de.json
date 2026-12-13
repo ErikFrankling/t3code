@@ -18518,28 +18518,6 @@
   "6c2de1d96da46394": "Zitat öffnen",
   "08423c29da470aa7": "Nachricht senden",
   "a0fc44bac27fef26": "Suchen",
-  "350ec8605ea56527": "Sprachtranskription auf dem Gerät ist für diese Gerätesprache nicht verfügbar.",
-  "8089a2d787dd6276": "Nicht genug Speicher für Diktieren auf dem Gerät. Gib Gerätespeicher frei und versuch es erneut.",
-  "fcac5dbd74aa519c": "Kontingent für Spracherkennung auf dem Gerät erreicht. Lass das Gerät ruhen oder lade es auf und versuch es dann erneut.",
-  "0645eef229b535b3": "Es wurde keine Sprache erkannt. Sprich erneut und wiederhole das Diktieren.",
-  "e23b66ef9bf17fd7": "Die Spracherkennung auf dem Gerät ist beschäftigt. Warte, bis sie fertig ist, und wiederhole dann das Diktieren.",
-  "13088a28b16e51e8": [
-    "Aktualisiere ",
-    [
-      "platform"
-    ],
-    " und die Spracherkennungsdienste auf dem Gerät und wiederhole dann das Diktieren."
-  ],
-  "8a19f6f0c1001fca": "Download des Sprachmodells fehlgeschlagen. Prüfe deine Netzwerkverbindung und versuch es erneut.",
-  "4d1c8a139b5f9076": "Die Sprach-Engine konnte die vollständige Aufnahme nicht verarbeiten. Es wurde kein Text hinzugefügt. Wiederhole das Diktieren.",
-  "643be3611cc2511b": "Die Spracherkennung konnte die vollständige Aufnahme nicht verarbeiten. Es wurde kein Text hinzugefügt. Wiederhole das Diktieren.",
-  "0a60a223d64956ab": [
-    "Die Sprachtranskription konnte diese Sprache nicht vorbereiten. Prüfe ",
-    [
-      "service"
-    ],
-    " und versuch es erneut."
-  ],
   "aa738d5fa6a52e05": "Diese Verbindung kann keine Anhänge ändern.",
   "887ada5ce3e05577": "Entferne Anhänge aus dem Eingabefeld, bevor du diese Nachricht bearbeitest.",
   "47405be6479f2642": "Thread",
@@ -24499,266 +24477,96 @@
     "."
   ],
   "21b356f469c39669": "Ungelesen",
-  "fe7ed9a799b19956": [
-    "Scanne den Code von ",
-    [
-      "command"
-    ],
-    " oder aus den Verbindungseinstellungen am Desktop"
-  ],
-  "aa07e5e83f9b1045": "Oder gib ihn ein",
-  "215302adde97fdc9": "Erreiche deine Rechner von überall, ohne Netzwerkeinrichtung.",
-  "13ab80ef96f9c2ad": [
-    [
-      "statusLabel"
-    ],
-    " · Läuft eigenständig"
-  ],
-  "c7fbdfe4a3bb4ac9": "Benutzereingabe erforderlich",
-  "dbee4a379a014b98": "Fülle die ausstehenden Antworten aus",
-  "7b93ae1a94cbf801": "Rohe Token-Kosten",
-  "5adf08393a398d50": "* bei Abrechnung zum vollen API-Preis",
-  "f76787a89714a83e": [
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
+  "296b3f39fb2a46e4": [
     [
       "count",
       "plural",
       {
         "one": [
-          "Über ",
+          "Updated ",
           [
-            "sessions"
+            "count"
           ],
-          " Sitzung"
+          " Needs you item"
         ],
         "other": [
-          "Über ",
+          "Updated ",
           [
-            "sessions"
+            "count"
           ],
-          " Sitzungen"
+          " Needs you items"
         ]
       }
     ]
   ],
-  "fc558c93bfb05661": [
+  "3107de9659576901": [
     [
-      "share"
-    ],
-    " der Kosten · ",
-    [
-      "tokens"
-    ],
-    " Tokens"
-  ],
-  "537e46319d96bb6d": [
-    [
-      "share"
-    ],
-    " der Tokens · ",
-    [
-      "cost"
-    ]
-  ],
-  "fa9f7f538b97854d": [
-    [
-      "share"
-    ],
-    " der Tokens · keine bekannten Preise"
-  ],
-  "c6cd87704b0dea55": [
-    "keine bekannten Tarife · ",
-    [
-      "tokens"
-    ],
-    " Tokens"
-  ],
-  "357e12a1c75e47a0": [
-    "Aufnahme ",
-    [
-      "time"
-    ]
-  ],
-  "b39cfcc77695cca9": "Oder gib ihn ein",
-  "c690eb4cecfe1ee0": "Threads aus allen Umgebungen anzeigen",
-  "95777969dc4e701b": "Threads aus allen Projekten anzeigen",
-  "4a498d0b15b91d52": "Benutzereingabe erforderlich",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " Frage"
-          ]
-        },
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you item"
+        ],
         "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " Fragen"
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you items"
         ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "Fülle die ausstehenden Antworten aus",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · Läuft eigenständig"
-  ],
-  "e42976095384db57": [
-    [
-      "label"
-    ],
-    ", ",
-    [
-      "summary"
-    ]
-  ],
-  "15e5138588b1ae1d": [
-    "noch",
-    " ",
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        " %"
-      ]
-    }
-  ],
-  "a9f93d88f46da966": [
-    [
-      "share"
-    ],
-    " der Kosten · ",
-    [
-      "tokens"
-    ],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "Token",
-        "other": "Tokens"
       }
     ]
   ],
-  "cf2ff8847f78cd79": [
-    "keine bekannten Preise · ",
+  "c5788dba01b17ad0": [
     [
-      "tokens"
-    ],
-    " ",
-    [
-      "n",
+      "count",
       "plural",
       {
-        "one": "Token",
-        "other": "Tokens"
+        "one": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
       }
     ]
   ],
-  "f03e8cc5b9869a42": "Diktieren beenden",
-  "28e0e9951a3121ab": [
+  "015f4edd4bd68155": [
     [
-      "status"
-    ],
-    ", Diktieren in ",
-    [
-      "destination"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
     ]
   ],
-  "26fd3bee79115f93": "Zeigt die Diktiersteuerung an",
-  "c43ff42b3f7fabea": "Blendet die Diktiersteuerung aus",
-  "5b846858b8f65524": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "verbraucht"
-  ],
-  "7a394a97cf7b831e": "verbraucht",
-  "172840d0f1bef435": "Thread-Einstellungen schließen",
-  "eb9aaa1c6dc69dd7": [
-    [
-      "label"
-    ],
-    " (",
-    [
-      "count"
-    ],
-    ")"
-  ],
-  "4511b9ef8154582f": "Bezeichnung",
-  "85ef3a0deeaf2ece": "Mein MacBook",
-  "0a1c9427cbd01f9d": "Kurze Frage zur Seitenleiste",
-  "91944040850cf263": "Die Bezeichnung der Umgebung darf nicht leer sein.",
-  "29c315e16c5b92cc": "T3 Connect-Umgebungen können hier nicht umbenannt werden.",
-  "a3bf51268bc1a6eb": "Gesprächsverlauf",
-  "11d80d67a8861a8c": "Beta",
-  "c1d2d725cc63205d": [
-    "Durchsuchen funktioniert bis ",
-    [
-      "size"
-    ],
-    ". Speichere die ZIP-Datei, um sie in einer anderen App zu öffnen."
-  ],
-  "3525064e6cf55976": [
-    "Arbeitsspeicher bremst Agents auf ",
-    [
-      "count"
-    ],
-    " Rechnern aus"
-  ],
-  "847ec2ad5b53f900": "Arbeitsspeicher bremst Agents aus",
-  "4da3405f90f44f9a": [
-    "Arbeitsspeicher bremst Agents auf ",
-    [
-      "name"
-    ],
-    " aus"
-  ],
-  "da0dc475b7661db3": "Die Tab-Anpassung wird verfügbar, wenn es sechs Bereiche gibt, einschließlich Einstellungen.",
-  "c614c08c639817dd": "Beispiel-Threads",
-  "909dbf92f5234c01": "Halte ein Element gedrückt, um es in eine andere Zeile oder zu „Ausgeblendet“ zu ziehen. Tippe auf den Titel, Branch oder Umgebung, um die Darstellung zu ändern.",
-  "d2332b6459392f0d": [
-    "Belegt ",
-    [
-      "usage"
-    ],
-    ", während Arbeitsspeicher Agents ausbremst. Ihn zu stoppen hilft den übrigen."
-  ],
-  "9391c14f43d2300f": "Wartet auf Synchronisierung",
-  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
-  "d002bfbe2083f3b8": "Saved, retrying by itself.",
-  "296b3f39fb2a46e4": [["count", "plural",{"one":["Updated ", ["count"], " Needs you item"], "other":["Updated ", ["count"], " Needs you items"]}]],
-  "3107de9659576901": [["count", "plural",{"one":["Tried to update ", ["count"], " Needs you item"], "other":["Tried to update ", ["count"], " Needs you items"]}]],
-  "c5788dba01b17ad0": [["count", "plural",{"one":["Listed Needs you items ", ["count"], " time"], "other":["Listed Needs you items ", ["count"], " times"]}]],
-  "015f4edd4bd68155": [["count", "plural",{"one":["Tried to list Needs you items ", ["count"], " time"], "other":["Tried to list Needs you items ", ["count"], " times"]}]],
   "9d86aa16167ae06e": "Show all threads",
   "53744ef7e79e7ab8": "Delete the kept recording"
 }

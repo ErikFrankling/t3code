@@ -18644,28 +18644,6 @@
   "6c2de1d96da46394": "Abrir citação",
   "08423c29da470aa7": "Enviar mensagem",
   "a0fc44bac27fef26": "Pesquisar",
-  "350ec8605ea56527": "A transcrição de voz no dispositivo não está disponível para o idioma deste dispositivo.",
-  "8089a2d787dd6276": "Não há armazenamento suficiente para o ditado no dispositivo. Libere espaço e tente novamente.",
-  "fcac5dbd74aa519c": "Cota de fala no dispositivo atingida. Deixe o dispositivo descansar ou carregue-o e tente novamente.",
-  "0645eef229b535b3": "Nenhuma fala foi detectada. Fale novamente e tente o ditado de novo.",
-  "e23b66ef9bf17fd7": "A fala no dispositivo está ocupada. Aguarde terminar e tente o ditado novamente.",
-  "13088a28b16e51e8": [
-    "Atualize o ",
-    [
-      "platform"
-    ],
-    " e os serviços de fala no dispositivo e tente o ditado novamente."
-  ],
-  "8a19f6f0c1001fca": "O download do modelo de fala falhou. Verifique sua conexão de rede e tente novamente.",
-  "4d1c8a139b5f9076": "O mecanismo de fala não conseguiu processar a gravação completa. Nenhum texto foi adicionado. Tente o ditado novamente.",
-  "643be3611cc2511b": "O reconhecimento de fala não conseguiu processar a gravação completa. Nenhum texto foi adicionado. Tente o ditado novamente.",
-  "0a60a223d64956ab": [
-    "A transcrição de voz não conseguiu preparar este idioma. Verifique ",
-    [
-      "service"
-    ],
-    " e tente novamente."
-  ],
   "aa738d5fa6a52e05": "Esta conexão não pode alterar anexos.",
   "887ada5ce3e05577": "Remova os anexos do editor de mensagens antes de editar esta mensagem.",
   "47405be6479f2642": "Thread",
@@ -24588,265 +24566,96 @@
     "."
   ],
   "21b356f469c39669": "Não lida",
-  "fe7ed9a799b19956": [
-    "Escaneie o código de ",
-    [
-      "command"
-    ],
-    " ou das configurações de Conexões do desktop"
-  ],
-  "aa07e5e83f9b1045": "Ou digite",
-  "215302adde97fdc9": "Acesse suas máquinas de qualquer lugar, sem configurar a rede.",
-  "13ab80ef96f9c2ad": [
-    [
-      "statusLabel"
-    ],
-    " · Executa por conta própria"
-  ],
-  "c7fbdfe4a3bb4ac9": "Resposta do usuário necessária",
-  "dbee4a379a014b98": "Preencha as respostas pendentes",
-  "7b93ae1a94cbf801": "Custo bruto de tokens",
-  "5adf08393a398d50": "* se cobrado pela taxa cheia da API",
-  "f76787a89714a83e": [
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
+  "296b3f39fb2a46e4": [
     [
       "count",
       "plural",
       {
         "one": [
-          "Em ",
+          "Updated ",
           [
-            "sessions"
+            "count"
           ],
-          " sessão"
+          " Needs you item"
         ],
         "other": [
-          "Em ",
+          "Updated ",
           [
-            "sessions"
+            "count"
           ],
-          " sessões"
+          " Needs you items"
         ]
       }
     ]
   ],
-  "fc558c93bfb05661": [
+  "3107de9659576901": [
     [
-      "share"
-    ],
-    " do custo · ",
-    [
-      "tokens"
-    ],
-    " tokens"
-  ],
-  "537e46319d96bb6d": [
-    [
-      "share"
-    ],
-    " dos tokens · ",
-    [
-      "cost"
-    ]
-  ],
-  "fa9f7f538b97854d": [
-    [
-      "share"
-    ],
-    " dos tokens · sem taxas conhecidas"
-  ],
-  "c6cd87704b0dea55": [
-    "sem tarifas conhecidas · ",
-    [
-      "tokens"
-    ],
-    " tokens"
-  ],
-  "357e12a1c75e47a0": [
-    "Gravando ",
-    [
-      "time"
-    ]
-  ],
-  "b39cfcc77695cca9": "Ou digite",
-  "c690eb4cecfe1ee0": "Mostrar threads de todos os ambientes",
-  "95777969dc4e701b": "Mostrar threads de todos os projetos",
-  "4a498d0b15b91d52": "Resposta do usuário necessária",
-  "c13b0dcd28ab3056": {
-    "t": "Plural",
-    "i": 1,
-    "d": {
-      "b": {
-        "one": {
-          "t": "C2",
-          "i": 2,
-          "c": [
-            {
-              "i": 3,
-              "v": "v"
-            },
-            " pergunta"
-          ]
-        },
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you item"
+        ],
         "other": [
-          {
-            "i": 2,
-            "v": "v"
-          },
-          " perguntas"
+          "Tried to update ",
+          [
+            "count"
+          ],
+          " Needs you items"
         ]
-      },
-      "t": "p"
-    }
-  },
-  "a5ab121035166e53": "Preencha as respostas pendentes",
-  "438a7cae358e3219": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " · Roda por conta própria"
-  ],
-  "e42976095384db57": [
-    [
-      "label"
-    ],
-    ", ",
-    [
-      "summary"
-    ]
-  ],
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "restante"
-  ],
-  "a9f93d88f46da966": [
-    [
-      "share"
-    ],
-    " do custo · ",
-    [
-      "tokens"
-    ],
-    " ",
-    [
-      "n",
-      "plural",
-      {
-        "one": "token",
-        "other": "tokens"
       }
     ]
   ],
-  "cf2ff8847f78cd79": [
-    "sem taxas conhecidas · ",
+  "c5788dba01b17ad0": [
     [
-      "tokens"
-    ],
-    " ",
-    [
-      "n",
+      "count",
       "plural",
       {
-        "one": "token",
-        "other": "tokens"
+        "one": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Listed Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
       }
     ]
   ],
-  "f03e8cc5b9869a42": "Concluir ditado",
-  "28e0e9951a3121ab": [
+  "015f4edd4bd68155": [
     [
-      "status"
-    ],
-    ", ditando em ",
-    [
-      "destination"
+      "count",
+      "plural",
+      {
+        "one": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " time"
+        ],
+        "other": [
+          "Tried to list Needs you items ",
+          [
+            "count"
+          ],
+          " times"
+        ]
+      }
     ]
   ],
-  "26fd3bee79115f93": "Mostra os controles de ditado",
-  "c43ff42b3f7fabea": "Oculta os controles de ditado",
-  "5b846858b8f65524": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "usado"
-  ],
-  "7a394a97cf7b831e": "usado",
-  "172840d0f1bef435": "Fechar configurações da thread",
-  "eb9aaa1c6dc69dd7": [
-    [
-      "label"
-    ],
-    " (",
-    [
-      "count"
-    ],
-    ")"
-  ],
-  "4511b9ef8154582f": "Rótulo",
-  "85ef3a0deeaf2ece": "Meu MacBook",
-  "0a1c9427cbd01f9d": "Pergunta rápida sobre a barra lateral",
-  "91944040850cf263": "O rótulo do ambiente não pode ficar vazio.",
-  "29c315e16c5b92cc": "Ambientes do T3 Connect não podem ser renomeados aqui.",
-  "a3bf51268bc1a6eb": "Histórico de conversas",
-  "11d80d67a8861a8c": "Beta",
-  "c1d2d725cc63205d": [
-    "A navegação funciona até ",
-    [
-      "size"
-    ],
-    ". Salve o ZIP para abri-lo em outro app."
-  ],
-  "3525064e6cf55976": [
-    "A memória está deixando os agentes lentos em ",
-    [
-      "count"
-    ],
-    " máquinas"
-  ],
-  "847ec2ad5b53f900": "A memória está deixando os agentes lentos",
-  "4da3405f90f44f9a": [
-    "A memória está deixando os agentes lentos em ",
-    [
-      "name"
-    ]
-  ],
-  "da0dc475b7661db3": "A personalização das abas fica disponível quando há seis seções, incluindo Configurações.",
-  "c614c08c639817dd": "Threads de exemplo",
-  "909dbf92f5234c01": "Toque e segure um item para arrastá-lo para outra linha, ou para Oculto para escondê-lo. Toque no título, Branch ou Ambiente para mudar como ele aparece.",
-  "d2332b6459392f0d": [
-    "Usando ",
-    [
-      "usage"
-    ],
-    " enquanto a memória deixa os agentes lentos. Pará-lo ajuda os demais."
-  ],
-  "9391c14f43d2300f": "Aguardando sincronização",
-  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
-  "d002bfbe2083f3b8": "Saved, retrying by itself.",
-  "296b3f39fb2a46e4": [["count", "plural",{"one":["Updated ", ["count"], " Needs you item"], "other":["Updated ", ["count"], " Needs you items"]}]],
-  "3107de9659576901": [["count", "plural",{"one":["Tried to update ", ["count"], " Needs you item"], "other":["Tried to update ", ["count"], " Needs you items"]}]],
-  "c5788dba01b17ad0": [["count", "plural",{"one":["Listed Needs you items ", ["count"], " time"], "other":["Listed Needs you items ", ["count"], " times"]}]],
-  "015f4edd4bd68155": [["count", "plural",{"one":["Tried to list Needs you items ", ["count"], " time"], "other":["Tried to list Needs you items ", ["count"], " times"]}]],
   "9d86aa16167ae06e": "Show all threads",
   "53744ef7e79e7ab8": "Delete the kept recording"
 }
