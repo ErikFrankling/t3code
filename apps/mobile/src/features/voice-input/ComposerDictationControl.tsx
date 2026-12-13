@@ -8,6 +8,7 @@ import {
   Linking,
   Platform,
   Pressable,
+  Text as SystemText,
   View,
   type LayoutChangeEvent,
 } from "react-native";
@@ -159,6 +160,22 @@ export function ComposerDictationLevelPill(props: {
         </View>
       </ComposerSurface>
     </View>
+  );
+}
+
+/** Fork: the dictation card and screen show how long the recording runs. */
+export function DictationElapsedTime(props: {
+  readonly seconds: number;
+  readonly className?: string;
+}) {
+  return (
+    <SystemText
+      className={cn("text-xs", props.className)}
+      numberOfLines={1}
+      style={{ fontVariant: ["tabular-nums"] }}
+    >
+      {Math.floor(props.seconds / 60)}:{String(props.seconds % 60).padStart(2, "0")}
+    </SystemText>
   );
 }
 
