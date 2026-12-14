@@ -116,6 +116,7 @@ describe("desktop app control server", () => {
         const handled: string[] = [];
         const server = await startDesktopAppControlServer({
           ...target,
+          platform,
           userId,
           handle: async (input) => {
             handled.push(input.type === "speak-reply" ? `speak-reply:${input.action}` : input.type);
