@@ -61,6 +61,9 @@ const deliverTurn = Effect.fn("DictationDelivery.deliverTurn")(function* (turn: 
     return;
   }
   const input = turn.input;
+  const workspaceStrategy = yield* (
+    yield* ThreadLaunchService.ThreadLaunchService
+  ).resolveClientWorkspaceStrategy(input);
   yield* ThreadMessageIntake.launchThread({
     commandId: input.commandId,
     ...(input.threadId === undefined ? {} : { threadId: input.threadId }),
@@ -73,7 +76,7 @@ const deliverTurn = Effect.fn("DictationDelivery.deliverTurn")(function* (turn: 
     modelSelection: input.modelSelection,
     runtimeMode: input.runtimeMode,
     interactionMode: input.interactionMode,
-    workspaceStrategy: input.workspaceStrategy,
+    workspaceStrategy,
     ...(input.initialMessage === undefined
       ? {}
       : {
