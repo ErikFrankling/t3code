@@ -1,7 +1,7 @@
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveSelfInvocation, type SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import { ProviderDriverKind, type OrchestrationV2ProviderCapabilities } from "@t3tools/contracts";
-import { LobbySettings } from "../settings.ts";
+import type { LobbySettings } from "../settings.ts";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import type * as FileSystem from "effect/FileSystem";
@@ -33,7 +33,6 @@ import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEve
 import type * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 
 export const LOBBY_PROVIDER = ProviderDriverKind.make("lobby");
-const DEFAULT_LOBBY_SETTINGS = Schema.decodeSync(LobbySettings)({});
 
 /**
  * A Lobby chat runs in Lobby's cloud sandbox with no approvals, so T3 sees no
@@ -157,9 +156,6 @@ export const makeLobbyAdapterV2Driver = (): ProviderAdapterDriver<
   LobbySettings,
   LobbyAdapterV2DriverEnv
 > => ({
-  driverKind: LOBBY_PROVIDER,
-  configSchema: LobbySettings,
-  defaultConfig: (): LobbySettings => DEFAULT_LOBBY_SETTINGS,
   create: Effect.fn("LobbyAdapterV2Driver.create")(
     function* (input: ProviderAdapterDriverCreateInput<LobbySettings>) {
       const hostEnvironment = yield* HostProcess.Environment;
