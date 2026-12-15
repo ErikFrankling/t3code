@@ -6931,7 +6931,7 @@ it.layer(layerTest)("approval watchdog", (it) => {
                 status: "ready",
                 cwd: process.cwd(),
                 model: modelSelection.model,
-                capabilities: CodexProviderCapabilitiesV2,
+                capabilities: CodexProviderCapabilities,
                 createdAt: now,
                 updatedAt: now,
                 lastError: null,
