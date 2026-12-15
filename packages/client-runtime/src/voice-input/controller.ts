@@ -745,6 +745,8 @@ export class VoiceInputController {
           ...(durationMillis === undefined ? {} : { durationMillis }),
           signal: this.transcriptionAbortController.signal,
         });
+        // The audio reached the chat; the file is no longer needed.
+        if (result !== "cancelled") this.keepRecordings = false;
         if (!this.isCurrent(operationToken)) return;
         if (result !== "cancelled") this.dependencies.onDraftCommitted?.();
         this.setState(IDLE_STATE);
