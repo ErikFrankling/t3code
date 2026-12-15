@@ -593,7 +593,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   useEffect(
     () =>
       registerVoiceModeComposer(props.selectedThread.id, {
-        start: () => startVoiceInputRef.current(),
+        start: async () => startVoiceInputRef.current(),
         stop: stopVoiceInput,
       }),
     [props.selectedThread.id, stopVoiceInput],
