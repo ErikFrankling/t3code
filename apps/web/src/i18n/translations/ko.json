@@ -1309,6 +1309,46 @@
       }
     ]
   ],
+  "296b3f39fb2a46e4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " Needs you item"],
+        "other": ["Updated ", ["count"], " Needs you items"]
+      }
+    ]
+  ],
+  "3107de9659576901": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " Needs you item"],
+        "other": ["Tried to update ", ["count"], " Needs you items"]
+      }
+    ]
+  ],
+  "c5788dba01b17ad0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed Needs you items ", ["count"], " time"],
+        "other": ["Listed Needs you items ", ["count"], " times"]
+      }
+    ]
+  ],
+  "015f4edd4bd68155": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list Needs you items ", ["count"], " time"],
+        "other": ["Tried to list Needs you items ", ["count"], " times"]
+      }
+    ]
+  ],
   "da775c6c76a38780": [
     [
       "count",
@@ -3517,6 +3557,8 @@
   "1d14864a4e15c953": "음성 녹음을 마칠 수 없습니다.",
   "30ddc1e7b6b674a5": "음성 입력 중에 초안이 변경되어 받아쓴 내용을 추가하지 않았습니다.",
   "b41988d3bac56d0c": "음성이 감지되지 않았습니다.",
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
   "7f312331e19e4fea": "실시간 받아쓰기가 응답하지 않습니다.",
   "2dbbedc82a1e6f3b": "음성 받아쓰기가 취소되었습니다.",
   "3fe7f357b504912f": "음성 사용 동의가 철회되었습니다.",
@@ -6089,6 +6131,7 @@
   "054ca52ab294553c": "브라우저에서 링크를 열 수 없습니다",
   "ff5390ce987074ee": "환경이 연결되어 있지 않습니다.",
   "69b3ec0f3fd7f23b": "앱 열기",
+  "56ff22334a588367": "Open in default browser",
   "1ddb7b8a0c05f4ba": "작업 전환",
   "cdb305d7c5065a39": "스레드",
   "51739a26cade1165": "풀 리퀘스트를 연결할 수 없습니다",
@@ -7486,6 +7529,7 @@
   ],
   "a23adc330fb9a3a3": "간략히 보기",
   "1c8202dc72ed807c": "고정됨",
+  "a91cc6e129cab524": "Threads",
   "3b9253caa570fffe": "활성",
   "abfca5724188e907": "작업 중",
   "738ac7479292dfc6": "다시 알림 설정됨",
@@ -7841,7 +7885,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -12889,9 +12941,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14440,7 +14498,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14472,8 +14537,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -15120,7 +15201,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -20254,7 +20343,7 @@
   "6aa85bf2d9d5f5e1": "enter return command ctrl 여러 줄 프롬프트 새 줄 입력창",
   "f4746c09bca05263": "대기열 방향 조정 실행 중 턴 보내기 기본 동작 입력창",
   "638e14382e89a758": "서브에이전트 사이드 채팅 연결된 스레드 클릭 오른쪽 패널 사이드 패널 메인 보기 커맨드 ctrl 가운데 클릭",
-  "dc537c6650e2c7b3": "설치된 CLI 버전 최신 사용 가능 Codex Claude Cursor Grok fx Kiro OpenCode",
+  "9e9a50a17a9ed2a2": "installed cli versions newer available codex claude cursor grok fx kiro lobby opencode",
   "e53f6cbec5550e10": "재개 실행 중 활성 중단된 작업 다시 시작 재부팅 머신 충돌 데스크톱 업데이트 자동",
   "613eaeb9848690c9": "caffeinate 절전 방지 깨어 있기 전원 노트북 덮개 inhibit",
   "97da9f198299a802": "균형 성능 배터리 절약 고급 git 가져오기 제공자 상태 새로 고침 호스트 전원 모니터 유휴 정책",
@@ -20293,7 +20382,7 @@
   "712489f7d888b1d7": "캡처 소리",
   "6cd876a197a18762": "캡처 깜박임",
   "5984818f07f6decd": "캡처 애니메이션",
-  "7d8c4fc69eb08bd8": "에이전트 CLI Codex Claude Cursor Grok fx Kiro OpenCode Antigravity Google 로그인 로그아웃 설치 구독 인스턴스 인증 API 키 모델 구성 바이너리 경로 구성 디렉터리 codex_home 섀도 홈 엔드포인트 인수 환경 변수 표시 이름 강조 색상 사용자 지정 즐겨찾기 숨김 자동 압축 네이티브 세션 가져오기 재개",
+  "abcabb0c6adccf9f": "agents cli codex claude cursor grok fx kiro lobby opencode antigravity google sign in sign out install subscription instances authentication api key models configuration binary path config directory codex_home shadow home endpoint arguments environment variables display name accent color custom favorite hidden auto compact native sessions import resume",
   "c7d523a8080278d1": "사용량 제공자",
   "5adabd515ad931c3": "사용량 소스 CLIProxyAPI CLI 프록시 허브 할당량 구독 한도 관리 키 추가 제거",
   "9064800223f7e641": "텍스트 생성기",
@@ -22379,8 +22468,24 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22395,8 +22500,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22470,8 +22591,21 @@
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
-    { "i": 1, "v": "v" }
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "을(를) 통한 "
+      ]
+    },
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -22494,11 +22628,21 @@
     " 소유자 설정을 따릅니다."
   ],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "기본값(",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "기본값",
   "9074ac3bf0bf490a": [
     "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     "은(는) 기본 계정을 사용합니다."
   ],
   "4e1b110c75783939": "재정의 해제",

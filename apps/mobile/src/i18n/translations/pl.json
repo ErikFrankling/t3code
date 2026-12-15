@@ -6277,6 +6277,46 @@
       }
     ]
   ],
+  "296b3f39fb2a46e4": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " Needs you item"],
+        "other": ["Updated ", ["count"], " Needs you items"]
+      }
+    ]
+  ],
+  "3107de9659576901": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update ", ["count"], " Needs you item"],
+        "other": ["Tried to update ", ["count"], " Needs you items"]
+      }
+    ]
+  ],
+  "c5788dba01b17ad0": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Listed Needs you items ", ["count"], " time"],
+        "other": ["Listed Needs you items ", ["count"], " times"]
+      }
+    ]
+  ],
+  "015f4edd4bd68155": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to list Needs you items ", ["count"], " time"],
+        "other": ["Tried to list Needs you items ", ["count"], " times"]
+      }
+    ]
+  ],
   "da775c6c76a38780": [
     [
       "count",
@@ -9165,6 +9205,8 @@
   "1d14864a4e15c953": "Nie udało się zakończyć nagrywania głosu.",
   "30ddc1e7b6b674a5": "Szkic zmienił się podczas działania wprowadzania głosowego. Transkrypt nie został dodany.",
   "b41988d3bac56d0c": "Nie wykryto mowy.",
+  "74fb0e7dd76fca8e": "The transcript could not be added to the draft.",
+  "d002bfbe2083f3b8": "Saved, retrying by itself.",
   "7f312331e19e4fea": "Transkrypcja na żywo przestała odpowiadać.",
   "2dbbedc82a1e6f3b": "Transkrypcja głosowa została anulowana.",
   "3fe7f357b504912f": "Zgoda na głos została cofnięta.",
@@ -11559,24 +11601,6 @@
   "6c2de1d96da46394": "Otwórz cytat",
   "08423c29da470aa7": "Wyślij wiadomość",
   "a0fc44bac27fef26": "Szukaj",
-  "350ec8605ea56527": "Transkrypcja głosowa na urządzeniu nie jest dostępna dla języka tego urządzenia.",
-  "8089a2d787dd6276": "Brak miejsca na dyktowanie na urządzeniu. Zwolnij pamięć urządzenia i spróbuj ponownie.",
-  "fcac5dbd74aa519c": "Osiągnięto limit mowy na urządzeniu. Pozwól urządzeniu odpocząć lub naładuj je, a następnie spróbuj ponownie.",
-  "0645eef229b535b3": "Nie wykryto mowy. Powiedz ponownie i ponów dyktowanie.",
-  "e23b66ef9bf17fd7": "Mowa na urządzeniu jest zajęta. Poczekaj, aż się zakończy, a następnie ponów dyktowanie.",
-  "13088a28b16e51e8": [
-    "Zaktualizuj ",
-    ["platform"],
-    " i jego usługi mowy na urządzeniu, a następnie ponów dyktowanie."
-  ],
-  "8a19f6f0c1001fca": "Pobieranie modelu mowy nie powiodło się. Sprawdź połączenie sieciowe i spróbuj ponownie.",
-  "4d1c8a139b5f9076": "Silnik mowy nie mógł przetworzyć pełnego nagrania. Nie dodano tekstu. Ponów dyktowanie.",
-  "643be3611cc2511b": "Rozpoznawanie mowy nie mogło przetworzyć pełnego nagrania. Nie dodano tekstu. Ponów dyktowanie.",
-  "0a60a223d64956ab": [
-    "Transkrypcja głosowa nie mogła przygotować tego języka. Sprawdź ",
-    ["service"],
-    " i spróbuj ponownie."
-  ],
   "aa738d5fa6a52e05": "To połączenie nie może zmieniać załączników.",
   "887ada5ce3e05577": "Usuń załączniki z kompozytora przed edytowaniem tej wiadomości.",
   "47405be6479f2642": "Wątek",
@@ -12507,6 +12531,7 @@
   "da26d922c7e1895b": ["Wymuś zatrzymanie ", ["name"]],
   "c4664e872a13bbbb": "Filtruj wątki według środowiska",
   "52df2c66071357de": "Filtruj wątki według projektu",
+  "9d86aa16167ae06e": "Show all threads",
   "e0b74d6b4e32d3af": "Resetuj filtry wątków",
   "f046283284b14165": "Otwiera ustawienia środowiska",
   "c9490daa2b447b64": "Odrzucić szkic?",
@@ -14497,6 +14522,7 @@
   "49c4cd88ca4d260a": "Brak aktywności w tym oknie.",
   "a3edb5a4f8bb2dce": "Odrzuć błąd wejścia głosowego",
   "e530f384a0d19632": "Anuluj dyktowanie",
+  "53744ef7e79e7ab8": "Delete the kept recording",
   "27462e1470f4846e": "Przygotowywanie wejścia głosowego",
   "af3f008d527296eb": "Zatrzymaj wejście głosowe",
   "90a904efa41ed1d8": "Otwórz ustawienia mikrofonu",
