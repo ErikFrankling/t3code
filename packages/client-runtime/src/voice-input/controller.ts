@@ -695,6 +695,8 @@ export class VoiceInputController {
         await this.recordingHandler(recordingUri, {
           signal: this.transcriptionAbortController.signal,
         });
+        // The audio reached the chat; the file is no longer needed.
+        this.keepRecordings = false;
         if (this.isCurrent(operationToken)) this.setState(IDLE_STATE);
         return;
       }
