@@ -14,10 +14,10 @@ import * as EffectAcpErrors from "effect-acp/errors";
 
 import * as AcpSessionRuntime from "@t3tools/provider-acp/server/AcpSessionRuntime";
 import {
-  AcpProviderCapabilitiesV2,
-  makeAcpAdapterV2,
-  type AcpAdapterV2Flavor,
-  type AcpAdapterV2RuntimeInput,
+  AcpProviderCapabilities,
+  makeAcpAdapter,
+  type AcpAdapterFlavor,
+  type AcpAdapterRuntimeInput,
 } from "@t3tools/provider-acp/server/adapter";
 import { makeAcpNativeLoggerFactory } from "@t3tools/provider-acp/server/nativeLogging";
 import {
@@ -40,10 +40,10 @@ export const LOBBY_PROVIDER = ProviderDriverKind.make("lobby");
  * the chat starts; the public API has no model switch for a running chat.
  */
 const LobbyProviderCapabilitiesV2 = {
-  ...AcpProviderCapabilitiesV2,
-  threads: { ...AcpProviderCapabilitiesV2.threads, canRollbackThread: false },
+  ...AcpProviderCapabilities,
+  threads: { ...AcpProviderCapabilities.threads, canRollbackThread: false },
   approvals: {
-    ...AcpProviderCapabilitiesV2.approvals,
+    ...AcpProviderCapabilities.approvals,
     supportsCommandApproval: false,
     supportsFileReadApproval: false,
     supportsFileChangeApproval: false,
@@ -107,19 +107,19 @@ function lobbyPromptFailure(cause: unknown) {
 }
 
 export interface LobbyAdapterV2Options {
-  readonly instanceId: Parameters<typeof makeAcpAdapterV2>[0]["instanceId"];
+  readonly instanceId: Parameters<typeof makeAcpAdapter>[0]["instanceId"];
   readonly settings: LobbySettings;
   readonly environment: NodeJS.ProcessEnv;
   readonly selfInvocation: SelfInvocation;
-  readonly nativeLogging?: Parameters<typeof makeAcpAdapterV2>[0]["nativeLogging"];
+  readonly nativeLogging?: Parameters<typeof makeAcpAdapter>[0]["nativeLogging"];
 }
 
-function makeLobbyAcpAdapterFlavor(options: LobbyAdapterV2Options): AcpAdapterV2Flavor {
+function makeLobbyAcpAdapterFlavor(options: LobbyAdapterV2Options): AcpAdapterFlavor {
   return {
     driver: LOBBY_PROVIDER,
     runtimeHarness: "Lobby",
     capabilities: LobbyProviderCapabilitiesV2,
-    makeRuntime: (input: AcpAdapterV2RuntimeInput) => {
+    makeRuntime: (input: AcpAdapterRuntimeInput) => {
       const { runtimePolicy: _runtimePolicy, processEnvironment, ...runtimeInput } = input;
       return makeLobbyAcpRuntime({
         ...runtimeInput,
@@ -134,7 +134,7 @@ function makeLobbyAcpAdapterFlavor(options: LobbyAdapterV2Options): AcpAdapterV2
 export const makeLobbyAdapterV2 = Effect.fn("makeLobbyAdapterV2")(function* (
   options: LobbyAdapterV2Options,
 ) {
-  return yield* makeAcpAdapterV2({
+  return yield* makeAcpAdapter({
     instanceId: options.instanceId,
     flavor: makeLobbyAcpAdapterFlavor(options),
     selfInvocation: options.selfInvocation,
