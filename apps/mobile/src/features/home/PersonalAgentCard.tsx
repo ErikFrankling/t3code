@@ -7,7 +7,7 @@ import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { RowPressable } from "../../components/ui/RowPressable";
 import { cn } from "../../lib/cn";
-import { resolveThreadListV2Status, threadHasUnseenCompletion } from "../threads/threadListV2";
+import { resolveThreadListStatus, threadHasUnseenCompletion } from "../threads/threadList";
 import { useOpenAttentionCount } from "../attention/AttentionSheet";
 import type { PersonalAgentEntry } from "./usePersonalAgentEntry";
 
@@ -22,7 +22,7 @@ function resolveSubtitle(thread: EnvironmentThreadShell | null): Subtitle {
   if (thread === null) {
     return { label: "Start your agent for every project", className: "text-foreground-muted" };
   }
-  switch (resolveThreadListV2Status(thread)) {
+  switch (resolveThreadListStatus(thread)) {
     case "approval":
       return {
         label: "Needs approval",
