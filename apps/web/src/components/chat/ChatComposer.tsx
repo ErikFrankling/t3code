@@ -2460,25 +2460,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     </div>
   ) : null;
   const speechDownload = speechInput.state.phase === "idle" ? (speechInput.download ?? null) : null;
-<<<<<<< HEAD
-  // Another draft's recording dims this mic in place, so the footer keeps its width.
-  const showMic = speechInput.available || speechDownload || speechInput.busyElsewhere;
-||||||| parent of d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
-=======
   // Fork: the Dictation button is the composer's one mic. Upstream's voice input shows no idle mic
   // of its own; its shortcut still starts it, and these controls show it while it is active.
   const speechInputActive = speechInput.state.phase !== "idle";
->>>>>>> d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
+  // Another draft's recording dims this mic in place, so the footer keeps its width.
+  const showMic =
+    (speechInput.available && speechInputActive) || speechDownload || speechInput.busyElsewhere;
   const speechControls =
-<<<<<<< HEAD
     showMic || speechInput.state.phase === "error" ? (
-||||||| parent of d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
-    // Another draft's recording dims this mic in place, so the footer keeps its width.
-    speechInput.available || speechDownload || speechInput.busyElsewhere ? (
-=======
-    // Another draft's recording still shows in place while it is active.
-    (speechInput.available && speechInputActive) || speechDownload ? (
->>>>>>> d2f78aa3 (fix(web): the composer shows one mic (Dictate), not a second one for upstream's voice input)
       <>
         <ComposerSpeechNotice
           state={speechInput.state}

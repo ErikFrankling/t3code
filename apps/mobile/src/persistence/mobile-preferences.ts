@@ -182,13 +182,9 @@ export interface Preferences {
   readonly language?: string;
   readonly microphones?: ReadonlyArray<MicrophoneEntry>;
   readonly dictationEnabled?: boolean;
-<<<<<<< HEAD
   readonly rawAudioEnabled?: boolean;
-||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
-=======
   /** Dictation opens full screen instead of as a card over the chat. */
   readonly dictationFullScreen?: boolean;
->>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
   readonly projectGroupingEnabled?: boolean;
   readonly projectGroupingMode?: SidebarProjectGroupingMode;
   readonly toolCallVisibility?: ToolCallVisibility;
@@ -309,12 +305,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     language?: string;
     microphones?: ReadonlyArray<MicrophoneEntry>;
     dictationEnabled?: boolean;
-<<<<<<< HEAD
     rawAudioEnabled?: boolean;
-||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
-=======
     dictationFullScreen?: boolean;
->>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
     projectGroupingEnabled?: boolean;
     projectGroupingMode?: SidebarProjectGroupingMode;
     toolCallVisibility?: ToolCallVisibility;
@@ -487,14 +479,11 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (typeof parsed.dictationEnabled === "boolean") {
     preferences.dictationEnabled = parsed.dictationEnabled;
   }
-<<<<<<< HEAD
   if (typeof parsed.rawAudioEnabled === "boolean") {
     preferences.rawAudioEnabled = parsed.rawAudioEnabled;
-||||||| parent of 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
-=======
+  }
   if (typeof parsed.dictationFullScreen === "boolean") {
     preferences.dictationFullScreen = parsed.dictationFullScreen;
->>>>>>> 37c992bd9c (feat: dictation opens as a card over the chat, not full screen; read-aloud text stays above the composer)
   }
   if (Array.isArray(parsed.microphones)) {
     preferences.microphones = parsed.microphones.flatMap((entry): MicrophoneEntry[] => {
