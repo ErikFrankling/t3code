@@ -604,9 +604,8 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     messages,
     voiceInput.rawAudio,
   );
-  const startVoiceInputRef = useRef(startVoiceInput);
-  startVoiceInputRef.current = startVoiceInput;
-  const stopVoiceInput = voiceInput.stop;
+  // Voice mode and linked dictation start recording directly, without the raw-audio hint.
+  const { start: startRecording, stop: stopVoiceInput } = voiceInput;
   // Dictating shows a card over the chat; full screen when chosen. Voice mode
   // records its turns through this composer on its own screen, so neither shows.
   const [dictationFullScreen, setDictationFullScreen] = useDictationFullScreen();
@@ -626,18 +625,20 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   useEffect(() => {
     if (!canStartLinkedDictation) return;
     const startIfRequested = () => {
-      if (takeLinkedDictation(composerOwnerKey) && !voiceModeOpen) void startVoiceInputRef.current();
+      if (takeLinkedDictation(composerOwnerKey) && !voiceModeOpen) void startRecording();
     };
     startIfRequested();
     return subscribeLinkedDictation(startIfRequested);
-  }, [canStartLinkedDictation, composerOwnerKey, voiceModeOpen]);
+  }, [canStartLinkedDictation, composerOwnerKey, startRecording, voiceModeOpen]);
   useEffect(
     () =>
       registerVoiceModeComposer(props.selectedThread.id, {
-        start: async () => startVoiceInputRef.current(),
+        start: async () => {
+          await startRecording();
+        },
         stop: stopVoiceInput,
       }),
-    [props.selectedThread.id, stopVoiceInput],
+    [props.selectedThread.id, startRecording, stopVoiceInput],
   );
   // Voice mode's card is the one place a voice-mode turn shows (and is sent or
   // discarded): the composer's own recording controls stay away meanwhile. A
