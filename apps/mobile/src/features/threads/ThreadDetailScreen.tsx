@@ -2264,6 +2264,7 @@ function ThreadDetailBody(
                         selectThreadModel(
                           { environmentId: props.environmentId, threadId: props.selectedThread.id },
                           selection,
+                          messages,
                         )
                       }
                     />

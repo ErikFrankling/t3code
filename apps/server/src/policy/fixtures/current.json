@@ -173,7 +173,8 @@
         "pi",
         "muse",
         "githubCopilot",
-        "acpRegistry"
+        "acpRegistry",
+        "lobby"
       ],
       "instances": {
         "claudeAgent": {
