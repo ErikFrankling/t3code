@@ -108,7 +108,7 @@ const seedRun = (
       activeAttemptId: null,
       status,
       requestedAt: EPOCH,
-      startedAt: status === "queued" ? null : EPOCH,
+      startedAt: EPOCH,
       completedAt: status === "completed" || status === "failed" ? EPOCH : null,
       checkpointId: null,
       contextHandoffId: null,
