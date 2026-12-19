@@ -934,7 +934,8 @@ export class VoiceInputController {
     this.autoRetries++;
     // Short: it shares the composer row with Retry, Save and the send button.
     if (this.state.phase === "error" && this.state.error) {
-      this.setState({ ...this.state, error: this.text(msg("Saved, retrying by itself.")) });
+      const retrying = translatableMessage(msg("Saved, retrying by itself."));
+      this.setState({ ...this.state, error: retrying.message, i18nMessage: retrying.i18nMessage });
     }
     this.cancelAutoRetry = setTimer(() => {
       this.cancelAutoRetry = null;
