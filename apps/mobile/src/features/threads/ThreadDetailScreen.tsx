@@ -2113,7 +2113,7 @@ function ThreadDetailBody(
                     <View style={{ height: 0, zIndex: 5 }}>
                       <ReadAloudDock
                         environmentId={props.environmentId}
-                        latest={latestReadableAssistantMessage(props.selectedThreadFeed)}
+                        latest={latestReadableAssistantMessage(props.selectedThreadFeed ?? [])}
                         onVoiceMode={
                           voiceModeOn ? undefined : () => voiceMode.start(props.selectedThread.id)
                         }
@@ -2133,7 +2133,7 @@ function ThreadDetailBody(
                       <VoiceModeCard
                         environmentId={props.environmentId}
                         threadId={props.selectedThread.id}
-                        reply={latestReadableAssistantMessage(props.selectedThreadFeed)}
+                        reply={latestReadableAssistantMessage(props.selectedThreadFeed ?? [])}
                         working={props.activeWorkStartedAt !== null}
                       />
                     ) : (
@@ -2180,6 +2180,7 @@ function ThreadDetailBody(
                         selectThreadModel(
                           { environmentId: props.environmentId, threadId: props.selectedThread.id },
                           selection,
+                          messages,
                         )
                       }
                     />
