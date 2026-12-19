@@ -80,8 +80,8 @@ const seedThread = (
 
 const seedRun = (
   projections: ProjectionStore.ProjectionStoreV2["Service"],
+  threadId: ThreadId,
   status: "running" | "waiting" | "completed" | "failed",
-  status: "running" | "completed",
 ) => {
   const runId = RunId.make(`run:${threadId}`);
   return projections.apply({
@@ -103,7 +103,7 @@ const seedRun = (
       status,
       requestedAt: EPOCH,
       completedAt: status === "completed" || status === "failed" ? EPOCH : null,
-      completedAt: status === "completed" ? EPOCH : null,
+      startedAt: EPOCH,
       checkpointId: null,
       contextHandoffId: null,
     },
