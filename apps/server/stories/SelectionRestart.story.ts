@@ -209,6 +209,43 @@ describe("Spec: Selection Restart & Account Switches", () => {
       );
     },
   );
+
+  it.effect("keeps a message on the account whose session still runs background work", () => {
+    const shared = {
+      driver: "codex",
+      capabilities: {
+        sessions: {
+          supportsMultipleProviderThreadsPerSession: false,
+          supportsModelSwitchInSession: false,
+        },
+      },
+      scriptResumeThread: true,
+      continuationKey: "codex:home:/shared",
+    } as const;
+    const story = Story.make({
+      name: "account-switch-busy-session",
+      defaultModel: { instanceId: primaryId, model: "gpt-5.4" },
+      providers: {
+        codex_primary: { ...shared, hasPendingBackgroundWork: Effect.succeed(true) },
+        codex_shadow: shared,
+      },
+    });
+    const { codex_primary: primary } = story.providers;
+    const t1 = Thread.ref("switch-busy");
+    return story(
+      Story.when(Thread.create(t1)),
+      Story.when(Thread.send(t1, "first")),
+      Story.turnStarts(t1, "first", { provider: primary }),
+      Story.emit(Provider.turnCompleted(t1)),
+      // A stale composer pick names the other account; the busy session takes it.
+      Story.when(
+        Thread.send(t1, "second", { modelSelection: { instanceId: shadowId, model: "gpt-5.4" } }),
+      ),
+      Story.turnStarts(t1, "second", { provider: primary }),
+      Story.emit(Provider.turnCompleted(t1)),
+      Story.runs(t1, ["completed", "completed"]),
+    );
+  });
 });
 
 describe("Regressions: Selection Restart & Workspace Handoff", () => {
