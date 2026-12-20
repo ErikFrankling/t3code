@@ -2328,6 +2328,68 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     );
   });
 
+  /**
+   * A switch that would end the conversation's background agents or commands runs the message
+   * on that session instead. Refusing or holding it stranded the thread: Stop shows only during
+   * a turn, and a stale composer pick (from before a usage-limit move to another account)
+   * caused it without anyone switching.
+   */
+  const keepBusyConversationSelection = Effect.fn("Orchestrator.keepBusyConversationSelection")(
+    function* (
+      projection: OrchestrationV2ThreadProjection,
+      activeProviderThread: OrchestrationV2ProviderThread | undefined,
+      selection: ModelSelection,
+    ) {
+      if (
+        activeProviderThread === undefined ||
+        activeProviderThread.providerInstanceId === selection.instanceId
+      ) {
+        return selection;
+      }
+      const kept = projection.runs.findLast(
+        (run) =>
+          run.status !== "queued" &&
+          run.providerThreadId === activeProviderThread.id &&
+          run.modelSelection.instanceId === activeProviderThread.providerInstanceId,
+      )?.modelSelection;
+      if (kept === undefined) return selection;
+      const plan = yield* providerSwitchService
+        .plan({
+          projection: {
+            ...projection,
+            thread: {
+              ...projection.thread,
+              modelSelection: {
+                ...projection.thread.modelSelection,
+                instanceId: activeProviderThread.providerInstanceId,
+              },
+            },
+          },
+          targetModelSelection: selection,
+        })
+        .pipe(Effect.option);
+      if (Option.isNone(plan) || plan.value.transition.type !== "restart_and_resume") {
+        return selection;
+      }
+      for (const session of projection.providerSessions) {
+        if (
+          plan.value.releaseProviderSessionIds.includes(session.id) &&
+          session.status !== "stopped" &&
+          session.status !== "error" &&
+          (yield* sessionHasBackgroundWork(session, projection.providerThreads))
+        ) {
+          yield* Effect.logInfo("Kept the message on the session running background work", {
+            threadId: projection.thread.id,
+            requestedInstanceId: selection.instanceId,
+            keptInstanceId: kept.instanceId,
+          });
+          return kept;
+        }
+      }
+      return selection;
+    },
+  );
+
   // Runs in every command transaction; avoid reading thousands of finished leaf nodes.
   const readCommandProjection = (
     threadId: ThreadId,
@@ -3225,7 +3287,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const queuedMessage = projection.messages.find(
         (candidate) => candidate.id === storedQueuedRun.userMessageId,
       );
-      const modelSelection = yield* routeQueuedRunAroundLimits(
+      const routedSelection = yield* routeQueuedRunAroundLimits(
         projection,
         yield* followThreadAccount(
           projection,
@@ -3234,6 +3296,16 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ),
         options?.userStarted === true ? undefined : yield* DateTime.now,
       );
+      const modelSelection =
+        routedSelection === null ||
+        queuedMessage === undefined ||
+        storedQueuedRun.freshContext === true
+          ? routedSelection
+          : yield* keepBusyConversationSelection(
+              projection,
+              dispatchProviderThread(projection, queuedMessage, false),
+              routedSelection,
+            );
       // A limited provider with no sibling to continue on would fail and
       // consume every waiting message, so the queue waits for its reset.
       if (modelSelection === null) {
@@ -9974,6 +10046,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ? tail
         : projection.thread.modelSelection;
     }
+    if (!freshContext) {
+      modelSelection = yield* keepBusyConversationSelection(
+        projection,
+        activeProviderThread,
+        modelSelection,
+      );
+    }
     yield* ensureGoalCommandSupported(command, command, modelSelection.instanceId);
     // A client send resumes a held queue. Answering a question leaves it paused.
     // Provider failure or usage limits re-hold the queue.
@@ -10176,28 +10255,27 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         status: "queued",
         ...(command.explicitQueue === true ? { explicitQueue: true as const } : {}),
         ...(steerWhenReadyRunId === undefined ? {} : { steerWhenReadyRunId }),
-        // Only a hold that waits for the user (a stop, a missing worktree)
-        // holds new messages too; an automatic hold (a restart, a failure)
-        // must not strand every later message behind it.
-        // A restart cancels its run; nobody knows whether the provider read the steer, so a
+        // Only a hold that waits for the user (a stop, a missing worktree) holds new messages
+        // too; an automatic hold (a restart, a failure) must not strand later messages. A
+        // restart cancels its run and nobody knows whether the provider read the steer, so a
         // person decides (a hold without a reason waits for the user).
         ...(worktreeMissingRun !== undefined
           ? { queueHeld: true, queueHoldReason: "worktree" as const }
           : stoppedFollowUp
             ? { queueHeld: true, queueHoldReason: "stop" as const }
-          : steerFollowUpSource?.status === "cancelled"
-            ? { queueHeld: true }
-            : heldRunsToRelease.length === 0 &&
-                inheritedQueueHold !== undefined &&
-                !wakeSkipsHold &&
-                queuedRunStop?.skipsHeldQueue !== true
-              ? {
-                  queueHeld: true,
-                  ...(inheritedQueueHold.queueHoldReason === undefined
-                    ? {}
-                    : { queueHoldReason: inheritedQueueHold.queueHoldReason }),
-                }
-              : {}),
+            : steerFollowUpSource?.status === "cancelled"
+              ? { queueHeld: true }
+              : heldRunsToRelease.length === 0 &&
+                  inheritedQueueHold !== undefined &&
+                  !wakeSkipsHold &&
+                  queuedRunStop?.skipsHeldQueue !== true
+                ? {
+                    queueHeld: true,
+                    ...(inheritedQueueHold.queueHoldReason === undefined
+                      ? {}
+                      : { queueHoldReason: inheritedQueueHold.queueHoldReason }),
+                  }
+                : {}),
         queuePosition:
           queuedRunStop !== undefined
             ? 1
