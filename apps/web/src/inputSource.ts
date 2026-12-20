@@ -13,7 +13,7 @@ const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
  * desktop app, or a browser pointed at localhost. A browser on another machine
  * cannot say which one it is on.
  */
-export function inputDeviceName(primaryEnvironmentLabel: string | undefined): string {
+function inputDeviceName(primaryEnvironmentLabel: string | undefined): string {
   const metadata = clientPresentationMetadata({
     appVersion: APP_VERSION,
     hosted: isHostedStaticApp(),
@@ -45,16 +45,11 @@ export function useInputDevice(): string {
 export function inputSourceFor(input: {
   readonly device: string;
   readonly dictated: boolean;
-  readonly via?: string;
 }): InputSource {
   const method: InputSourceMethod = !input.dictated
     ? "typed"
     : voiceMode.isOpen()
       ? "voice mode"
       : "dictation";
-  return {
-    device: input.device,
-    ...(input.via === undefined ? {} : { via: input.via }),
-    method,
-  };
+  return { device: input.device, method };
 }

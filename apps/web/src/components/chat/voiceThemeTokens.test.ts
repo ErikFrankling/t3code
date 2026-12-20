@@ -1,5 +1,5 @@
 // @effect-diagnostics nodeBuiltinImport:off -- A test that reads source files to check their colour classes.
-import * as NodeFs from "node:fs";
+import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -8,11 +8,11 @@ import { describe, expect, it } from "vite-plus/test";
  * a theme token, so dark mode is dark everywhere. A fixed colour (`text-white`,
  * `bg-red-600`, `#fff`) or a class naming no token fails here.
  */
-const SURFACES = ["VoiceMode.tsx", "ReadAloud.tsx", "../speakReply/SpeakReplyWindow.tsx"];
+const SURFACES = ["VoiceMode.tsx", "ReadAloud.tsx"];
 
 const tokens = new Set(
   [
-    ...NodeFs.readFileSync(NodePath.join(import.meta.dirname, "../../index.css"), "utf8").matchAll(
+    ...NodeFS.readFileSync(NodePath.join(import.meta.dirname, "../../index.css"), "utf8").matchAll(
       /--color-([a-z0-9-]+)/g,
     ),
   ].map((match) => match[1]),
@@ -46,7 +46,7 @@ function themeProblems(source: string): string[] {
 
 describe("voice and read-aloud surfaces follow the app theme", () => {
   it.each(SURFACES)("%s uses only theme colours", (file) => {
-    const source = NodeFs.readFileSync(NodePath.join(import.meta.dirname, file), "utf8");
+    const source = NodeFS.readFileSync(NodePath.join(import.meta.dirname, file), "utf8");
     expect(themeProblems(source)).toEqual([]);
   });
 

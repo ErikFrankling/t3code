@@ -5,11 +5,10 @@ import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 
 /**
- * The small dictation card: one design for every place Erik dictates without
- * full screen (the composer's card, the speak-reply window after the agent
- * spoke). Visuals only; the recording itself is the caller's. Status line with
- * a dot that pulses while recording, an optional message to reply to, the
- * transcript, and the controls: Delete, Edit, Pause/Resume (labelled), Send.
+ * The composer's small dictation card, used when Erik dictates without full
+ * screen. Visuals only; the recording itself is the caller's. Status line with
+ * a dot that pulses while recording, the transcript, and the controls: Delete,
+ * Edit, Pause/Resume (labelled), Send.
  */
 export function DictationCard({
   cardRef,
@@ -19,15 +18,11 @@ export function DictationCard({
   readonly className?: string;
   readonly style?: CSSProperties;
   readonly testId?: string;
-  /** Fill the container (a small window) instead of sizing to the content. */
-  readonly fill?: boolean;
   readonly status: string;
   readonly listening: boolean;
   /** Between the status and the header actions (recording tabs). */
   readonly headerMiddle?: ReactNode;
   readonly headerActions?: ReactNode;
-  /** What is being replied to, above the transcript (the agent's spoken message). */
-  readonly message?: ReactNode;
   /** The transcript area; `DictationTranscriptText` inside a scroller. */
   readonly body: ReactNode;
   readonly problem?: string;
@@ -55,7 +50,6 @@ export function DictationCard({
       data-size="compact"
       className={cn(
         "flex flex-col rounded-2xl border bg-popover text-popover-foreground outline-none",
-        props.fill && "h-full",
         props.className,
       )}
       style={props.style}
@@ -74,14 +68,6 @@ export function DictationCard({
         <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">{props.headerMiddle}</div>
         {props.headerActions}
       </header>
-      {props.message ? (
-        <div
-          className="shrink-0 overflow-y-auto border-b px-4 py-2 text-muted-foreground text-sm"
-          style={{ maxHeight: "40%" }}
-        >
-          {props.message}
-        </div>
-      ) : null}
       {props.body}
       {props.problem ? (
         <p role="alert" className="px-4 pb-1 text-destructive text-xs">

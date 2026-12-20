@@ -88,7 +88,7 @@ function encode(samples: Int16Array) {
 
 const statusOf = (cause: unknown) => (isDictationHttpError(cause) ? cause.status : 0);
 
-export function plainDictationError(cause: unknown): string {
+function plainDictationError(cause: unknown): string {
   const status = statusOf(cause);
   if (status === 401 || status === 403) return "This device is not signed in to the server.";
   if (status === 0 || status === 408 || status >= 500)
@@ -110,7 +110,6 @@ export class DictationRecorder {
   readonly #listeners = new Set<() => void>();
   readonly #editors = new Map<string, (text: string) => boolean>();
   readonly #watched = new Map<string, number>();
-  readonly #claiming = new Set<string>();
   readonly #returned = new Set<(serverId: string) => void>();
   #snapshot: readonly DictationEntry[] = [];
   #loaded: Promise<void> | null = null;
@@ -141,22 +140,10 @@ export class DictationRecorder {
 
   /** Adopts every recording left on this device by an earlier page. */
   load(): Promise<void> {
-    this.#loaded ??= this.rescan();
-    return this.#loaded;
-  }
-
-  /**
-   * Also adopts recordings another window made after this page loaded (the
-   * speak-reply window). A recording that window still holds is adopted when
-   * it lets go of it.
-   */
-  rescan(): Promise<void> {
-    return this.#deps.storage.listRecords().then((records) => {
+    this.#loaded ??= this.#deps.storage.listRecords().then((records) => {
       for (const { id } of records) {
-        if (this.#live.has(id) || this.#claiming.has(id)) continue;
-        this.#claiming.add(id);
+        if (this.#live.has(id)) continue;
         this.#lock(id, async () => {
-          this.#claiming.delete(id);
           const record = await this.#deps.storage.getRecord(id);
           if (!record || this.#live.has(id)) return;
           // The tab that held the microphone is gone; the recording stays open.
@@ -164,6 +151,7 @@ export class DictationRecorder {
         });
       }
     });
+    return this.#loaded;
   }
 
   /** The composer that takes an edited transcript for this target. */

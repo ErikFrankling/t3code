@@ -1,18 +1,11 @@
-import * as NodeFs from "node:fs";
+import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import { describe, expect, it } from "vite-plus/test";
 
-/**
- * Voice mode, dictation and read-aloud follow the app's theme: every colour
- * they use is a theme token, so dark mode is dark everywhere. A class that
- * names no token (voice mode once used `bg-background`, which the mobile
- * theme does not have, and showed Android's white window behind it) or a
- * fixed colour (`bg-red-600`, `text-white`, `#ffffff`) fails here.
- */
+// Unknown tokens once left a white Android window behind voice mode in the dark theme.
 const src = NodePath.join(import.meta.dirname, "../..");
 const SURFACES = [
   "features/voice-mode/VoiceModeView.tsx",
-  "features/voice-mode/SpokenMessage.tsx",
   "features/threads/ReadAloudButton.tsx",
   "features/voice-input/ComposerDictationControl.tsx",
   "features/voice-input/DictationLivePreview.tsx",
@@ -23,7 +16,7 @@ const SURFACES = [
 
 const tokens = new Set(
   [
-    ...NodeFs.readFileSync(NodePath.join(src, "../generated-uniwind-themes.css"), "utf8").matchAll(
+    ...NodeFS.readFileSync(NodePath.join(src, "../generated-uniwind-themes.css"), "utf8").matchAll(
       /--color-([a-z0-9-]+)/g,
     ),
   ].map((match) => match[1]),
@@ -54,7 +47,7 @@ function themeProblems(source: string): string[] {
 
 describe("voice and read-aloud surfaces follow the app theme", () => {
   it.each(SURFACES)("%s uses only theme colours", (file) => {
-    expect(themeProblems(NodeFs.readFileSync(NodePath.join(src, file), "utf8"))).toEqual([]);
+    expect(themeProblems(NodeFS.readFileSync(NodePath.join(src, file), "utf8"))).toEqual([]);
   });
 
   it("catches what made voice mode white", () => {
@@ -76,7 +69,7 @@ describe("full-screen surfaces in their own window", () => {
   // A Modal is a separate Android window that copies the app's status bar style
   // only when it opens: after a theme change its icons were white on white.
   it("the dictation screen opens a new window when the theme changes", () => {
-    const source = NodeFs.readFileSync(
+    const source = NodeFS.readFileSync(
       NodePath.join(src, "features/voice-input/DictationScreen.tsx"),
       "utf8",
     );
@@ -88,7 +81,7 @@ describe("full-screen surfaces in their own window", () => {
 describe("the Voice and Read latest dock", () => {
   // It floats above its anchor; anchored below the notices, it covered them.
   it("is anchored above every notice over the composer", () => {
-    const source = NodeFs.readFileSync(
+    const source = NodeFS.readFileSync(
       NodePath.join(src, "features/threads/ThreadDetailScreen.tsx"),
       "utf8",
     );

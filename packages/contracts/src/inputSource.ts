@@ -14,19 +14,15 @@ export type InputSourceMethod = typeof InputSourceMethod.Type;
 
 /**
  * Where a user's message came from, machine-added by the client that sent it.
- * `via` names a special entry point such as the speak reply window.
  */
 export const InputSource = Schema.Struct({
   device: HeaderPart,
-  via: Schema.optional(HeaderPart),
   method: InputSourceMethod,
 });
 export type InputSource = typeof InputSource.Type;
 
 export function describeInputSource(source: InputSource): string {
-  return [source.device, ...(source.via === undefined ? [] : [source.via]), source.method].join(
-    " · ",
-  );
+  return `${source.device} · ${source.method}`;
 }
 
 export function formatInputSourceHeader(source: InputSource): string {

@@ -1,33 +1,12 @@
 // @effect-diagnostics globalTimers:off -- Plain promises shared with React Native, like readAloud.ts; the silence timer is injectable for tests.
-import type { ReadAloudMode } from "@t3tools/contracts";
-
 import type { ReadAloudPlayer } from "./readAloudBriefing.ts";
 import { VOICE_LOOP_CUE, VOICE_LOOP_CUE_KEY } from "./voiceLoop.ts";
 
-/**
- * Voice mode as "you may speak to me now" (Erik, 2026-10-23: the turn-taking
- * loop was too strict). While it is on, the agent speaks when it has
- * something worth saying; each message is read, then the microphone opens
- * for the answer. Erik can also talk any time. Sending never makes the agent
- * answer out loud right away: the next message comes when it comes.
- *
- * Messages that arrive while Erik talks wait until he has sent. A turn the
- * agent opened that stays silent is dropped, so the microphone is not left
- * open on an empty room. In his "Voice out only" mode a message carries
- * `listen: false`: it is read and the session goes back to waiting.
- */
 export type VoiceSessionPhase = "off" | "idle" | "speaking" | "cue" | "listening" | "sending";
 
 export type VoiceUtterance = {
   readonly key: string;
   readonly text: string;
-  /** "full" reads the words as they are (the speak tool already wrote them for the ear). */
-  readonly mode?: ReadAloudMode;
-  /**
-   * Open the microphone for an answer after it is read (the default). Erik's
-   * voice mode turns it off ("Voice out only"): he taps Talk when he wants to answer.
-   */
-  readonly listen?: boolean;
 };
 
 export type VoiceSessionSnapshot = {
@@ -54,8 +33,7 @@ export type VoiceSessionDependencies = {
   readonly discard: () => void;
   /** Something was said in the current recording. */
   readonly heard: () => boolean;
-  /** A message was heard, or will not be (skipped, or voice mode ended first). */
-  readonly onDone?: (key: string, status: "played" | "skipped") => void;
+  readonly autoListen: () => boolean;
   readonly onSpan?: (span: { startedAt: number; endedAt: number }) => void;
   readonly now?: () => number;
   readonly setTimeout?: (run: () => void, ms: number) => () => void;
@@ -63,7 +41,7 @@ export type VoiceSessionDependencies = {
   readonly silenceMs?: number;
 };
 
-export const VOICE_SESSION_SILENCE_MS = 30_000;
+const VOICE_SESSION_SILENCE_MS = 30_000;
 
 const isSpeaking = (phase: string) =>
   phase === "loading" || phase === "playing" || phase === "paused";
@@ -115,10 +93,9 @@ export class VoiceSession {
     if (!this.active) return;
     this.#run++;
     this.#clearSilence();
-    const { phase, utterance } = this.#state;
+    const { phase } = this.#state;
     if (phase === "speaking" || phase === "cue") this.#deps.player.stop();
-    if (phase === "speaking" && utterance) this.#deps.onDone?.(utterance.key, "skipped");
-    for (const waiting of this.#queue.splice(0)) this.#deps.onDone?.(waiting.key, "skipped");
+    this.#queue.length = 0;
     this.#set({ phase: "off" });
     this.#deps.onSpan?.({ startedAt: this.#startedAt, endedAt: this.#now() });
   }
@@ -134,12 +111,11 @@ export class VoiceSession {
 
   /** Erik wants to talk: now, even over the agent (what it was saying is skipped). */
   talk() {
-    const { phase, utterance } = this.#state;
+    const { phase } = this.#state;
     if (phase === "idle") void this.#listen(++this.#run, false);
     else if (phase === "speaking") {
       const run = ++this.#run;
       this.#deps.player.stop();
-      if (utterance) this.#deps.onDone?.(utterance.key, "played");
       void this.#listen(run, false);
     }
   }
@@ -153,19 +129,19 @@ export class VoiceSession {
     else this.talk();
   }
 
-  /** Reads the last message again from the top; then the microphone opens again. */
+  /** Reads the last message again from the top. */
   replay() {
     const { phase, utterance } = this.#state;
     if (!utterance) return;
     // While Erik talks it plays over the recording, which goes on (the call's
     // echo canceller keeps it out); he wants to hear it again right where he answers.
     if (phase === "cue" || phase === "listening") {
-      this.#deps.player.start(utterance.key, utterance.text, utterance.mode ?? "full");
+      this.#deps.player.start(utterance.key, utterance.text, "summary");
       return;
     }
     if (phase !== "idle" && phase !== "speaking") return;
     if (phase === "speaking") this.#deps.player.stop();
-    void this.#speak(++this.#run, utterance, false);
+    void this.#speak(++this.#run, utterance);
   }
 
   /** Erik throws his turn away: nothing is sent, the agent may speak again. */
@@ -193,24 +169,20 @@ export class VoiceSession {
 
   #next() {
     const utterance = this.#queue.shift();
-    if (utterance) void this.#speak(++this.#run, utterance, true);
+    if (utterance) void this.#speak(++this.#run, utterance);
     else this.#set({});
   }
 
-  async #speak(run: number, utterance: VoiceUtterance, report: boolean) {
+  async #speak(run: number, utterance: VoiceUtterance) {
     this.#set({ phase: "speaking", utterance });
-    this.#deps.player.start(utterance.key, utterance.text, utterance.mode ?? "full");
+    this.#deps.player.start(utterance.key, utterance.text, "summary");
     await this.#played(utterance.key);
     if (run !== this.#run) return;
-    if (report) this.#deps.onDone?.(utterance.key, "played");
     // Several at once: all of them first, then one answer.
     const next = this.#queue.shift();
-    if (next) return void this.#speak(++this.#run, next, true);
-    if (utterance.listen === false) {
-      this.#set({ phase: "idle" });
-      return;
-    }
-    void this.#listen(run, true);
+    if (next) return void this.#speak(++this.#run, next);
+    if (this.#deps.autoListen()) void this.#listen(run, true);
+    else this.#set({ phase: "idle" });
   }
 
   /**

@@ -1,10 +1,6 @@
 import { VOICE_LOOP_CUE_KEY } from "@t3tools/client-runtime/voice-loop";
-import {
-  SPEAK_MODE_DESCRIPTIONS,
-  SPEAK_MODE_LABELS,
-  SPEAK_MODES,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
+import { msg, useMessages } from "gt-react-native";
 import { useEffect, useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
@@ -32,20 +28,27 @@ const STATUS = {
   sending: "Sending…",
 } as const;
 
-/**
- * Voice mode, in the flow right above the composer like the dictation card:
- * the chat stays visible, scrollable and tappable behind it, so the agent's
- * last message, a screenshot or anything earlier can be looked at without
- * leaving voice mode. What the agent says stays in the chat as its own
- * message; this card shows what is being said now, or Erik's own words as
- * they are recognized. Only Stop ends it.
- */
+const replyModes = [
+  {
+    value: "conversation",
+    label: msg("Conversation"),
+    hint: msg("Speaks, then opens voice input for your answer."),
+  },
+  {
+    value: "voice-out",
+    label: msg("Voice out only"),
+    hint: msg("Speaks, never opens voice input by itself."),
+  },
+  { value: "silent", label: msg("Silent"), hint: msg("Nothing is said aloud, text only.") },
+] as const;
+
 export function VoiceModeCard(props: {
   readonly environmentId: EnvironmentId;
   readonly threadId: string;
   readonly reply: { readonly id: string; readonly text: string } | null;
   readonly working: boolean;
 }) {
+  const m = useMessages();
   const mode = useVoiceMode();
   const session = useVoiceSession();
   const reading = useReadAloud();
@@ -97,9 +100,9 @@ export function VoiceModeCard(props: {
       ? "The full message is in the chat."
       : session.waiting > 0
         ? `${session.waiting} more to say`
-        : mode.speakMode === "silent"
+        : mode.replyMode === "silent"
           ? "Silent: your agent writes, nothing is said aloud."
-          : mode.speakMode === "voice-out"
+          : mode.replyMode === "voice-out"
             ? "Your agent may speak to you; tap Talk to answer."
             : voiceCall.available
               ? "Your agent may speak to you now. Volume down or an earbud tap to talk."
@@ -153,16 +156,16 @@ export function VoiceModeCard(props: {
         accessibilityLabel="Voice mode"
         className="mt-2 flex-row rounded-full bg-subtle p-0.5"
       >
-        {SPEAK_MODES.map((value) => {
-          const selected = mode.speakMode === value;
+        {replyModes.map(({ value, label, hint }) => {
+          const selected = mode.replyMode === value;
           return (
             <Pressable
               key={value}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={SPEAK_MODE_LABELS[value]}
-              accessibilityHint={SPEAK_MODE_DESCRIPTIONS[value]}
-              onPress={() => voiceMode.setSpeakMode(value)}
+              accessibilityLabel={m(label)}
+              accessibilityHint={m(hint)}
+              onPress={() => voiceMode.setReplyMode(value)}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
               className={
                 selected
@@ -178,7 +181,7 @@ export function VoiceModeCard(props: {
                     : "text-sm font-t3-medium text-foreground-secondary"
                 }
               >
-                {SPEAK_MODE_LABELS[value]}
+                {m(label)}
               </Text>
             </Pressable>
           );

@@ -73,7 +73,6 @@ import {
 import {
   AuthOrchestrationOperateScope,
   type ContextMenuSource,
-  PERSONAL_AGENT_THREAD_ID,
   type ScopedThreadRef,
   type ThreadGroup,
   type ThreadId,
@@ -273,7 +272,6 @@ import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrom
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
-import { SidebarPersonalAgentButton } from "./sidebar/SidebarPersonalAgentButton";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
@@ -523,12 +521,6 @@ function routeThreadOnly(
   return routeThread === undefined ? EMPTY_THREADS : [routeThread];
 }
 
-// The personal agent has its own button above the list, so it is never a row.
-function useListedThreadShells(live: boolean) {
-  const threads = useQuietThreadShells(live);
-  return threads.filter((thread) => thread.id !== PERSONAL_AGENT_THREAD_ID);
-}
-
 // Separate hooks cache maps independently of later Sidebar hooks and preserve dnd-kit inputs.
 function useSidebarThreads(input: {
   readonly projectScopeKey: string | null;
@@ -614,7 +606,7 @@ function useSidebarThreads(input: {
   const { activeThreads, workingThreads, snoozedThreads, settledThreads } = partition;
   const { pinnedThreads } = partition;
   // Grouped by project, a pinned thread sits at the top of its project's folder (as in
-  // Codex), newest first. Only the personal agent and pins without a folder stay above.
+  // Codex), newest first. Only pins without a folder stay above.
   const { topPinnedThreads, pinnedByFolder } = splitPinnedThreadsByProject(
     pinnedThreads,
     folderGroups,
@@ -772,19 +764,15 @@ function splitPinnedThreadsByProject(
   if (folderGroups === null || pinned.length === 0) {
     return { topPinnedThreads: pinned, pinnedByFolder: NO_PINNED_FOLDERS };
   }
-  // The personal agent belongs to no project, so it keeps its place above the folders.
-  const top = pinned.filter((thread) => thread.id === PERSONAL_AGENT_THREAD_ID);
-  const rest = sortWorkingThreadsBySend(
-    pinned.filter((thread) => thread.id !== PERSONAL_AGENT_THREAD_ID),
-  );
+  const sorted = sortWorkingThreadsBySend(pinned);
   const byFolder = new Map<SidebarProjectSnapshot, readonly EnvironmentThreadShell[]>();
   const placed = new Set<EnvironmentThreadShell>();
-  for (const folder of groupSidebarThreadsByProject(folderGroups, rest, () => false)) {
+  for (const folder of groupSidebarThreadsByProject(folderGroups, sorted, () => false)) {
     byFolder.set(folder.group, folder.threads);
     for (const thread of folder.threads) placed.add(thread);
   }
   // A pin whose project has no folder (archived or filtered out) still shows, on top.
-  top.push(...rest.filter((thread) => !placed.has(thread)));
+  const top = sorted.filter((thread) => !placed.has(thread));
   return { topPinnedThreads: top, pinnedByFolder: byFolder };
 }
 
@@ -860,12 +848,6 @@ function partitionSidebarThreads(input: SidebarThreadPartitionInput) {
     serverConfigs,
     connectedEnvironmentIds: input.connectedEnvironmentIds,
   });
-  // The personal agent always leads the pinned block, so it has no slot to drag to.
-  for (const thread of partition.visibleThreads) {
-    if (thread.id === PERSONAL_AGENT_THREAD_ID) {
-      draggableThreadKeys.delete(scopedThreadKey(scopeThreadRef(thread.environmentId, thread.id)));
-    }
-  }
   return {
     pinnedThreads:
       optimisticDrop?.section !== "pinned" || optimisticDrop.order === null
@@ -1293,7 +1275,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   const showRecentSearches = searchFocused && !isSearchingThreads && recentSearches.length > 0;
   const showThreadList = !isSearchingThreads && !showRecentSearches;
-  const allThreads = useListedThreadShells(isSearchingThreads);
+  const allThreads = useQuietThreadShells(isSearchingThreads);
   const threads =
     excludedEnvironmentIds.size === 0
       ? allThreads
@@ -3832,7 +3814,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               if (showRecentSearches) setSearchHighlightKey(null);
             }}
           >
-            <SidebarPersonalAgentButton />
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
               projectScope={

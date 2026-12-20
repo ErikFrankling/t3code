@@ -10,11 +10,11 @@ describe("last route", () => {
     });
   });
 
-  it("reopens the thread or the personal agent once per start", async () => {
+  it("reopens the last thread once per start", async () => {
     const { rememberRoute, takeRouteToRestore } = await import("./lastRoute");
     rememberRoute("/env-1/thread-1");
-    rememberRoute("/personal");
-    expect(takeRouteToRestore()).toBe("/personal");
+    rememberRoute("/env-1/thread-2");
+    expect(takeRouteToRestore()).toBe("/env-1/thread-2");
     // Later visits to the start page open a new draft as before.
     expect(takeRouteToRestore()).toBeNull();
   });

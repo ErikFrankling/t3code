@@ -30,10 +30,9 @@ function fakePlayer() {
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-function setup() {
+function setup(autoListen = true) {
   const fake = fakePlayer();
   const calls: string[] = [];
-  const done: string[] = [];
   let heard = false;
   let silence: (() => void) | null = null;
   const session = new VoiceSession({
@@ -42,7 +41,7 @@ function setup() {
     send: () => void calls.push("send"),
     discard: () => void calls.push("discard"),
     heard: () => heard,
-    onDone: (key, status) => void done.push(`${key}:${status}`),
+    autoListen: () => autoListen,
     setTimeout: (run) => {
       silence = run;
       return () => {
@@ -53,7 +52,6 @@ function setup() {
   return {
     ...fake,
     calls,
-    done,
     session,
     hear: () => {
       heard = true;
@@ -80,7 +78,7 @@ describe("VoiceSession", () => {
     expect(calls).toEqual([]);
   });
 
-  it("reads a message as written, then opens the microphone for the answer", async () => {
+  it("reads a summary, then opens the microphone for the answer", async () => {
     const fake = setup();
     fake.session.start();
     fake.session.say({ key: "u1", text: "The build passed. Ship it?" });
@@ -88,11 +86,10 @@ describe("VoiceSession", () => {
     expect(fake.started[0]).toEqual({
       key: "u1",
       text: "The build passed. Ship it?",
-      mode: "full",
+      mode: "summary",
     });
     fake.finish();
     await tick();
-    expect(fake.done).toEqual(["u1:played"]);
     expect(fake.started.at(-1)?.key).toBe(VOICE_LOOP_CUE_KEY);
     await finishAll(fake);
     expect(fake.session.getSnapshot().phase).toBe("listening");
@@ -103,37 +100,18 @@ describe("VoiceSession", () => {
     expect(fake.session.getSnapshot().phase).toBe("idle");
   });
 
-  it("reads a message that asks for no answer and leaves the microphone shut", async () => {
-    const fake = setup();
+  it("waits for a tap after playback and replay in voice-out mode", async () => {
+    const fake = setup(false);
     fake.session.start();
-    fake.session.say({ key: "u1", text: "The build passed.", listen: false });
-    expect(fake.session.getSnapshot().phase).toBe("speaking");
-    fake.finish();
-    await tick();
+    fake.session.say({ key: "u1", text: "The build passed." });
     await finishAll(fake);
-    expect(fake.done).toEqual(["u1:played"]);
+    fake.session.replay();
+    await finishAll(fake);
     expect(fake.calls).toEqual([]);
-    expect(fake.started.map((s) => s.key)).toEqual(["u1"]);
     expect(fake.session.getSnapshot().phase).toBe("idle");
-    // Erik can still answer on his own, and a later message is read as usual.
     fake.session.talk();
-    await finishAll(fake);
-    expect(fake.session.getSnapshot().phase).toBe("listening");
+    await tick();
     expect(fake.calls).toEqual(["listen"]);
-  });
-
-  it("with several waiting, only the last one decides whether the microphone opens", async () => {
-    const fake = setup();
-    fake.session.start();
-    fake.session.say({ key: "u1", text: "First." });
-    fake.session.say({ key: "u2", text: "Second.", listen: false });
-    fake.finish();
-    await tick();
-    fake.finish();
-    await tick();
-    expect(fake.done).toEqual(["u1:played", "u2:played"]);
-    expect(fake.calls).toEqual([]);
-    expect(fake.session.getSnapshot().phase).toBe("idle");
   });
 
   it("lets Erik talk any time, and holds the agent's message until he has sent", async () => {
@@ -184,7 +162,6 @@ describe("VoiceSession", () => {
     fake.session.start();
     fake.session.say({ key: "u1", text: "A long explanation." });
     fake.session.endTurn();
-    expect(fake.done).toEqual(["u1:played"]);
     await finishAll(fake);
     expect(fake.session.getSnapshot().phase).toBe("listening");
   });
@@ -206,6 +183,7 @@ describe("VoiceSession", () => {
     const order: string[] = [];
     const session = new VoiceSession({
       player: fake.player,
+      autoListen: () => false,
       listen: () => void order.push("listen"),
       send: () => undefined,
       discard: () => undefined,
@@ -222,7 +200,7 @@ describe("VoiceSession", () => {
     expect(fake.started).toEqual([]);
   });
 
-  it("never says the same message twice, and reports the unheard ones when it ends", async () => {
+  it("never says the same message twice, and clears the queue when it ends", async () => {
     const fake = setup();
     fake.session.start();
     fake.session.talk();
@@ -231,7 +209,7 @@ describe("VoiceSession", () => {
     fake.session.say({ key: "u1", text: "One." });
     expect(fake.session.getSnapshot().waiting).toBe(1);
     fake.session.stop();
-    expect(fake.done).toEqual(["u1:skipped"]);
+    expect(fake.session.getSnapshot().waiting).toBe(0);
     fake.session.say({ key: "u2", text: "Off now." });
     expect(fake.started.some((s) => s.key === "u2")).toBe(false);
   });

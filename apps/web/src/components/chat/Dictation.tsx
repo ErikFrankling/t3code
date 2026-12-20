@@ -65,23 +65,19 @@ const MAX_SAMPLES = 16000 * 60 * 60 * 4;
 // this long, the recording pauses itself; Resume carries on.
 const QUIET_PAUSE_MS = 3 * 60_000;
 
-export function dictationFetch(
-  environmentId: EnvironmentId,
-  body: DictationRequest,
-  timeoutMs: number,
-): Promise<Response> {
-  return environmentFetch(environmentId, "/api/dictation", body, timeoutMs);
-}
-
 async function call(environmentId: string, body: DictationRequest): Promise<DictationState> {
-  const response = await dictationFetch(environmentId as EnvironmentId, body, 30000);
+  const response = await environmentFetch(
+    environmentId as EnvironmentId,
+    "/api/dictation",
+    body,
+    30000,
+  );
   if (!response.ok)
     throw new DictationHttpError({ status: response.status, message: await response.text() });
   return decodeDictationState(await response.json());
 }
 
 let shared: DictationRecorder | null = null;
-const RECORDINGS_CHANNEL = "t3-dictation-recordings";
 /** One recorder per page: recordings outlive the composer that started them. */
 export function dictationRecorder() {
   if (!shared) {
@@ -93,23 +89,10 @@ export function dictationRecorder() {
     });
     shared = engine;
     void engine.load();
-    // The speak-reply window records into this device's storage too.
-    if (typeof BroadcastChannel !== "undefined")
-      new BroadcastChannel(RECORDINGS_CHANNEL).addEventListener("message", () => {
-        void engine.rescan();
-      });
   }
   return shared;
 }
 const recorder = dictationRecorder;
-
-/** Tells the app's other windows that this one made a recording. */
-export function announceDictationRecording() {
-  if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel(RECORDINGS_CHANNEL);
-  channel.postMessage("created");
-  channel.close();
-}
 
 const OPEN_STATES = new Set(["recording", "paused", "edited"]);
 

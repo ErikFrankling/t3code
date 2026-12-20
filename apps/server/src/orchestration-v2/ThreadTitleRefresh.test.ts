@@ -44,7 +44,7 @@ describe("ThreadTitleRefresh", () => {
     expect(looksLikeSeedTitle("New thread", undefined)).toBe(true);
     expect(looksLikeSeedTitle("Sidebar session titles", dictation)).toBe(false);
     expect(looksLikeSeedTitle("Kinda", dictation)).toBe(false);
-    expect(looksLikeSeedTitle("Personal agent", undefined)).toBe(false);
+    expect(looksLikeSeedTitle("Release notes", undefined)).toBe(false);
     // A dictation seed comes from the live draft, not the cleaned-up message that was delivered.
     expect(
       looksLikeSeedTitle(
@@ -64,7 +64,7 @@ describe("ThreadTitleRefresh", () => {
     expect(titleRefreshAllowed(thread({ titleSource: "manual" }), () => undefined)).toBe(false);
     expect(
       titleRefreshAllowed(
-        thread({ titleSource: undefined, title: "Personal agent", createdBy: "system" }),
+        thread({ titleSource: undefined, title: "Release notes", createdBy: "system" }),
         () => dictation,
       ),
     ).toBe(false);

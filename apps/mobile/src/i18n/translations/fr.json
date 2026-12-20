@@ -5964,46 +5964,6 @@
       }
     ]
   ],
-  "296b3f39fb2a46e4": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Updated ", ["count"], " Needs you item"],
-        "other": ["Updated ", ["count"], " Needs you items"]
-      }
-    ]
-  ],
-  "3107de9659576901": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to update ", ["count"], " Needs you item"],
-        "other": ["Tried to update ", ["count"], " Needs you items"]
-      }
-    ]
-  ],
-  "c5788dba01b17ad0": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Listed Needs you items ", ["count"], " time"],
-        "other": ["Listed Needs you items ", ["count"], " times"]
-      }
-    ]
-  ],
-  "015f4edd4bd68155": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Tried to list Needs you items ", ["count"], " time"],
-        "other": ["Tried to list Needs you items ", ["count"], " times"]
-      }
-    ]
-  ],
   "da775c6c76a38780": [
     [
       "count",
@@ -13513,6 +13473,12 @@
   "6cd19936ba9f9f89": "Relancer la dictée",
   "136e886dfbe5951a": "L’enregistreur vocal n’est pas prêt. Réessayez.",
   "8aa3e3ac3bbc5255": "Mettez à jour T3 Code pour transcrire dans un environnement.",
+  "837993cecee361ca": "Conversation",
+  "5e19a47fd14487a9": "Lit à voix haute, puis active le micro pour votre réponse.",
+  "63120395ea886e85": "Lecture seule",
+  "2c61428426b97740": "Lit à voix haute sans activer automatiquement le micro.",
+  "f2291e3dc1cd4eea": "Silence",
+  "a23a3b9c25f59e97": "Texte uniquement, sans lecture à voix haute.",
   "60fbd9ca94b40a70": ["Raison pour ", ["title"]],
   "5609160185fd6322": [
     "question posée",

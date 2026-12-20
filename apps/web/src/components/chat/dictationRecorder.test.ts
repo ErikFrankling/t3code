@@ -345,7 +345,7 @@ describe("durable dictation", () => {
     second.close();
   });
 
-  it("adopts a recording another window made after load, once that window lets go of it", async () => {
+  it("waits for the other tab to release its recording on startup", async () => {
     const storage = memoryDictationStorage();
     const gateway = fakeGateway();
     // Web Locks: one holder per name; later requests wait; a closed page lets go.
@@ -368,22 +368,19 @@ describe("durable dictation", () => {
     };
     const mainLocks = pageLocks();
     const main = page(storage, gateway, mainLocks.lock);
+
+    const otherLocks = pageLocks();
+    const other = page(storage, gateway, otherLocks.lock);
+    const id = await other.recorder.create(recording);
+    await other.recorder.append(id, chunk(1));
+    other.recorder.pause(id);
+    await until(() => other.entry(id)?.upload === "uploaded");
+
     await main.recorder.load();
-
-    const speakReplyLocks = pageLocks();
-    const speakReply = page(storage, gateway, speakReplyLocks.lock);
-    const id = await speakReply.recorder.create(recording);
-    await speakReply.recorder.append(id, chunk(1));
-    speakReply.recorder.pause(id);
-    await until(() => speakReply.entry(id)?.upload === "uploaded");
-
-    // Asked twice while the other window still holds it: neither adopts it yet.
-    await main.recorder.rescan();
-    await main.recorder.rescan();
     expect(main.entry(id)).toBeUndefined();
 
-    speakReply.close();
-    speakReplyLocks.release();
+    other.close();
+    otherLocks.release();
     await until(() => main.entry(id) !== undefined);
     expect(main.entry(id)?.record.state).toBe("paused");
     expect(main.entry(id)?.record.sizes).toHaveLength(1);

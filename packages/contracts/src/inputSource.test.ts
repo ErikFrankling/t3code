@@ -9,13 +9,10 @@ import {
 } from "./inputSource.ts";
 
 describe("input source header", () => {
-  it("joins device, entry point and method", () => {
+  it("joins device and method", () => {
     expect(formatInputSourceHeader({ device: "phone", method: "dictation" })).toBe(
       "[phone · dictation]",
     );
-    expect(
-      formatInputSourceHeader({ device: "pc", via: "speak reply window", method: "dictation" }),
-    ).toBe("[pc · speak reply window · dictation]");
   });
 
   it("prefixes the agent's text and leaves a message without a source alone", () => {

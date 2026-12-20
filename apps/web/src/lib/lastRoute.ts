@@ -1,13 +1,11 @@
 /**
  * Where the desktop app was, so it opens there again: a restart (a deploy
- * relaunches it) used to land on a new draft instead of the thread Erik was in
- * (he lives in the personal agent).
+ * relaunches it) used to land on a new draft instead of the thread Erik was in.
  */
 const KEY = "t3code:last-route";
 
-/** Pages worth coming back to: a thread, or the personal agent. */
-export function isRestorableRoute(pathname: string): boolean {
-  if (pathname === "/personal") return true;
+/** Pages worth coming back to: a thread. */
+function isRestorableRoute(pathname: string): boolean {
   const parts = pathname.split("/").filter(Boolean);
   return (
     parts.length === 2 &&
