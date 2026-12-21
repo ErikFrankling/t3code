@@ -25,11 +25,7 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { isElectron } from "../env";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { useThreadPopout } from "../threadPopoutStore";
-import {
-  useAnyEnvironmentHiding,
-  useQuietThreadShell,
-  useServerConfigs,
-} from "../state/entities";
+import { useAnyEnvironmentHiding, useQuietThreadShell, useServerConfigs } from "../state/entities";
 import { environmentUnreachableAtom } from "../state/presentation";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { useEnvironmentShellStatus } from "../state/shell";
