@@ -103,7 +103,6 @@ describe("desktop app control server", () => {
         await NodeFSP.rm(root, { recursive: true, force: true });
       });
     }),
-
   );
   it.effect("passes speak-reply requests through and rejects malformed ones", () =>
     Effect.gen(function* () {
