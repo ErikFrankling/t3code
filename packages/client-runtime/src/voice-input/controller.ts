@@ -660,10 +660,7 @@ export class VoiceInputController {
   appMovedToBackground(): Promise<void> | void {
     if (this.state.phase === "preparing") {
       this.invalidateOperation();
-      this.setError(
-        msg("Voice input stopped when the app moved to the background."),
-        "retry",
-      );
+      this.setError(msg("Voice input stopped when the app moved to the background."), "retry");
     }
   }
 
