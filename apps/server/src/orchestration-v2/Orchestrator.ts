@@ -10162,7 +10162,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               ? { queueHeld: true }
               : heldRunsToRelease.length === 0 &&
                   inheritedQueueHold !== undefined &&
-                  !wakeSkipsHold &&
+                  !skipsInheritedHold &&
                   queuedRunStop?.skipsHeldQueue !== true
                 ? {
                     queueHeld: true,
