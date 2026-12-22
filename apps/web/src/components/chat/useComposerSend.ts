@@ -465,6 +465,19 @@ export function useComposerSend(input: ComposerSendInput) {
     respondingRequestIdsRef.current = respondingRequestIds;
   }, [pendingApprovals, respondingRequestIds]);
 
+  // After a wait the composer can show another draft: another thread's, a question's answer, or a
+  // queued message opened for an edit. Then only the store takes the prompt.
+  const writeToEditor = (
+    prompt: string,
+    cursorState?: { readonly cursor: number; readonly detectTrigger: boolean },
+  ) => {
+    const composer = composerRef.current;
+    if (composer?.getAttachmentTargetKey() !== composerTargetKey(composerDraftTarget)) return false;
+    promptRef.current = prompt;
+    composer.resetCursorState({ prompt, ...cursorState });
+    return true;
+  };
+
   /** The chat cannot take a message right now (a reconnect, a revert, a loading thread). */
   const sendUnavailable = () =>
     !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
@@ -1820,7 +1833,8 @@ export function useComposerSend(input: ComposerSendInput) {
         // exists, which can take a while or end in "no speech". The composer is free
         // meanwhile; only the bubble waits (removed if the recording comes back).
         if (dictation && !sendQueuesBehindSetup) resetLocalDispatch();
-        setKeepFullHistory(routeThreadKey, false);
+        // Like the fresh-session arm, a toggle made during this send belongs to the next message.
+        if (keepFullHistory) setKeepFullHistory(routeThreadKey, false);
         if (freshArm !== undefined) disarmFreshSession(routeThreadKey, freshArm);
         clearUsageLimitsFor(routeThreadKey);
         // Dictation has only queued the turn: its attachments are still pending
