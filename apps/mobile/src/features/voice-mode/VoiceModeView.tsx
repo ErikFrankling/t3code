@@ -1,10 +1,5 @@
 import { VOICE_LOOP_CUE_KEY } from "@t3tools/client-runtime/voice-loop";
-import {
-  SPEAK_MODE_DESCRIPTIONS,
-  SPEAK_MODE_LABELS,
-  SPEAK_MODES,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts";
 import { useEffect, useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
@@ -16,6 +11,9 @@ import { useDictationPreview } from "../voice-input/dictationPreview";
 import { splitTranscript } from "../voice-input/dictationText";
 import { useGlobalVoiceInput } from "../voice-input/VoiceInputProvider";
 import {
+  REPLY_MODE_DESCRIPTIONS,
+  REPLY_MODE_LABELS,
+  REPLY_MODES,
   registerVoiceModeController,
   useVoiceMode,
   useVoiceSession,
@@ -97,9 +95,9 @@ export function VoiceModeCard(props: {
       ? "The full message is in the chat."
       : session.waiting > 0
         ? `${session.waiting} more to say`
-        : mode.speakMode === "silent"
+        : mode.replyMode === "silent"
           ? "Silent: your agent writes, nothing is said aloud."
-          : mode.speakMode === "voice-out"
+          : mode.replyMode === "voice-out"
             ? "Your agent may speak to you; tap Talk to answer."
             : voiceCall.available
               ? "Your agent may speak to you now. Volume down or an earbud tap to talk."
@@ -153,16 +151,16 @@ export function VoiceModeCard(props: {
         accessibilityLabel="Voice mode"
         className="mt-2 flex-row rounded-full bg-subtle p-0.5"
       >
-        {SPEAK_MODES.map((value) => {
-          const selected = mode.speakMode === value;
+        {REPLY_MODES.map((value) => {
+          const selected = mode.replyMode === value;
           return (
             <Pressable
               key={value}
               accessibilityRole="radio"
               accessibilityState={{ selected }}
-              accessibilityLabel={SPEAK_MODE_LABELS[value]}
-              accessibilityHint={SPEAK_MODE_DESCRIPTIONS[value]}
-              onPress={() => voiceMode.setSpeakMode(value)}
+              accessibilityLabel={REPLY_MODE_LABELS[value]}
+              accessibilityHint={REPLY_MODE_DESCRIPTIONS[value]}
+              onPress={() => voiceMode.setReplyMode(value)}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
               className={
                 selected
@@ -178,7 +176,7 @@ export function VoiceModeCard(props: {
                     : "text-sm font-t3-medium text-foreground-secondary"
                 }
               >
-                {SPEAK_MODE_LABELS[value]}
+                {REPLY_MODE_LABELS[value]}
               </Text>
             </Pressable>
           );
