@@ -9,14 +9,10 @@ import {
   DesktopAppActivationErrorCode,
   DesktopAppControlResponse,
   type DesktopAppControlRequest,
-  type DesktopSpeakReplyRequest,
-  DesktopSpeakReplyStatus,
   DesktopDictationStatus,
   type DesktopDictationRequest,
-  SPEAK_REPLY_MAX_TEXT_LENGTH,
   type DesktopAppActivationPlatform,
   type DesktopAppActivationRequest,
-  ThreadId,
 } from "@t3tools/contracts";
 import {
   MACOS_SOCKET_RECLAIM_INTERVAL_MS,
@@ -28,7 +24,6 @@ import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
-import * as FileSystem from "effect/FileSystem";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
@@ -42,7 +37,6 @@ const SOCKET_RETRY_MS = 200;
 const MAX_RESPONSE_BYTES = 64 * 1024;
 const isDesktopAppControlResponse = Schema.is(DesktopAppControlResponse);
 const isDesktopAppActivationErrorCode = Schema.is(DesktopAppActivationErrorCode);
-const encodeSpeakReplyStatus = Schema.encodeSync(Schema.fromJsonString(DesktopSpeakReplyStatus));
 const encodeDictationStatus = Schema.encodeSync(Schema.fromJsonString(DesktopDictationStatus));
 
 export class DesktopAppSshUnsupportedError extends Schema.TaggedError<DesktopAppSshUnsupportedError>()(
@@ -316,153 +310,6 @@ const runAppCommand = Effect.fn("cli.app")(function* (flags: {
   yield* Console.log(`Opened ${workspaceRoot} in T3 Code.`);
 });
 
-export class DesktopSpeakReplyUsageError extends Schema.TaggedError<DesktopSpeakReplyUsageError>()(
-  "DesktopSpeakReplyUsageError",
-  { detail: Schema.String },
-) {
-  override get message(): string {
-    return this.detail;
-  }
-}
-
-export class DesktopSpeakReplyFailedError extends Schema.TaggedError<DesktopSpeakReplyFailedError>()(
-  "DesktopSpeakReplyFailedError",
-  { code: Schema.String, detail: Schema.String },
-) {
-  override get message(): string {
-    return `T3 Code could not do that (${this.code}): ${this.detail}`;
-  }
-}
-
-const runSpeakReplyCommand = Effect.fn("cli.app.speakReply")(function* (flags: {
-  readonly baseDir: Option.Option<string>;
-  readonly thread: Option.Option<string>;
-  readonly text: Option.Option<string>;
-  readonly textFile: Option.Option<string>;
-  readonly queuedAt: Option.Option<number>;
-  readonly send: boolean;
-  readonly cancel: boolean;
-  readonly status: boolean;
-}) {
-  const actions = [flags.send, flags.cancel, flags.status, Option.isSome(flags.thread)].filter(
-    Boolean,
-  ).length;
-  if (actions !== 1) {
-    return yield* new DesktopSpeakReplyUsageError({
-      detail:
-        "Use exactly one of: --thread <id> with --text or --text-file (open), --send, --cancel or --status.",
-    });
-  }
-  let text = "";
-  if (Option.isSome(flags.thread)) {
-    if (Option.isSome(flags.text) === Option.isSome(flags.textFile)) {
-      return yield* new DesktopSpeakReplyUsageError({
-        detail: "Opening needs exactly one of --text or --text-file.",
-      });
-    }
-    if (Option.isSome(flags.textFile)) {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const file = flags.textFile.value;
-      text = yield* fileSystem.readFileString(file === "-" ? "/dev/stdin" : file).pipe(
-        Effect.mapError(
-          (cause) =>
-            new DesktopSpeakReplyUsageError({
-              detail: `Could not read ${file}: ${cause.message}`,
-            }),
-        ),
-      );
-    } else text = Option.getOrThrow(flags.text);
-    text = text.trim();
-    if (!text) return yield* new DesktopSpeakReplyUsageError({ detail: "The message is empty." });
-    if (text.length > SPEAK_REPLY_MAX_TEXT_LENGTH) {
-      return yield* new DesktopSpeakReplyUsageError({
-        detail: `The message is longer than ${SPEAK_REPLY_MAX_TEXT_LENGTH} characters.`,
-      });
-    }
-  }
-
-  const target = yield* resolveControlTarget(flags.baseDir);
-  const base = {
-    version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
-    requestId: target.requestId,
-    type: "speak-reply",
-  } as const;
-  const request: DesktopSpeakReplyRequest = Option.isSome(flags.thread)
-    ? {
-        ...base,
-        action: "open",
-        threadId: ThreadId.make(flags.thread.value.trim()),
-        text,
-        ...(Option.isSome(flags.queuedAt) ? { queuedAt: flags.queuedAt.value } : {}),
-      }
-    : { ...base, action: flags.send ? "send" : flags.cancel ? "cancel" : "status" };
-  const response = yield* sendControlRequest(target, request, "speak-reply");
-  if (!response.ok) {
-    return yield* new DesktopSpeakReplyFailedError({
-      code: response.code,
-      detail: response.message,
-    });
-  }
-  if (!("status" in response)) {
-    return yield* new DesktopSpeakReplyFailedError({
-      code: "invalid-response",
-      detail: "The desktop app answered with something else.",
-    });
-  }
-  if (request.action === "status") {
-    yield* Console.log(encodeSpeakReplyStatus(response.status));
-    return;
-  }
-  yield* Console.log(
-    request.action === "open"
-      ? "Opened the speak-reply window."
-      : request.action === "send"
-        ? "Sent the reply."
-        : "Cancelled the reply; the recording is kept in the thread.",
-  );
-});
-
-const speakReplyCommand = Command.make("speak-reply", {
-  baseDir: baseDirFlag,
-  thread: Flag.String("thread").pipe(
-    Flag.withDescription("Thread that gets the reply. Opens the window with --text/--text-file."),
-    Flag.optional,
-  ),
-  text: Flag.String("text").pipe(
-    Flag.withDescription("The spoken line to show above the recording."),
-    Flag.optional,
-  ),
-  textFile: Flag.String("text-file").pipe(
-    Flag.withDescription("Read the spoken line from this file ('-' for stdin)."),
-    Flag.optional,
-  ),
-  queuedAt: Flag.Finite("queued-at").pipe(
-    Flag.withDescription(
-      "When the line was queued (epoch ms). The details are the latest assistant message at or before it. Default: now.",
-    ),
-    Flag.optional,
-  ),
-  send: Flag.Boolean("send").pipe(
-    Flag.withDescription("Send the open window's recording."),
-    Flag.withDefault(false),
-  ),
-  cancel: Flag.Boolean("cancel").pipe(
-    Flag.withDescription("Close the open window; the recording stays in the thread's composer."),
-    Flag.withDefault(false),
-  ),
-  status: Flag.Boolean("status").pipe(
-    Flag.withDescription(
-      'Print the window\'s state as JSON: {"open","threadId","phase","recording","heard"}.',
-    ),
-    Flag.withDefault(false),
-  ),
-}).pipe(
-  Command.withDescription(
-    "Show a spoken message in a small always-on-top window that records your spoken reply.",
-  ),
-  Command.withHandler(runSpeakReplyCommand),
-);
-
 export class DesktopDictationUsageError extends Schema.TaggedError<DesktopDictationUsageError>()(
   "DesktopDictationUsageError",
   {},
@@ -542,5 +389,5 @@ export const appCommand = Command.make("app", {
 }).pipe(
   Command.withDescription("Open a project in the running T3 Code desktop app."),
   Command.withHandler(runAppCommand),
-  Command.withSubcommands([speakReplyCommand, dictationCommand]),
+  Command.withSubcommands([dictationCommand]),
 );

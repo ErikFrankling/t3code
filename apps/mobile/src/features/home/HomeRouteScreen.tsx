@@ -4,7 +4,6 @@ import { use } from "react";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import { useNavigation } from "@react-navigation/native";
 import { useMemo, useState } from "react";
-import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts";
 import { Platform } from "react-native";
 import { useGT, useMessages } from "gt-react-native";
 
@@ -50,7 +49,6 @@ import {
   useWorkspaceTabControls,
   useWorkspaceTabsSelector,
 } from "../layout/workspace/WorkspaceTabsContext";
-import { usePersonalAgentEntry } from "./usePersonalAgentEntry";
 import { openSettings } from "../settings/settings-navigation";
 import { useSelectWorkspaceTab } from "../layout/workspace/useSelectWorkspaceTab";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
@@ -167,17 +165,6 @@ export function HomeRouteScreen() {
       ),
     [listOptions.projectGroupingMode, projects, selectedEnvironmentId, m],
   );
-  const personalAgent = usePersonalAgentEntry({
-    environments,
-    selectedEnvironmentId,
-    threads,
-    onSelectThread: handleSelectThread,
-  });
-  // The personal agent has its own card and home, so it is never a row in Chats.
-  const listedThreads = useMemo(
-    () => threads.filter((thread) => thread.id !== PERSONAL_AGENT_THREAD_ID),
-    [threads],
-  );
   const projectFilterOptions = useMemo(
     () =>
       pickableProjectGroups(
@@ -289,7 +276,6 @@ export function HomeRouteScreen() {
         onHasSelectableThreadsChange={setHasSelectableThreads}
         onStartNewTask={startNewTask}
         pendingTasks={pendingTasks}
-        personalAgent={personalAgent}
         projectGroupingMode={listOptions.projectGroupingMode}
         projects={projects}
         projectSortOrder={listOptions.projectSortOrder}
@@ -298,7 +284,7 @@ export function HomeRouteScreen() {
         selectedEnvironmentId={selectedEnvironmentId}
         selectedProjectKey={selectedProjectKey}
         selection={effectiveSelection}
-        threads={listedThreads}
+        threads={threads}
         visible={visible}
       />
     </>

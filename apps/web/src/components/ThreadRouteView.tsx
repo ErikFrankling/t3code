@@ -6,9 +6,8 @@ import {
   type ThreadSyncError,
   visibilityParentKey,
 } from "@t3tools/client-runtime/state/threads";
-import { PERSONAL_AGENT_THREAD_ID, type ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts";
 import * as Option from "effect/Option";
-import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
 import { Link, Navigate, useNavigate, useRouterState } from "@tanstack/react-router";
 import { T, useMessages } from "gt-react";
 import { useEffect, useState } from "react";
@@ -17,7 +16,6 @@ import ChatView from "./ChatView";
 import { PoppedOutThreadState } from "./ThreadPopoutHost";
 import { WorkspacePageHeader } from "./WorkspacePageHeader";
 import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
-import { PersonalAgentHome } from "./personalAgent/PersonalAgentHome";
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
@@ -25,7 +23,7 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { isElectron } from "../env";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { useThreadPopout } from "../threadPopoutStore";
-import { useAnyEnvironmentHiding, useQuietThreadShell, useServerConfigs } from "../state/entities";
+import { useAnyEnvironmentHiding, useQuietThreadShell } from "../state/entities";
 import { environmentUnreachableAtom } from "../state/presentation";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { useEnvironmentShellStatus } from "../state/shell";
@@ -197,16 +195,6 @@ export function ThreadRouteView({
     }
   }, [background, bootstrapComplete, navigate, navigating, renderState, target]);
 
-  // The personal agent is not another thread: its chat sits inside its home.
-  const serverConfigs = useServerConfigs();
-  const personalAgentEnvironmentId =
-    target.kind === "server" &&
-    target.threadRef.threadId === PERSONAL_AGENT_THREAD_ID &&
-    serverConfigs.get(target.threadRef.environmentId)?.environment.capabilities.attentionItems ===
-      true
-      ? target.threadRef.environmentId
-      : null;
-
   let view: React.ReactNode = null;
   let redirect: React.ReactNode = null;
   if (target.kind === "draft") {
@@ -294,17 +282,7 @@ export function ThreadRouteView({
       inert={background}
     >
       <BackgroundThreadContext value={background}>
-        <HiddenThreadContext value={background}>
-          {view !== null && personalAgentEnvironmentId !== null ? (
-            <PersonalAgentHome
-              environmentId={personalAgentEnvironmentId}
-              working={serverThreadShell !== null && isThreadWorking(serverThreadShell)}
-              chat={view}
-            />
-          ) : (
-            view
-          )}
-        </HiddenThreadContext>
+        <HiddenThreadContext value={background}>{view}</HiddenThreadContext>
       </BackgroundThreadContext>
       {background ? null : redirect}
     </SidebarInset>

@@ -9,7 +9,6 @@ import {
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2CheckpointUnavailableError,
   WS_METHODS,
-  PERSONAL_AGENT_THREAD_ID,
   type ChatAttachment,
   MessageId,
   type ModelSelection,
@@ -1017,10 +1016,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
           : { idleCompaction: input.message.idleCompaction }),
         ...(input.inputSource ? { inputSource: input.inputSource } : {}),
         attachments,
-        // The personal agent keeps its name; its first message is not a topic.
-        ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
-          ? {}
-          : { titleSeed: input.titleSeed }),
+        ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
         ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
         ...(input.sourceProposedPlan === undefined
           ? {}
@@ -1060,10 +1056,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         : { idleCompaction: input.message.idleCompaction }),
       ...(input.inputSource ? { inputSource: input.inputSource } : {}),
       attachments,
-      // The personal agent keeps its name; its first message is not a topic.
-      ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
-        ? {}
-        : { titleSeed: input.titleSeed }),
+      ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
       ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
       ...(input.sourceProposedPlan === undefined
         ? {}
