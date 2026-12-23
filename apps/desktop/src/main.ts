@@ -86,7 +86,6 @@ import * as PreviewManager from "./preview/Manager.ts";
 import * as PreviewPasskeys from "./preview/Passkeys.ts";
 import * as DesktopTray from "./window/DesktopTray.ts";
 import * as DesktopWindow from "./window/DesktopWindow.ts";
-import * as SpeakReplyWindow from "./window/SpeakReplyWindow.ts";
 import * as DesktopWslBackend from "./wsl/DesktopWslBackend.ts";
 import * as DesktopWslEnvironment from "./wsl/DesktopWslEnvironment.ts";
 import * as DesktopWslServerTree from "./wsl/DesktopWslServerTree.ts";
@@ -198,11 +197,8 @@ const layerDesktopSnapShot = DesktopSnapShot.layer.pipe(
   Layer.provideMerge(layerDesktopWindow),
   Layer.provideMerge(layerDesktopFoundation),
 );
-const layerSpeakReplyWindow = SpeakReplyWindow.layer.pipe(Layer.provide(layerDesktopFoundation));
 const layerDesktopAppActivation = DesktopAppActivation.layer.pipe(
   Layer.provide(layerDesktopWindow),
-  // Merged: the IPC handlers reach the speak-reply window too.
-  Layer.provideMerge(layerSpeakReplyWindow),
   // Merged: the dictation report IPC handler reaches it too.
   Layer.provideMerge(DesktopDictation.layer),
 );

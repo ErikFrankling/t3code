@@ -162,11 +162,6 @@ export const CANCEL_PROVIDER_AUTH_CALLBACK_CHANNEL = "desktop:cancel-provider-au
 export const TAKE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:take-legacy-local-storage";
 export const COMPLETE_LEGACY_LOCAL_STORAGE_CHANNEL = "desktop:complete-legacy-local-storage";
 export const FLUSH_LOCAL_STORAGE_CHANNEL = "desktop:flush-local-storage";
-export const SPEAK_REPLY_COMMAND_CHANNEL = "desktop:speak-reply-command";
-export const SPEAK_REPLY_CLOSE_CHANNEL = "desktop:speak-reply-close";
-export const SPEAK_REPLY_CONTENT_CHANNEL = "desktop:speak-reply-content";
-export const SPEAK_REPLY_STATE_CHANNEL = "desktop:speak-reply-state";
-export const SPEAK_REPLY_OPEN_IN_MAIN_CHANNEL = "desktop:speak-reply-open-in-main";
 export const DICTATION_REPORT_CHANNEL = "desktop:dictation-report";
 export const DICTATION_SEND_CHANNEL = "desktop:dictation-send";
 

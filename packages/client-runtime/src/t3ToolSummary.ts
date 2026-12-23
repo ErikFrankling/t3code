@@ -1298,52 +1298,6 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
-    case "attention-update": {
-      const count = selected.length;
-      label = done
-        ? resolve(
-            msg`${plural(
-              { count },
-              {
-                one: part`Updated ${{ count }} Needs you item`,
-                other: part`Updated ${{ count }} Needs you items`,
-              },
-            )}`,
-          )
-        : resolve(
-            msg`${plural(
-              { count },
-              {
-                one: part`Tried to update ${{ count }} Needs you item`,
-                other: part`Tried to update ${{ count }} Needs you items`,
-              },
-            )}`,
-          );
-      break;
-    }
-    case "attention-list": {
-      const count = selected.length;
-      label = done
-        ? resolve(
-            msg`${plural(
-              { count },
-              {
-                one: part`Listed Needs you items ${{ count }} time`,
-                other: part`Listed Needs you items ${{ count }} times`,
-              },
-            )}`,
-          )
-        : resolve(
-            msg`${plural(
-              { count },
-              {
-                one: part`Tried to list Needs you items ${{ count }} time`,
-                other: part`Tried to list Needs you items ${{ count }} times`,
-              },
-            )}`,
-          );
-      break;
-    }
     case "thread-configuration": {
       const count = selected.length;
       label = done

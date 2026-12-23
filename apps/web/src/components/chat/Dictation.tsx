@@ -93,7 +93,7 @@ export function dictationRecorder() {
     });
     shared = engine;
     void engine.load();
-    // The speak-reply window records into this device's storage too.
+    // Another window records into this device's storage too.
     if (typeof BroadcastChannel !== "undefined")
       new BroadcastChannel(RECORDINGS_CHANNEL).addEventListener("message", () => {
         void engine.rescan();
