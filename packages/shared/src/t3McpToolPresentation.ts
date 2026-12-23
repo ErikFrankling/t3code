@@ -41,8 +41,6 @@ export type T3McpToolSummaryAction =
   | "question-read"
   | "question-respond"
   | "secret-request"
-  | "attention-update"
-  | "attention-list"
   | "worktree-handoff"
   | "worktree-list"
   | "worktree-status"
@@ -249,24 +247,6 @@ const T3_MCP_TOOL_DEFINITIONS = {
     "schedule-delete",
   ),
   request_secret: tool(["Ask for", "Asking for", "Asked for", "a secret"], "secret-request"),
-  attention_item_upsert: tool(
-    ["Update", "Updating", "Updated", "the Needs you list"],
-    "attention-update",
-  ),
-  attention_item_resolve: tool(
-    ["Resolve", "Resolving", "Resolved", "a Needs you item"],
-    "attention-update",
-  ),
-  attention_item_list: tool(["List", "Listing", "Listed", "Needs you items"], "attention-list"),
-  commitment_upsert: tool(
-    ["Update", "Updating", "Updated", "the In flight list"],
-    "attention-update",
-  ),
-  commitment_resolve: tool(
-    ["Resolve", "Resolving", "Resolved", "a commitment"],
-    "attention-update",
-  ),
-  commitment_list: tool(["List", "Listing", "Listed", "commitments"], "attention-list"),
   create_threads: tool(["Create", "Creating", "Created", "T3 threads"], "thread-create"),
   t3_thread_start: tool(["Start", "Starting", "Started", "a T3 thread"], "thread-create"),
   t3_thread_list: tool(["List", "Listing", "Listed", "T3 threads"], "thread-list"),

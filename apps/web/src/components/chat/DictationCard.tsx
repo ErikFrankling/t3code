@@ -6,8 +6,7 @@ import { Button } from "../ui/button";
 
 /**
  * The small dictation card: one design for every place Erik dictates without
- * full screen (the composer's card, the speak-reply window after the agent
- * spoke). Visuals only; the recording itself is the caller's. Status line with
+ * full screen (the composer's card). Visuals only; the recording itself is the caller's. Status line with
  * a dot that pulses while recording, an optional message to reply to, the
  * transcript, and the controls: Delete, Edit, Pause/Resume (labelled), Send.
  */

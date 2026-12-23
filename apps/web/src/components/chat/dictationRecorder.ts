@@ -146,8 +146,7 @@ export class DictationRecorder {
   }
 
   /**
-   * Also adopts recordings another window made after this page loaded (the
-   * speak-reply window). A recording that window still holds is adopted when
+   * Also adopts recordings another window made after this page loaded. A recording that window still holds is adopted when
    * it lets go of it.
    */
   rescan(): Promise<void> {
