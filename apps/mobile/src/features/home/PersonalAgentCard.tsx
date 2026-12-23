@@ -7,7 +7,10 @@ import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { AppText as Text } from "../../components/ui/AppText";
 import { RowPressable } from "../../components/ui/RowPressable";
 import { cn } from "../../lib/cn";
-import { resolveThreadListStatus, threadHasUnseenCompletion } from "../threads/threadList";
+import {
+  resolveThreadListStatus,
+  threadHasUnseenCompletion,
+} from "@t3tools/client-runtime/state/thread-list";
 import { useOpenAttentionCount } from "../attention/AttentionSheet";
 import type { PersonalAgentEntry } from "./usePersonalAgentEntry";
 
