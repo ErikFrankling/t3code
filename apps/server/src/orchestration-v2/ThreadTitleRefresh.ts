@@ -59,7 +59,7 @@ export type TitleRefreshThread = Pick<
 
 /**
  * Whether T3 may rename a thread on its own. Explicit renames and titles the server gives at
- * creation (the personal agent) stay; titles cut from the first message, written by a model or
+ * creation stay; titles cut from the first message, written by a model or
  * picked by an agent that launched the thread follow the conversation.
  */
 export function titleRefreshAllowed(

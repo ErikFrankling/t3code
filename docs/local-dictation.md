@@ -97,14 +97,10 @@ something to say, then the microphone opens for your answer (the cue is said
 over the open microphone, so your first words are kept); if you say nothing
 for 30 seconds the recording is dropped. You can also talk any time: the
 card's button, volume down, or an earbud tap; volume up reads the last message
-again. Sending never asks for an immediate spoken answer. What the agent said
-stays in the chat as a **Said aloud** message, with the sentence being read in
-bold. On the personal agent, what is said is the agent's `speak` tool: while
-voice mode is on the phone long-polls `POST /api/voice-presence`, the PC's
-speak daemon checks `GET /api/voice-presence` and hands the message over
-(`POST /api/voice-presence/say`) instead of playing it on the PC
-(`apps/server/src/voicePresence.ts`). On other threads each reply that
-finishes is read as a spoken summary. Without voice mode the phone never
+again. Sending never asks for an immediate spoken answer. Each reply that
+finishes is read as a spoken summary. The card's toggle picks **Conversation**
+(the microphone opens after a reply), **Voice out only** (the default) or
+**Silent**; the phone remembers it. Without voice mode the phone never
 speaks unprompted. `packages/client-runtime/src/voiceSession.ts` is the logic.
 
 On Android voice mode is a "call" that keeps going with the screen off
@@ -122,50 +118,6 @@ the emulator with the screen off, with key events sent to the kernel input
 device (`adb root; adb shell sendevent /dev/input/event13 1 114 1 ...`; `adb
 shell input keyevent` is injected and never reaches a media session while the
 screen is off).
-
-## Voice mode of the speak tool
-
-How the personal agent's `speak` tool treats the user is one setting, kept by
-the speak daemon on the PC (`~/.local/state/speak/mode`) and shared by the PC and
-the phone:
-
-- **Conversation**: it speaks, then voice input opens for the answer (the Speak
-  reply window on the PC, the microphone in phone voice mode).
-- **Voice out only** (the default): it speaks and voice input never opens by
-  itself; the user starts a reply. The reply window is not opened and the phone's
-  voice mode reads the message and waits.
-- **Silent**: nothing is said aloud, text only.
-
-The mode wins over the `reply` flag a caller passes. It is flipped from the
-**Personal agent** home (desktop and web, the toggle above the Today strip), the
-phone's voice-mode card, or `speak mode [conversation|voice-out|silent|next]`.
-The server exposes it as `GET`/`POST /api/speak-mode` (`{ mode }`; a `POST`
-without `mode` only reads), proxied to the daemon (`T3CODE_SPEAK_URL`, default
-`http://127.0.0.1:8791`; 503 where there is no daemon). The phone's presence poll
-(`POST /api/voice-presence`) also returns `speakMode`, and the daemon marks each
-message it hands the phone with `listen` (false unless Conversation).
-
-## Speak reply
-
-When the personal agent speaks a message on the PC, the desktop app can open a
-small always-on-top window, titled exactly `T3 Code — Speak reply`, that shows
-the spoken line and the chat message it is about, and records the answer at
-once without taking keyboard focus:
-
-```sh
-t3 app speak-reply --thread <threadId> --text "…" [--queued-at <epoch ms>]   # or --text-file <path|->
-t3 app speak-reply --send     # send what was said (Enter in the window)
-t3 app speak-reply --cancel   # close it (Esc); the recording waits, paused, in the thread's composer
-t3 app speak-reply --status   # {"open","threadId","phase","recording","heard"}
-```
-
-There is only one window: a new message for the thread you are answering
-keeps the recording going and swaps the text; one for another thread pauses
-the recording (kept in that thread) and starts a new one. Send delivers the
-transcript like a dictated composer send, steering the thread when a run is in
-progress. If nothing is said in the first 30 seconds the empty recording is
-dropped and **Record** starts again. **Open details** raises the main window
-on the thread.
 
 On Android, a push sent with `path: "/threads/<environment>/<thread>/dictate"`
 opens the thread and starts dictating in its composer (unless voice mode is
