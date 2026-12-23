@@ -90,20 +90,9 @@ vi.mock("expo-file-system", () => ({
     }
   },
 }));
-// What the agent has to say, handed to the phone.s presence poll.
-const presenceQueue: { id: string; text: string }[] = [];
 // The server's read-aloud: every sentence of the text is ready at once.
 vi.mock("expo/fetch", () => ({
-  fetch: async (url: string, init: { body: string }) => {
-    if (url.includes("/api/voice-presence")) {
-      const { waitMs } = JSON.parse(init.body) as { waitMs: number };
-      // A long poll: held until there is something to say.
-      for (let i = 0; waitMs > 0 && presenceQueue.length === 0 && i < 1500; i++) {
-        await new Promise((resolve) => setTimeout(resolve, 1));
-      }
-      const utterances = waitMs > 0 ? presenceQueue.splice(0) : [];
-      return { ok: true, json: async () => ({ utterances }) };
-    }
+  fetch: async (_url: string, init: { body: string }) => {
     const body = JSON.parse(init.body) as { text?: string; id?: string };
     const text = body.text ?? "";
     return {
@@ -119,8 +108,13 @@ vi.mock("expo/fetch", () => ({
   },
 }));
 
-const { voiceMode, voiceSession, registerVoiceModeComposer, registerVoiceModeController } =
-  await import("./voiceMode");
+const {
+  voiceMode,
+  voiceSession,
+  registerVoiceModeComposer,
+  registerVoiceModeController,
+  voiceModeThreadChanged,
+} = await import("./voiceMode");
 const { readAloudPlayer, setReadAloudConnection } = await import("../threads/readAloudPlayback");
 const { configureVoiceRecordingAudio, releaseVoiceRecordingAudio } =
   await import("../voice-input/voiceRecordingAudio");
@@ -149,8 +143,9 @@ beforeEach(() => {
       await native.stopRecording();
       await releaseVoiceRecordingAudio();
       turn++;
-      // The agent has something to say a moment later.
-      setTimeout(() => presenceQueue.push({ id: `say-${turn}`, text: `Reply ${turn}.` }), 2);
+      // The agent replies a moment later.
+      const reply = { id: `say-${turn}`, text: `Reply ${turn}.` };
+      setTimeout(() => voiceModeThreadChanged("thread-1", reply, false), 2);
     },
   });
   registerVoiceModeController({
@@ -165,6 +160,7 @@ beforeEach(() => {
 
 describe("voice mode's call", () => {
   it("switches into communication mode once, keeps it through every turn, and out once at the end", async () => {
+    voiceMode.setReplyMode("conversation");
     voiceMode.start("thread-1");
     await until(() => voiceSession.getSnapshot().phase === "idle", "voice mode to come on");
     // Erik talks first, unprompted.
