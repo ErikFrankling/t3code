@@ -344,12 +344,7 @@ export function sortPinnedThreadsByOrderKey<
       timestamps.get(left)! - timestamps.get(right)! ||
       identityTiebreak(left, right),
   );
-  // The personal agent is the entry point to every other thread, so it leads
-  // the pinned block on every client whatever the stored order says.
-  return [...keyed, ...keyless].sort(
-    (left, right) =>
-      Number(right.id === PERSONAL_AGENT_THREAD_ID) - Number(left.id === PERSONAL_AGENT_THREAD_ID),
-  );
+  return [...keyed, ...keyless];
 }
 
 interface GroupedOrderRow {
