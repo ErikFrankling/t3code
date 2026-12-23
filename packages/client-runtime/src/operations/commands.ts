@@ -240,7 +240,7 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
   /** Defaults to true. Callers with their own retry queue opt out so a dead socket fails fast. */
   readonly resendAfterSocketLoss?: boolean;
   /** Which device and input method wrote the message; the agent is told, the chat is not. */
-  readonly inputSource?: import("@t3tools/contracts").InputSource;
+  readonly inputSource?: import("@t3tools/contracts/inputSource").InputSource;
   /**
    * Without a session, waits up to 15 seconds for the next one. Only for a sender that keeps the
    * text until `onSent` and reports no failure before.
@@ -1024,10 +1024,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
           : { idleCompaction: input.message.idleCompaction }),
         ...(input.inputSource ? { inputSource: input.inputSource } : {}),
         attachments,
-        // The personal agent keeps its name; its first message is not a topic.
-        ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
-          ? {}
-          : { titleSeed: input.titleSeed }),
+        ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
         ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
         ...(input.sourceProposedPlan === undefined
           ? {}
@@ -1067,10 +1064,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         : { idleCompaction: input.message.idleCompaction }),
       ...(input.inputSource ? { inputSource: input.inputSource } : {}),
       attachments,
-      // The personal agent keeps its name; its first message is not a topic.
-      ...(input.titleSeed === undefined || input.threadId === PERSONAL_AGENT_THREAD_ID
-        ? {}
-        : { titleSeed: input.titleSeed }),
+      ...(input.titleSeed === undefined ? {} : { titleSeed: input.titleSeed }),
       ...(input.modelSelection === undefined ? {} : { modelSelection: input.modelSelection }),
       ...(input.sourceProposedPlan === undefined
         ? {}

@@ -463,9 +463,6 @@ export const ChatHeader = memo(function ChatHeader({
           ) : null}
         </WorkspaceBreadcrumbItem>
       </WorkspaceBreadcrumb>
-      {isServerThread && activeThreadId === PERSONAL_AGENT_THREAD_ID ? (
-        <SpeakModeCompactToggle environmentId={activeThreadEnvironmentId} />
-      ) : null}
       {isServerThread ? <GuestShareIndicator threadRef={activeThreadRef} /> : null}
     </div>
   );

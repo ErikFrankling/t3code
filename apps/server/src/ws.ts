@@ -192,13 +192,9 @@ import * as ThreadLaunchService from "./orchestration-v2/ThreadLaunchService.ts"
 import * as ThreadMessageIntake from "./orchestration-v2/ThreadMessageIntake.ts";
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as DictationDelivery from "./DictationDelivery.ts";
-import { ensurePersonalAgent } from "./project/PersonalAgent.ts";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
-import * as AttentionItems from "./attention/AttentionItemService.ts";
-import * as PersonalAgentHome from "./attention/PersonalAgentHome.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
 import * as FeedbackStore from "./feedback/FeedbackStore.ts";
 import * as GuestShareService from "./guest/GuestShareService.ts";
@@ -3507,8 +3503,6 @@ const layerWsRpc = (
         // The service's messages are built from its own attributes, so they are safe to send.
         const toWorkflowRequestError = (error: Workflows.WorkflowError) =>
           new WorkflowRequestError({ message: error.message });
-        const attentionItems = yield* AttentionItems.AttentionItemService;
-        const personalAgentHome = yield* PersonalAgentHome.PersonalAgentHome;
         const secretRequests = yield* SecretRequests.SecretRequests;
         const feedbackStore = yield* FeedbackStore.FeedbackStore;
         const guestShares = yield* GuestShareService.GuestShareService;
@@ -4153,16 +4147,6 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.getWebhookDelivery(input)),
             ),
-          [WS_METHODS.attentionItemsSubscribe]: (_input) => personalAgentHome.subscribe(),
-          // A client tick is the user's, so it wakes the personal agent.
-          [WS_METHODS.attentionItemsSetDone]: (input) =>
-            Effect.annotateCurrentSpan({ "attention_item.id": input.id }).pipe(
-              Effect.andThen(attentionItems.setDone(input, { wakePersonalAgent: true })),
-            ),
-          [WS_METHODS.attentionItemsDismiss]: (input) =>
-            Effect.annotateCurrentSpan({ "attention_item.id": input.id }).pipe(
-              Effect.andThen(attentionItems.dismiss(input)),
-            ),
           [WS_METHODS.serverSearchAcpRegistry]: (input) =>
             acpRegistryCatalog
               .search(input)
@@ -4733,12 +4717,6 @@ const layerWsRpc = (
               });
               return { id: job.id, delivery: job.status };
             }),
-          [WS_METHODS.personalAgentEnsure]: (input) =>
-            ensurePersonalAgent(input).pipe(
-              Effect.mapError(
-                (cause) => new OrchestrationDispatchCommandError({ message: cause.message, cause }),
-              ),
-            ),
           [WS_METHODS.projectsCreateNew]: (input) =>
             managedFolders
               .createNamedProject(input)

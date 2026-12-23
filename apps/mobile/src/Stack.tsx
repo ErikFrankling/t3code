@@ -83,7 +83,6 @@ import {
   FullscreenThreadRouteScreen,
   ThreadRouteScreen,
 } from "./features/threads/ThreadRouteScreen";
-import { AttentionSheet } from "./features/attention/AttentionSheet";
 import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScreen";
 import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
 import { WelcomeRouteScreen } from "./features/connection/WelcomeRouteScreen";
@@ -916,12 +915,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
     ThreadGroupEdit: createNativeStackScreen({
       screen: ThreadGroupEditSheet,
       options: sheetRoute({ detent: 0.82, itemStyle: "editor" }),
-    }),
-    Attention: createNativeStackScreen({
-      screen: AttentionSheet,
-      // An Android form sheet takes the vertical drag, so a long list in it
-      // never scrolls. The lists open as a full screen there instead.
-      options: sheetRoute({ header: "none", detent: 0.65, maxDetent: 0.95, android: "card" }),
     }),
     ThreadAgents: createNativeStackScreen({
       screen: ThreadAgentsSheet,
