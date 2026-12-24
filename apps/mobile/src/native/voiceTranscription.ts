@@ -1,6 +1,6 @@
 import type { VoiceTranscriber } from "@t3tools/client-runtime/voice-input";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 /** A stopped recording, handed to the composer's send. */
 export type DictatedMessage = { readonly id: string; readonly draft: string };

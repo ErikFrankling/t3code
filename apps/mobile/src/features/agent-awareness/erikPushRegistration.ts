@@ -4,7 +4,7 @@ import * as Notifications from "expo-notifications";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import { AppState, Platform } from "react-native";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { environmentFetch } from "../../lib/environmentFetch";
 import { loadAgentAwarenessDeviceId } from "../../persistence/imperative";

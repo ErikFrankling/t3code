@@ -1,5 +1,5 @@
 import { VOICE_LOOP_CUE_KEY } from "@t3tools/client-runtime/voice-loop";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useEffect, useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
