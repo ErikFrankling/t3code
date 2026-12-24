@@ -5,7 +5,7 @@ import * as NodeOS from "node:os";
 import * as NodePath from "node:path";
 import * as NodeUtil from "node:util";
 
-import { DictationState } from "@t3tools/contracts";
+import { DictationState } from "@t3tools/contracts/dictation";
 import * as Schema from "effect/Schema";
 
 import { speechServiceUrl } from "./DictationDelivery.ts";

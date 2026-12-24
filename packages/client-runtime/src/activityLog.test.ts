@@ -1,5 +1,5 @@
 // @effect-diagnostics globalDate:off -- Plain timestamps, shared with React Native; no Effect runtime here.
-import type { ActivityEvent } from "@t3tools/contracts";
+import type { ActivityEvent } from "@t3tools/contracts/activityLog";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
 import { FocusReporter, readAloudEvent, voiceModeEvent } from "./activityLog.ts";

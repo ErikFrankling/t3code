@@ -3,14 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeCrypto from "node:crypto";
 import * as NodePath from "node:path";
-import {
-  CommandId,
-  MessageId,
-  ThreadId,
-  type DictationState,
-  type DictationTurn,
-  type OrchestrationV2Command,
-} from "@t3tools/contracts";
+import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type { DictationState, DictationTurn } from "@t3tools/contracts/dictation";
+import type { OrchestrationV2Command } from "@t3tools/contracts/orchestrationV2";
 import { DictationDeliveryQueue, DictationRecordingUnavailable } from "./DictationDeliveryQueue.ts";
 
 type Turn = Extract<OrchestrationV2Command, { type: "message.dispatch" }>;

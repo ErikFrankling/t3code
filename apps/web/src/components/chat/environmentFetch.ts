@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { environmentFetchAuthorization } from "@t3tools/client-runtime/state/environmentHttpAuth";
 import * as Effect from "effect/Effect";
 import { AtomRegistry } from "effect/reactivity";

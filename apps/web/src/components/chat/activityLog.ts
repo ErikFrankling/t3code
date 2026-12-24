@@ -1,4 +1,5 @@
-import type { ActivityEvent, EnvironmentId } from "@t3tools/contracts";
+import type { ActivityEvent } from "@t3tools/contracts/activityLog";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   FocusReporter,
   readAloudEvent,

@@ -2,7 +2,10 @@
 // @effect-diagnostics globalTimers:off -- A hung hook only delays the next one by a bounded time.
 import * as NodeChildProcess from "node:child_process";
 
-import type { DesktopDictationRequest, DesktopDictationResponse } from "@t3tools/contracts";
+import type {
+  DesktopDictationRequest,
+  DesktopDictationResponse,
+} from "@t3tools/contracts/desktopAppActivation";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

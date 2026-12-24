@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/read-aloud-briefing";
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
 import { voiceLoopCueWav } from "@t3tools/client-runtime/voice-loop";
-import { ReadAloudState } from "@t3tools/contracts";
+import { ReadAloudState } from "@t3tools/contracts/readAloudBriefing";
 import * as Schema from "effect/Schema";
 import { createAudioPlayer, setAudioModeAsync, setIsAudioActiveAsync } from "expo-audio";
 import { File, Paths } from "expo-file-system";
