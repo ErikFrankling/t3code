@@ -1,9 +1,6 @@
-import {
-  CommandId,
-  MessageId,
-  type OrchestrationV2DomainEvent,
-  type ServerProvider,
-} from "@t3tools/contracts";
+import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   latestRootProviderFailure,
   usageLimitBlockedRun,

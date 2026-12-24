@@ -17,9 +17,9 @@ import {
   type OrchestrationV2Command,
   type OrchestrationV2GetThreadProjectionInput,
   type OrchestrationV2ThreadLaunchInput,
-  type DictationDeliverInput,
   type OrchestrationV2ThreadProjection,
 } from "@t3tools/contracts/orchestrationV2";
+import type { DictationDeliverInput } from "@t3tools/contracts/dictation";
 import type { ProjectMutation } from "@t3tools/contracts/project";
 import { ProviderInstanceId, ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { WS_METHODS } from "@t3tools/contracts/rpc";

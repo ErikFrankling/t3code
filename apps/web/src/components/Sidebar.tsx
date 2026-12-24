@@ -314,7 +314,6 @@ import {
   SidebarSectionHeader,
   SidebarSectionPlaceholder,
 } from "./sidebar/SidebarListMarkers";
-import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 declare module "@tanstack/react-router" {
   interface HistoryState {

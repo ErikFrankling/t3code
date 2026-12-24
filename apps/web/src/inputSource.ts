@@ -1,4 +1,8 @@
-import { describeInputDevice, type InputSource, type InputSourceMethod } from "@t3tools/contracts";
+import {
+  describeInputDevice,
+  type InputSource,
+  type InputSourceMethod,
+} from "@t3tools/contracts/inputSource";
 
 import { APP_VERSION } from "./branding";
 import { clientPresentationMetadata } from "./connection/clientMetadata";
