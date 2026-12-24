@@ -1,4 +1,4 @@
-import type { ActivityEvent } from "@t3tools/contracts";
+import type { ActivityEvent } from "@t3tools/contracts/activityLog";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

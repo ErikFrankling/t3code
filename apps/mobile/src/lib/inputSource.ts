@@ -1,4 +1,8 @@
-import { describeInputDevice, type InputSource, type InputSourceMethod } from "@t3tools/contracts";
+import {
+  describeInputDevice,
+  type InputSource,
+  type InputSourceMethod,
+} from "@t3tools/contracts/inputSource";
 
 // Loaded lazily so modules that queue messages (and their unit tests) never
 // load the native module; until it answers, a device counts as a phone.

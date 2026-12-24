@@ -1,6 +1,7 @@
 import { RegistryContext } from "@effect/atom-react";
 import { READ_ALOUD_SPEEDS } from "@t3tools/client-runtime/read-aloud-briefing";
-import type { EnvironmentId, ReadAloudMode } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ReadAloudMode } from "@t3tools/contracts/readAloudBriefing";
 import * as Option from "effect/Option";
 import { memo, useContext, useEffect, useRef, type ComponentRef } from "react";
 import { Pressable, ScrollView, View, type ColorValue } from "react-native";

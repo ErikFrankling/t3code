@@ -1,4 +1,4 @@
-import type { DictationRequest, DictationState } from "@t3tools/contracts";
+import type { DictationRequest, DictationState } from "@t3tools/contracts/dictation";
 import * as Schema from "effect/Schema";
 
 import type { DictationRecord, DictationStorage } from "./dictationStorage";

@@ -1,5 +1,9 @@
 // @effect-diagnostics globalTimers:off -- Plain promise polling and playback, shared with React Native; no Effect runtime here.
-import type { ReadAloudMode, ReadAloudRequest, ReadAloudState } from "@t3tools/contracts";
+import type {
+  ReadAloudMode,
+  ReadAloudRequest,
+  ReadAloudState,
+} from "@t3tools/contracts/readAloudBriefing";
 
 /**
  * Client side of read-aloud (`/api/read-aloud`, see the server's readAloud.ts):

@@ -1,4 +1,4 @@
-import type { ActivityEvent } from "@t3tools/contracts";
+import type { ActivityEvent } from "@t3tools/contracts/activityLog";
 import {
   FocusReporter,
   readAloudEvent,

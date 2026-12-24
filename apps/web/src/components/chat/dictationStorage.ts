@@ -1,4 +1,4 @@
-import type { DictationState } from "@t3tools/contracts";
+import type { DictationState } from "@t3tools/contracts/dictation";
 
 /**
  * - `recording`: the microphone is feeding it.

@@ -1,7 +1,7 @@
 import { File, FileMode } from "expo-file-system";
 
 import type { PreparedConnection } from "@t3tools/client-runtime/connection";
-import { DictationState } from "@t3tools/contracts";
+import { DictationState } from "@t3tools/contracts/dictation";
 import {
   VoiceTranscriptionError,
   throwIfVoiceTranscriptionAborted,
