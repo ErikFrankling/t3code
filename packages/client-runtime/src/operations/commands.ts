@@ -24,11 +24,11 @@ import {
   OrchestrationV2CheckpointUnavailableError,
   type OrchestrationV2Command,
   type OrchestrationV2ThreadLaunchInput,
-  type DictationTurn,
   type OrchestrationV2CreationSource,
   type OrchestrationV2GetThreadProjectionInput,
   type ThreadGroup,
 } from "@t3tools/contracts/orchestrationV2";
+import type { DictationTurn } from "@t3tools/contracts/dictation";
 import type {
   ProjectIconOverride,
   ProjectScript,
@@ -65,7 +65,6 @@ import {
 import type { RpcSession } from "../rpc/session.ts";
 import { EnvironmentThreads } from "../state/environmentThreads.ts";
 import { findRevertCheckpoint } from "../state/threadCheckpoints.ts";
-import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 interface CommandMetadata {
   readonly commandId?: CommandId;

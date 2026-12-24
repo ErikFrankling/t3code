@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { DictationRequest, DictationState } from "@t3tools/contracts";
+import type { DictationRequest, DictationState } from "@t3tools/contracts/dictation";
 
 import { DictationHttpError, DictationRecorder, type DictationHandoff } from "./dictationRecorder";
 import { memoryDictationStorage, type DictationStorage } from "./dictationStorage";

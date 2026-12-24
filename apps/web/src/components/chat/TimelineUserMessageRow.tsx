@@ -7,12 +7,12 @@ import type { MarkdownExtensions } from "~/markdown/wordsHast";
 import { part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { findRevealRef } from "./markdownFindContext";
 import {
-  describeInputSource,
   type EnvironmentId,
   type MessageId,
   type ScheduledTaskId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
+import { describeInputSource } from "@t3tools/contracts/inputSource";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
 import type { OrchestrationV2LinkedSender } from "@t3tools/contracts/orchestrationV2";
 import { isThreadMoveMessage } from "@t3tools/contracts/orchestratorMcp";

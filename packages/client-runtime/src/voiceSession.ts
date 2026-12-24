@@ -1,5 +1,5 @@
 // @effect-diagnostics globalTimers:off -- Plain promises shared with React Native, like readAloud.ts; the silence timer is injectable for tests.
-import type { ReadAloudMode } from "@t3tools/contracts";
+import type { ReadAloudMode } from "@t3tools/contracts/readAloudBriefing";
 
 import type { ReadAloudPlayer } from "./readAloudBriefing.ts";
 import { VOICE_LOOP_CUE, VOICE_LOOP_CUE_KEY } from "./voiceLoop.ts";

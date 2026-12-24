@@ -1,4 +1,5 @@
-import { AuthOrchestrationOperateScope, ReadAloudRequest } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { ReadAloudRequest } from "@t3tools/contracts/readAloudBriefing";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {

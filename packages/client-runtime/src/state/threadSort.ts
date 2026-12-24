@@ -6,7 +6,6 @@ import {
   pinOrderKeyBetween,
 } from "@t3tools/shared/pinOrderKey";
 import type { EnvironmentThreadShell } from "./models.ts";
-import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 export { generateSpreadPinOrderKeys, pinOrderKeyBetween } from "@t3tools/shared/pinOrderKey";
 
