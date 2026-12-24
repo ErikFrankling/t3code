@@ -35,7 +35,6 @@ import {
   type ThreadRouteRenderState,
   type ThreadRouteTarget,
 } from "../threadRoutes";
-import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 /**
  * Keeps the family of an open thread the shell leaves out (an older settled thread) in the shell

@@ -32,7 +32,6 @@ import * as Command from "effect/cli/Command";
 
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
 import { baseDirFlag } from "./config.ts";
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { Flag } from "effect/cli";
 
 const CLI_RESPONSE_TIMEOUT_MS = 17_000;

@@ -1,5 +1,5 @@
 // @effect-diagnostics globalTimers:off -- Plain promise polling and playback, shared with React Native; no Effect runtime here.
-import type { ReadAloudRequest, ReadAloudState } from "@t3tools/contracts";
+import type { ReadAloudRequest, ReadAloudState } from "@t3tools/contracts/readAloudBriefing";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
