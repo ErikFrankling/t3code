@@ -42,7 +42,6 @@ import {
   type ThreadRouteRenderState,
   type ThreadRouteTarget,
 } from "../threadRoutes";
-import { PERSONAL_AGENT_THREAD_ID } from "@t3tools/contracts/personalAgent";
 
 const NO_THREAD = Atom.make(undefined);
 

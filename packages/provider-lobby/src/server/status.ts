@@ -1,8 +1,5 @@
-import {
-  type ModelCapabilities,
-  type ServerProviderModel,
-  type ServerProviderAuth,
-} from "@t3tools/contracts";
+import type { ModelCapabilities } from "@t3tools/contracts/model";
+import type { ServerProviderModel, ServerProviderAuth } from "@t3tools/contracts/server";
 import { createModelCapabilities } from "@t3tools/shared/model";
 import { resolveSpawnCommand } from "@t3tools/shared/shell";
 import * as DateTime from "effect/DateTime";

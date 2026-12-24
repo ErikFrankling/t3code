@@ -9,7 +9,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
-import { DictationState, type DictationRequest, type EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { DictationState, type DictationRequest } from "@t3tools/contracts/dictation";
 import { Schema } from "effect";
 import {
   ArrowUpIcon,

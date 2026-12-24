@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { ReadAloudState, type EnvironmentId, type ReadAloudMode } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ReadAloudState, type ReadAloudMode } from "@t3tools/contracts/readAloudBriefing";
 import {
   READ_ALOUD_SPEEDS,
   ReadAloudPlayer,

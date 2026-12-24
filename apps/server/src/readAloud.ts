@@ -1,7 +1,11 @@
 // @effect-diagnostics nodeBuiltinImport:off globalFetch:off globalDate:off -- Plain Node calls to the local LLM and TTS servers, like dictationAudio.ts.
 import * as NodeCrypto from "node:crypto";
 
-import type { ReadAloudMode, ReadAloudRequest, ReadAloudState } from "@t3tools/contracts";
+import type {
+  ReadAloudMode,
+  ReadAloudRequest,
+  ReadAloudState,
+} from "@t3tools/contracts/readAloudBriefing";
 
 /**
  * Read-aloud: a local LLM rewrites an assistant message as a short spoken

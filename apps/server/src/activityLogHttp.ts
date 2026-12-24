@@ -1,4 +1,5 @@
-import { ActivityEvent, AuthOrchestrationOperateScope } from "@t3tools/contracts";
+import { ActivityEvent } from "@t3tools/contracts/activityLog";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import {

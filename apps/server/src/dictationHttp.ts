@@ -1,8 +1,5 @@
-import {
-  AuthOrchestrationOperateScope,
-  DictationRequest,
-  DictationState,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { DictationRequest, DictationState } from "@t3tools/contracts/dictation";
 import * as ByteSize from "effect/ByteSize";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

@@ -6,13 +6,13 @@ import {
 import {
   CommandId,
   EnvironmentId,
-  InputSourceMethod,
   IsoDateTime,
   MessageId,
   ProjectId,
   ThreadId,
   type ProjectId as ProjectIdType,
 } from "@t3tools/contracts/baseSchemas";
+import { InputSourceMethod } from "@t3tools/contracts/inputSource";
 import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import {
   ModelSelection,
