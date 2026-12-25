@@ -2116,9 +2116,18 @@ export const providerInstanceConfigEnabledFlag = (config: unknown): boolean | un
 
 // Must match each driver's enabled decoding default.
 const DEFAULT_DISABLED_PROVIDER_DRIVERS: ReadonlySet<ProviderDriverKind> = new Set(
-  ["cursor", "githubCopilot", "grok", "fx", "kiro", "lobby", "muse", "pi", "opencode", "antigravity"].map(
-    (driver) => ProviderDriverKind.make(driver),
-  ),
+  [
+    "cursor",
+    "githubCopilot",
+    "grok",
+    "fx",
+    "kiro",
+    "lobby",
+    "muse",
+    "pi",
+    "opencode",
+    "antigravity",
+  ].map((driver) => ProviderDriverKind.make(driver)),
 );
 
 const DEFAULT_ENABLED_DEFAULT_INSTANCES: ReadonlySet<ProviderInstanceId> = new Set(
