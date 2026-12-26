@@ -253,6 +253,9 @@ describe("Spec: Selection Restart & Account Switches", () => {
         assert.lengthOf(p.providerThreads, 1);
         assert.equal(p.providerThreads[0]?.providerInstanceId, shadowId);
       }),
+    );
+  });
+
   it.effect("keeps a message on the account whose session still runs background work", () => {
     const shared = {
       driver: "codex",
