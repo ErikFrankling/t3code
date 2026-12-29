@@ -42,7 +42,7 @@ import {
   startFanoutThread,
 } from "./chatViewSend";
 import type { useLocalDispatchState } from "./useLocalDispatchState";
-import { inputSourceFor, useInputDevice } from "../../inputSource";
+import { typedInputSource, useInputDevice } from "../../inputSource";
 
 interface MultipleModelSendInput {
   readonly environmentId: EnvironmentId;
@@ -182,7 +182,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                 environmentId,
                 input: {
                   threadId: targetThreadId,
-                  inputSource: inputSourceFor({ device: inputDevice, dictated: false }),
+                  inputSource: typedInputSource(inputDevice),
                   message: {
                     messageId: newMessageId(),
                     role: "user",

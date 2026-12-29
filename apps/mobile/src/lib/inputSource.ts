@@ -1,8 +1,4 @@
-import {
-  describeInputDevice,
-  type InputSource,
-  type InputSourceMethod,
-} from "@t3tools/contracts/inputSource";
+import { describeInputDevice, type InputSource } from "@t3tools/contracts/inputSource";
 
 // Loaded lazily so modules that queue messages (and their unit tests) never
 // load the native module; until it answers, a device counts as a phone.
@@ -13,6 +9,6 @@ void import("expo-device")
   })
   .catch(() => {});
 
-export function mobileInputSource(method: InputSourceMethod): InputSource {
-  return { device: describeInputDevice({ surface: "mobile", handheld }), method };
+export function mobileInputSource(): InputSource {
+  return { device: describeInputDevice({ surface: "mobile", handheld }), method: "typed" };
 }
