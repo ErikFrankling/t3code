@@ -9,6 +9,7 @@ const HeaderPart = Schema.String.check(
   Schema.isPattern(HEADER_PART_PATTERN),
 );
 
+// Stored messages from the fork's removed voice features still carry the last two.
 export const InputSourceMethod = Schema.Literals(["typed", "dictation", "voice mode"]);
 export type InputSourceMethod = typeof InputSourceMethod.Type;
 

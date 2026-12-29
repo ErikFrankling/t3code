@@ -28,8 +28,6 @@ import {
   readPastedComposerClipboard,
   readPastedPlainText,
 } from "../composerInlineTokenPaste";
-import { Dictation, type DictationControls } from "./Dictation";
-import { useVoiceMode } from "./VoiceMode";
 import {
   createPendingUserInputVoicePersistentDraft,
   hasActiveVoiceInputForQuestionRequest,
@@ -628,7 +626,6 @@ export interface ChatComposerProps {
     | undefined;
 
   onCompactContext: () => void;
-  onDictationSend: (id: string, draft: string, uploaded: Promise<void>) => Promise<void>;
   onSend: (
     e?: { preventDefault: () => void },
     dispatchMode?: ComposerDispatchMode,
@@ -822,7 +819,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     onPageScrollKeyUp,
     onPageScrollRelease,
     onCompactContext,
-    onDictationSend,
     onSend,
     onSteerNextQueuedMessage,
     threadOwesWork,
@@ -1381,9 +1377,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     selectedModel,
     m,
   );
-  const [dictationBusy, setDictationBusy] = useState(false);
   const sendDisabledReason =
-    (dictationBusy ? "Finish dictation before sending" : null) ??
     externalSendDisabledReason ??
     (multipleModelSelections?.length === 0 ? gt`Select at least one model.` : null) ??
     (activePendingProgress
@@ -1476,16 +1470,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const hasMultilinePrompt = prompt.includes("\n") || hasWrappedPrompt;
   // A pending question stays expanded: its card moves into the banner dock,
   // so collapsing would leave the surface empty and squashed beneath it.
-  // Voice mode dictates through this composer, so its microphone stays mounted.
-  const voiceModeOpen = useVoiceMode().open;
   const isComposerCollapsedMobile =
     isMobileViewport &&
     keys.length === 0 &&
     !forceExpandedOnMobile &&
     !isComposerFocused &&
     !hasMultilinePrompt &&
-    pendingUserInputs.length === 0 &&
-    !voiceModeOpen;
+    pendingUserInputs.length === 0;
 
   const composerEditorRef = useRef<ComposerPromptEditorHandle>(null);
   const footerStopRef = useRef<ComposerStopHandle>(null);
@@ -2555,22 +2546,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const composerSuggestionsVisible =
     composerMenuOpen && !hiddenThread && !speechInput.freezesEditor;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
-  // The dictation shortcut drives the fork's Dictation, the composer's one mic. It
-  // drove upstream's voice input, which is off here, so it only opened Settings.
-  const dictationControls = useRef<DictationControls | null>(null);
   const dictationShortcutLabel = useDictationShortcut({
     keybindings,
-    speech: {
-      available: true,
-      state: { phase: dictationBusy ? "recording" : "idle", error: null, errorAction: null },
-      start: async () => dictationControls.current?.start(),
-      stop: async () => dictationControls.current?.pause(),
-      bindRecording: () => ({
-        stop: async () => dictationControls.current?.pause(),
-        cancel: () => dictationControls.current?.hide(),
-      }),
-      cancel: () => dictationControls.current?.hide(),
-    },
+    speech: speechInput,
     menuOpen: composerSuggestionsVisible,
     disabled: dictationDisabled,
     terminalOpen,
@@ -2611,12 +2589,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     () => void speechInput.setup.cancelDownload(),
   );
   const startSetupRecording = useStableCallback(() => void speechInput.setup.startRecording());
-  // Fork: the Dictation button is the composer's one mic. Upstream's voice input shows no idle mic
-  // of its own; its shortcut still starts it, and these controls show it while it is active.
-  const speechInputActive = speechInput.state.phase !== "idle";
   // Another draft's recording dims this mic in place, so the footer keeps its width.
-  const showMic =
-    (speechInput.available && speechInputActive) || speechDownload || speechInput.busyElsewhere;
+  const showMic = speechInput.available || speechDownload || speechInput.busyElsewhere;
   const speechControls =
     showMic || speechInput.state.phase === "error" ? (
       <>
@@ -4003,9 +3977,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     return inserted;
   };
   const insertComposerTextAtEndStable = useStableCallback(insertComposerTextAtEnd);
-  const insertDictationStable = useStableCallback((text: string) =>
-    insertComposerTextAtEnd(text, { ensureLeadingBoundary: true }),
-  );
 
   const insertComposerFolders = async (
     folders: readonly { readonly name: string; readonly path: string | null }[],
@@ -5583,19 +5554,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   >
                     {composerControls}
                   </div>
-                  <Dictation
-                    // Its sibling, the primary actions, is keyed `${environmentId}:${threadId}` too;
-                    // two equal keys made React leak one Dictation per visited thread.
-                    key={`dictation:${composerDraftTargetKey}`}
-                    environmentId={environmentId}
-                    target={composerDraftTargetKey}
-                    project={gitCwd}
-                    threadId={activeThreadId}
-                    onBusyChange={setDictationBusy}
-                    controls={dictationControls}
-                    onSend={onDictationSend}
-                    onInsert={insertDictationStable}
-                  />
                   <ComposerFooterPrimaryActions
                     // Stop state belongs to one thread; the composer stays mounted across threads.
                     key={`${environmentId}:${activeThreadId ?? "new"}`}

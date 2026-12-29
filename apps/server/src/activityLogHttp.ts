@@ -2,19 +2,17 @@ import { ActivityEvent } from "@t3tools/contracts/activityLog";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import {
-  HttpRouter,
-  HttpServerRequest,
-  HttpServerRespondable,
-  HttpServerResponse,
-} from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerRespondable from "effect/http/HttpServerRespondable";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import { recordActivity } from "./activityLog.ts";
 import { authenticateRawRouteWithScope } from "./http.ts";
 
 const decodeActivity = Schema.decodeUnknownEffect(ActivityEvent);
 
-/** Clients report finished read-aloud plays, voice-mode spans and thread focus here. */
+/** Clients report thread focus here. */
 export const layerActivityLogRoute = HttpRouter.add(
   "POST",
   "/api/activity",

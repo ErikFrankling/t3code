@@ -419,11 +419,9 @@ const config: ExpoConfig = {
       "expo-audio",
       {
         microphonePermission,
-        // Android dictation records here and transcribes on the environment.
         recordAudioAndroid: true,
         enableBackgroundPlayback: true,
-        // A dictation keeps recording with the screen locked or another screen on top.
-        enableBackgroundRecording: true,
+        enableBackgroundRecording: false,
       },
     ],
     [

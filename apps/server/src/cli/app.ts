@@ -7,10 +7,7 @@ import * as NodeOS from "node:os";
 import {
   DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
   DesktopAppActivationErrorCode,
-  DesktopAppControlResponse,
-  type DesktopAppControlRequest,
-  DesktopDictationStatus,
-  type DesktopDictationRequest,
+  DesktopAppActivationResponse,
   type DesktopAppActivationPlatform,
   type DesktopAppActivationRequest,
 } from "@t3tools/contracts/desktopAppActivation";
@@ -32,14 +29,11 @@ import * as Command from "effect/cli/Command";
 
 import { expandHomePath, resolveBaseDir } from "../os-jank.ts";
 import { baseDirFlag } from "./config.ts";
-import { Flag } from "effect/cli";
 
 const CLI_RESPONSE_TIMEOUT_MS = 17_000;
 const SOCKET_RETRY_MS = 200;
 const MAX_RESPONSE_BYTES = 64 * 1024;
-const isDesktopAppControlResponse = Schema.is(DesktopAppControlResponse);
-const isDesktopAppActivationErrorCode = Schema.is(DesktopAppActivationErrorCode);
-const encodeDictationStatus = Schema.encodeSync(Schema.fromJsonString(DesktopDictationStatus));
+const isDesktopAppActivationResponse = Schema.is(DesktopAppActivationResponse);
 
 export class DesktopAppSshUnsupportedError extends Schema.TaggedError<DesktopAppSshUnsupportedError>()(
   "DesktopAppSshUnsupportedError",
@@ -96,12 +90,12 @@ async function sendDesktopAppActivationRequest(
     readonly address: DesktopAppControlAddress;
     readonly fallbackAddress?: DesktopAppControlAddress;
     readonly userId: number | undefined;
-    readonly request: DesktopAppControlRequest;
+    readonly request: DesktopAppActivationRequest;
   },
-  retryMs = "platform" in input.request && input.request.platform === "darwin"
+  retryMs = input.request.platform === "darwin"
     ? MACOS_SOCKET_RECLAIM_INTERVAL_MS + SOCKET_RETRY_MS
     : 0,
-): Promise<DesktopAppControlResponse> {
+): Promise<DesktopAppActivationResponse> {
   // An older desktop may need one poll to reclaim the socket. Never replay a sent request.
   const unavailable = async (error: Error) => {
     if (retryMs > 0) {
@@ -140,7 +134,7 @@ async function sendDesktopAppActivationRequest(
 
     const finish = (
       result:
-        | { readonly type: "success"; readonly response: DesktopAppControlResponse }
+        | { readonly type: "success"; readonly response: DesktopAppActivationResponse }
         | { readonly type: "failure"; readonly error: Error },
     ) => {
       if (settled) return;
@@ -181,7 +175,7 @@ async function sendDesktopAppActivationRequest(
         });
         return;
       }
-      if (!isDesktopAppControlResponse(parsed)) {
+      if (!isDesktopAppActivationResponse(parsed)) {
         finish({ type: "failure", error: new Error("The desktop app response is invalid.") });
         return;
       }
@@ -216,10 +210,10 @@ const appEnvironment = Config.all({
   sshTty: Config.String("SSH_TTY").pipe(Config.option),
 });
 
-/** The local desktop app's control socket, plus the dev app's when no T3 home was chosen. */
-const resolveControlTarget = Effect.fn("cli.app.resolveControlTarget")(function* (
-  baseDirFlag: Option.Option<string>,
-) {
+const runAppCommand = Effect.fn("cli.app")(function* (flags: {
+  readonly baseDir: Option.Option<string>;
+  readonly workspaceRoot: Option.Option<string>;
+}) {
   const environment = yield* appEnvironment;
   const hostPlatform = yield* HostProcess.Platform;
   if (Option.isSome(environment.sshConnection) || Option.isSome(environment.sshTty)) {
@@ -230,9 +224,12 @@ const resolveControlTarget = Effect.fn("cli.app.resolveControlTarget")(function*
   }
 
   const path = yield* Path.Path;
-  const configuredBaseDir = Option.getOrUndefined(baseDirFlag) ?? environment.t3Home;
+  const configuredBaseDir = Option.getOrUndefined(flags.baseDir) ?? environment.t3Home;
   const baseDir = yield* resolveBaseDir(configuredBaseDir);
-  const allowDevFallback = Option.isNone(baseDirFlag) && !environment.t3Home?.trim();
+  const allowDevFallback = Option.isNone(flags.baseDir) && !environment.t3Home?.trim();
+  const rawWorkspaceRoot =
+    Option.getOrUndefined(flags.workspaceRoot) ?? (yield* HostProcess.WorkingDirectory);
+  const workspaceRoot = path.resolve(yield* expandHomePath(rawWorkspaceRoot));
   const userId = yield* HostProcess.UserId;
   const resolveAddress = (stateSubdirectory: "userdata" | "dev") =>
     resolveDesktopAppControlAddress({
@@ -243,66 +240,39 @@ const resolveControlTarget = Effect.fn("cli.app.resolveControlTarget")(function*
       joinPath: path.join,
     });
   const random = yield* SecureRandom.SecureRandom;
-  return {
+  const requestId = yield* random.uuidV4();
+  const request: DesktopAppActivationRequest = {
+    version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
+    requestId,
+    type: "open-workspace",
+    workspaceRoot,
     platform: hostPlatform,
-    requestId: yield* random.uuidV4(),
-    userId,
-    address: resolveAddress("userdata"),
-    fallbackAddress: allowDevFallback ? resolveAddress("dev") : undefined,
   };
-});
+  const address = resolveAddress("userdata");
+  const fallbackAddress = allowDevFallback ? resolveAddress("dev") : undefined;
 
-const sendControlRequest = (
-  target: {
-    readonly address: DesktopAppControlAddress;
-    readonly fallbackAddress: DesktopAppControlAddress | undefined;
-    readonly userId: number | undefined;
-  },
-  request: DesktopAppControlRequest,
-  workspaceRoot: string,
-) =>
-  Effect.tryPromise({
+  const response = yield* Effect.tryPromise({
     try: () =>
       sendDesktopAppActivationRequest({
-        address: target.address,
-        userId: target.userId,
-        ...(target.fallbackAddress === undefined
-          ? {}
-          : { fallbackAddress: target.fallbackAddress }),
+        address,
+        userId,
+        ...(fallbackAddress === undefined ? {} : { fallbackAddress }),
         request,
       }),
     catch: (cause) =>
       new DesktopAppUnreachableError({
         candidateAddresses:
-          target.fallbackAddress === undefined
-            ? [target.address.address]
-            : [target.address.address, target.fallbackAddress.address],
+          fallbackAddress === undefined
+            ? [address.address]
+            : [address.address, fallbackAddress.address],
         requestId: request.requestId,
         workspaceRoot,
         cause,
       }),
   });
-
-const runAppCommand = Effect.fn("cli.app")(function* (flags: {
-  readonly baseDir: Option.Option<string>;
-  readonly workspaceRoot: Option.Option<string>;
-}) {
-  const target = yield* resolveControlTarget(flags.baseDir);
-  const path = yield* Path.Path;
-  const rawWorkspaceRoot =
-    Option.getOrUndefined(flags.workspaceRoot) ?? (yield* HostProcess.WorkingDirectory);
-  const workspaceRoot = path.resolve(yield* expandHomePath(rawWorkspaceRoot));
-  const request: DesktopAppActivationRequest = {
-    version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
-    requestId: target.requestId,
-    type: "open-workspace",
-    workspaceRoot,
-    platform: target.platform,
-  };
-  const response = yield* sendControlRequest(target, request, workspaceRoot);
   if (!response.ok) {
     return yield* new DesktopAppRequestFailedError({
-      code: isDesktopAppActivationErrorCode(response.code) ? response.code : "internal-error",
+      code: response.code,
       requestId: response.requestId,
       workspaceRoot,
       cause: response,
@@ -311,76 +281,6 @@ const runAppCommand = Effect.fn("cli.app")(function* (flags: {
 
   yield* Console.log(`Opened ${workspaceRoot} in T3 Code.`);
 });
-
-export class DesktopDictationUsageError extends Schema.TaggedError<DesktopDictationUsageError>()(
-  "DesktopDictationUsageError",
-  {},
-) {
-  override get message(): string {
-    return "Use exactly one of --send or --status.";
-  }
-}
-
-export class DesktopDictationFailedError extends Schema.TaggedError<DesktopDictationFailedError>()(
-  "DesktopDictationFailedError",
-  { code: Schema.String, detail: Schema.String },
-) {
-  override get message(): string {
-    return this.code === "no-recording"
-      ? this.detail
-      : `T3 Code could not do that (${this.code}): ${this.detail}`;
-  }
-}
-
-const runDictationCommand = Effect.fn("cli.app.dictation")(function* (flags: {
-  readonly baseDir: Option.Option<string>;
-  readonly send: boolean;
-  readonly status: boolean;
-}) {
-  if (flags.send === flags.status) return yield* new DesktopDictationUsageError({});
-  const target = yield* resolveControlTarget(flags.baseDir);
-  const request: DesktopDictationRequest = {
-    version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
-    requestId: target.requestId,
-    type: "dictation",
-    action: flags.send ? "send" : "status",
-  };
-  const response = yield* sendControlRequest(target, request, "dictation");
-  if (!response.ok) {
-    return yield* new DesktopDictationFailedError({
-      code: response.code,
-      detail: response.message,
-    });
-  }
-  if (!("dictation" in response)) {
-    return yield* new DesktopDictationFailedError({
-      code: "invalid-response",
-      detail: "The desktop app answered with something else.",
-    });
-  }
-  yield* Console.log(
-    request.action === "status" ? encodeDictationStatus(response.dictation) : "Sent the dictation.",
-  );
-});
-
-const dictationCommand = Command.make("dictation", {
-  baseDir: baseDirFlag,
-  send: Flag.Boolean("send").pipe(
-    Flag.withDescription(
-      "Send the recording dictation (the most recently started one). Fails when none records.",
-    ),
-    Flag.withDefault(false),
-  ),
-  status: Flag.Boolean("status").pipe(
-    Flag.withDescription('Print whether a dictation is recording as JSON: {"recording"}.'),
-    Flag.withDefault(false),
-  ),
-}).pipe(
-  Command.withDescription(
-    "Send the dictation recording in the running desktop app, without focusing it.",
-  ),
-  Command.withHandler(runDictationCommand),
-);
 
 export const appCommand = Command.make("app", {
   baseDir: baseDirFlag,
@@ -391,5 +291,4 @@ export const appCommand = Command.make("app", {
 }).pipe(
   Command.withDescription("Open a project in the running T3 Code desktop app."),
   Command.withHandler(runAppCommand),
-  Command.withSubcommands([dictationCommand]),
 );
