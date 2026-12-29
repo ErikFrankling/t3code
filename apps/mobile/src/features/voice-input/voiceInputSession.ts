@@ -7,7 +7,6 @@ import {
   type VoiceInputPhase,
   type VoiceInputState,
 } from "@t3tools/client-runtime/voice-input";
-import type { VoiceDictationTarget } from "../../native/voiceTranscription";
 
 import { normalizeVoiceInputDecibels, VOICE_WAVEFORM_SAMPLE_COUNT } from "./voiceInputMetering";
 import { resolvePendingDictationSend } from "./voiceInputPresentation";
@@ -22,8 +21,6 @@ export type VoiceInputTarget = {
   readonly label?: string;
   /** Brings the draft being dictated into back on screen. */
   readonly open?: () => void;
-  /** Where server-side dictation (Android) sends the recording. */
-  readonly dictation?: VoiceDictationTarget;
   readonly readDraft: () => VoiceDraftSnapshot | null;
   readonly waitForDraft?: VoiceInputControllerDependencies["waitForDraft"];
   /** Editable drafts can change text during dictation, but a reset still invalidates the recording. */
@@ -203,10 +200,6 @@ export class VoiceInputSession {
     this.target?.open?.();
   }
 
-  get dictation(): VoiceDictationTarget | null {
-    return this.target?.dictation ?? null;
-  }
-
   readonly subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
@@ -265,13 +258,6 @@ export class VoiceInputSession {
     this.publish({ ...this.snapshot, pendingSendOwnerKey: ownerKey });
     if (phase === "recording") void this.controller.stop();
     return true;
-  }
-
-  /** Transcribes the kept recording of a failed stop into `target`'s draft. */
-  retryFailed(target: VoiceInputTarget): Promise<void> {
-    if (voiceInputBlocksSubmission(this.controller.currentState)) return Promise.resolve();
-    this.target = target;
-    return this.controller.retryFailed();
   }
 
   start(target: VoiceInputTarget): Promise<void> {

@@ -186,9 +186,7 @@ import type { useQueuedRunEdit } from "./useQueuedRunEdit";
 import type { useTimelineFollow } from "./useTimelineFollow";
 import type { useUsageLimitsPanel } from "./useUsageLimitsPanel";
 import type { useWorktreeSetup } from "./useWorktreeSetup";
-import { CommandId, MessageId } from "@t3tools/contracts/baseSchemas";
-import { dictationMarker } from "@t3tools/contracts/dictation";
-import { inputSourceFor, useInputDevice } from "../../inputSource";
+import { typedInputSource, useInputDevice } from "../../inputSource";
 
 const ENVIRONMENT_UNAVAILABLE_SEND_TOAST_TRAIL_SIZE = 3;
 
@@ -479,19 +477,6 @@ export function useComposerSend(input: ComposerSendInput) {
     composer.resetCursorState({ prompt, ...cursorState });
     return true;
   };
-
-  /** The chat cannot take a message right now (a reconnect, a revert, a loading thread). */
-  const sendUnavailable = () =>
-    !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
-    isRevertingCheckpoint ||
-    !clientSettingsHydrated ||
-    threadDetailLoading ||
-    readPendingEnvironmentChange() !== null ||
-    feedbackUploadsInFlightRef.current.has(routeThreadKey);
-  /** Unavailable, or still sending another message. */
-  const sendBlocked = () =>
-    sendUnavailable() || (isSendBusy && !sendQueuesBehindSetup) || sendInFlightRef.current;
-
   const onSend = async (
     e?: { preventDefault: () => void },
     dispatchMode: ComposerDispatchMode = "auto",
@@ -504,8 +489,7 @@ export function useComposerSend(input: ComposerSendInput) {
       readonly prompt: string;
       readonly sendContext: ReturnType<NonNullable<ComposerHandleRef["current"]>["getSendContext"]>;
     },
-    dictation?: { id: string; draft: string; uploaded: Promise<void> },
-  ): Promise<boolean | void> => {
+  ) => {
     e?.preventDefault();
     // What the user pressed send on; uploads below can take a while, and a redirect must not
     // decline approvals for a draft that changed meanwhile.
@@ -520,7 +504,6 @@ export function useComposerSend(input: ComposerSendInput) {
       (fork ||
         (usageLimitsOffered && usageLimitsKey !== null && isUsageLimitsCommand(promptAtSend))) &&
       !directAnnotation &&
-      !dictation &&
       !draftHasNonPromptContent(composerDraftTarget) &&
       countPreparingComposerImages(composerTargetKey(composerDraftTarget)) === 0
     ) {
@@ -586,11 +569,16 @@ export function useComposerSend(input: ComposerSendInput) {
       );
     };
     if (
+      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
       !activeThread ||
       // Saving a queued edit is fine; steering or restarting with it starts a turn.
       (input.workspaceMissing &&
         (!queuedRunEdit.isEditing || dispatchMode === "steer" || dispatchMode === "restart")) ||
-      sendUnavailable()
+      isRevertingCheckpoint ||
+      !clientSettingsHydrated ||
+      threadDetailLoading ||
+      readPendingEnvironmentChange() !== null ||
+      feedbackUploadsInFlightRef.current.has(routeThreadKey)
     ) {
       notifyDirectAnnotationAttached();
       return;
@@ -861,7 +849,7 @@ export function useComposerSend(input: ComposerSendInput) {
       return;
     }
     if (answeringQuestion) {
-      if (directAnnotation || dictation) {
+      if (directAnnotation) {
         notifyDirectAnnotationAttached();
         return;
       }
@@ -872,7 +860,7 @@ export function useComposerSend(input: ComposerSendInput) {
       notifyDirectAnnotationAttached();
       return;
     }
-    const multipleModelSelections = dictation ? null : sendCtx.multipleModelSelections;
+    const multipleModelSelections = sendCtx.multipleModelSelections;
     const approvalFeedbackTarget = pendingApprovalsRef.current.find(
       (approval) =>
         approval.supportsFeedback && approval.requestId === sendCtx.shownPendingApprovalIds[0],
@@ -931,22 +919,16 @@ export function useComposerSend(input: ComposerSendInput) {
       });
     // A direct "send annotation" writes the draft and sends in the same tick; the reference
     // must be in the text now, not after the next render.
-    // A recording travels as a marker the server replaces with its final transcript.
-    const dictationText = dictation ? dictationMarker(dictation.id) : "";
     const draftPrompt = directAnnotation
       ? ensureInlineContextReferences(promptAtSend, [
           previewAnnotationContextReference(directAnnotation.annotation),
         ])
-      : dictation
-        ? [promptAtSend, dictationText].filter(Boolean).join("\n")
-        : promptAtSend;
-    const withDictationDraft = (text: string, empty = "") =>
-      dictation ? text.replace(dictationText, () => dictation.draft || empty) : text;
+      : promptAtSend;
     const replyTo =
       useComposerDraftStore.getState().getComposerDraft(composerDraftTarget)?.replyTo ?? null;
     const promptForSend = withReplyReference(draftPrompt, replyTo);
     if (warnStrandedThreadContext(promptForSend, composerThreadContexts)) return;
-    if (!dictation && queuedRunEdit.isEditing) {
+    if (queuedRunEdit.isEditing) {
       // A queued message stays in its thread, so saving `/side` would send it to main.
       if (!directAnnotation && parseSideChatCommand(promptAtSend)) {
         toastManager.add(
@@ -1259,7 +1241,7 @@ export function useComposerSend(input: ComposerSendInput) {
     const outgoingMessageContext = buildOutgoingMessageContext(
       composerAttachmentsSnapshot.map((attachment) => attachment.id),
     );
-    const messageIdForSend = dictation ? MessageId.make(dictation.id) : newMessageId();
+    const messageIdForSend = newMessageId();
     const messageCreatedAt = new Date().toISOString();
     const outgoingMessageText = formatOutgoingPrompt({
       provider: ctxSelectedProvider,
@@ -1593,7 +1575,7 @@ export function useComposerSend(input: ComposerSendInput) {
     const optimisticMessage: ChatMessage = {
       id: messageIdForSend,
       role: "user",
-      text: withDictationDraft(outgoingMessageText, "Processing recording…"),
+      text: outgoingMessageText,
       ...(optimisticAttachments.length > 0 ? { attachments: optimisticAttachments } : {}),
       ...(outgoingMessageContext !== undefined ? { context: outgoingMessageContext } : {}),
       runId: null,
@@ -1642,13 +1624,7 @@ export function useComposerSend(input: ComposerSendInput) {
     clearComposerDraftContent(composerDraftTarget, { keepSavedUntil: messageSent });
     writeToEditor("");
 
-    const title = deriveComposerSendTitle(
-      {
-        ...sendSnapshot,
-        messageText: withDictationDraft(sendSnapshot.messageText, "Voice message"),
-      },
-      m,
-    );
+    const title = deriveComposerSendTitle(sendSnapshot, m);
     const threadCreateModelSelection = createModelSelection(
       ctxSelectedModelSelection.instanceId,
       ctxSelectedModel || activeProjectDefaultModelSelection?.model || DEFAULT_MODEL,
@@ -1713,11 +1689,6 @@ export function useComposerSend(input: ComposerSendInput) {
       }
     }
 
-    if (failure === null && dictation) {
-      const uploadedResult = await settlePromise(() => dictation.uploaded);
-      if (uploadedResult._tag === "Failure") failure = uploadedResult;
-    }
-
     let backgroundDraftOpened = false;
     let turnStartSucceeded = false;
     if (failure === null && turnAttachmentsResult._tag === "Success") {
@@ -1779,13 +1750,7 @@ export function useComposerSend(input: ComposerSendInput) {
       const launch = startThreadTurn({
         environmentId,
         input: {
-          inputSource: inputSourceFor({ device: inputDevice, dictated: dictation !== undefined }),
-          ...(dictation
-            ? {
-                commandId: CommandId.make(dictation.id),
-                dictation: { id: dictation.id, draft: dictation.draft },
-              }
-            : {}),
+          inputSource: typedInputSource(inputDevice),
           threadId: threadIdForSend,
           message: {
             messageId: messageIdForSend,
@@ -1852,18 +1817,11 @@ export function useComposerSend(input: ComposerSendInput) {
             checkoutPullRequestUrl,
           );
         }
-        // The server holds a dictated turn durably and sends it once the transcript
-        // exists, which can take a while or end in "no speech". The composer is free
-        // meanwhile; only the bubble waits (removed if the recording comes back).
-        if (dictation && !sendQueuesBehindSetup) resetLocalDispatch();
         // Like the fresh-session arm, a toggle made during this send belongs to the next message.
         if (keepFullHistory) setKeepFullHistory(routeThreadKey, false);
         if (freshArm !== undefined) disarmFreshSession(routeThreadKey, freshArm);
         clearUsageLimitsFor(routeThreadKey);
-        // Dictation has only queued the turn: its attachments are still pending
-        // until transcription finishes and intake claims them. Releasing here
-        // deletes the screenshot before the queued message can use it.
-        if (turnUsesAttachmentUploads && !dictation) {
+        if (turnUsesAttachmentUploads) {
           releaseDraftAttachments(composerAttachmentsSnapshot);
         }
         acknowledgeActiveThreadWoke();
@@ -1927,8 +1885,7 @@ export function useComposerSend(input: ComposerSendInput) {
         )
       ) {
         // A draft typed meanwhile keeps the composer, so the failed text stays reachable here.
-        const dictatedDraftText = withDictationDraft(sendSnapshot.draftText);
-        const hasText = dictatedDraftText.trim().length > 0;
+        const hasText = sendSnapshot.draftText.trim().length > 0;
         // Its attachments copy as context records, so pasting the message brings them back.
         const inlineContextIds = new Set(collectInlineContextIds(sendSnapshot.draftText));
         const failedRecords: ComposerContextRecord[] = [];
@@ -1968,8 +1925,8 @@ export function useComposerSend(input: ComposerSendInput) {
         // Attachments sent beside the text get a chip, so the copy carries every one of them.
         const failedText =
           standaloneReferences.length === 0
-            ? dictatedDraftText
-            : `${dictatedDraftText}\n${standaloneReferences.join(" ")}`;
+            ? sendSnapshot.draftText
+            : `${sendSnapshot.draftText}\n${standaloneReferences.join(" ")}`;
         const failedFragment =
           failedRecords.length === 0
             ? null
@@ -2031,14 +1988,13 @@ export function useComposerSend(input: ComposerSendInput) {
           }),
         );
       } else {
-        const restoredPrompt = withDictationDraft(sendSnapshot.draftText);
-        const retryComposerImages = restoreComposerDraft(composerDraftTarget, {
-          ...sendSnapshot,
-          draftText: restoredPrompt,
-        });
+        const retryComposerImages = restoreComposerDraft(composerDraftTarget, sendSnapshot);
         if (wasFollowUpDraft) markFollowUpDraft(composerDraftTarget);
-        const cursor = collapseExpandedComposerCursor(restoredPrompt, restoredPrompt.length);
-        if (writeToEditor(restoredPrompt, { cursor, detectTrigger: true })) {
+        const cursor = collapseExpandedComposerCursor(
+          sendSnapshot.draftText,
+          sendSnapshot.draftText.length,
+        );
+        if (writeToEditor(sendSnapshot.draftText, { cursor, detectTrigger: true })) {
           composerImagesRef.current = retryComposerImages;
           composerFilesRef.current = composerFilesSnapshot;
           composerTerminalContextsRef.current = composerTerminalContextsSnapshot;
@@ -2082,7 +2038,6 @@ export function useComposerSend(input: ComposerSendInput) {
       );
       if (!sendQueuesBehindSetup && isCurrentRouteThread()) resetLocalDispatch();
     }
-    return turnStartSucceeded;
   };
 
   const onSendLatest = useStableCallback(onSend);
@@ -2166,5 +2121,5 @@ export function useComposerSend(input: ComposerSendInput) {
   // No load-balancing refresh: it bails once the draft is no longer displayed, which is the
   // only time a detached send runs, so the draft keeps the environment it was dictated for.
   const captureDetachedSend = useStableCallback(() => onSend);
-  return { onSend: onSendWithRouting, captureDetachedSend, sendBlocked };
+  return { onSend: onSendWithRouting, captureDetachedSend };
 }

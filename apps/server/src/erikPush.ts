@@ -1,21 +1,11 @@
-// @effect-diagnostics nodeBuiltinImport:off globalFetch:off globalDate:off -- Plain Node calls to Google's FCM API and a small JSON file, like readAloud.ts.
+// oxlint-disable effecttsgo/node-builtin-import, effecttsgo/global-fetch, effecttsgo/global-date -- Plain Node calls to the FCM API and a small JSON file.
 import * as NodeCrypto from "node:crypto";
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 
 /**
- * Native push to the fork's Android app through Firebase Cloud Messaging.
- *
- * The app registers its FCM token here (`POST /api/push/devices`), over the
- * same connection it already uses for everything else, so only a device that
- * can reach and authenticate to this server can receive pushes. Agents' phone
- * notifications (`notify-erik`, the Executor `notify` app) are sent through
- * `POST /api/push/send`; the app renders them natively
- * (`t3_kind: "erik_notify"`, AgentNotifications.kt), so a tap opens the
- * thread even when the app was not running.
- *
- * Needs `T3CODE_FCM_SERVICE_ACCOUNT_FILE`: a Google service-account key of
- * the Firebase project the APK was built with (google-services.json).
+ * Fork: FCM push for agents' phone notifications, sent straight from this server.
+ * `T3CODE_FCM_SERVICE_ACCOUNT_FILE` must be a key of the Firebase project the APK was built with.
  */
 export type PushClass = "urgent" | "high" | "normal" | "low" | "code";
 

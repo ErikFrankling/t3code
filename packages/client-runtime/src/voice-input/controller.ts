@@ -67,8 +67,6 @@ export type VoiceInputState = {
   readonly i18nMessage?: MarkedText;
   readonly errorAction: "retry" | "settings" | null;
   readonly errorCode?: VoiceInputErrorCode;
-  /** A recording on hold: the microphone is off, and Resume continues the same recording. */
-  readonly paused?: boolean;
 };
 
 export type VoiceInputFailure = ReturnType<typeof messageFromError> & {
@@ -112,9 +110,6 @@ export interface VoiceRecorder {
   prepareToRecordAsync(signal?: AbortSignal): Promise<void>;
   record(): void;
   stop(): Promise<void>;
-  /** Holds the recording; `resume` continues the same file. Without them there is no pause. */
-  pause?(): void;
-  resume?(): void;
 }
 
 export type VoiceRecordingHandler = (
@@ -160,16 +155,7 @@ export type VoiceInputControllerDependencies = {
   /** Fires before returning to idle, only after a recording or transcript reached the draft. */
   readonly onDraftCommitted?: () => void;
   readonly onStateChange: (state: VoiceInputState) => void;
-  /**
-   * Runs `run` after `ms` and returns a cancel. With it, a recording whose
-   * transcription failed (no network, the server down) is tried again by
-   * itself; without it, it waits for Retry.
-   */
-  readonly setTimer?: (run: () => void, ms: number) => () => void;
 };
-
-// Waits between automatic retries of a failed recording; the last repeats.
-const AUTO_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 120_000] as const;
 
 type TranscriptCommitResult =
   | {
@@ -430,10 +416,6 @@ export class VoiceInputController {
   private capturedDraft: VoiceDraftSnapshot | null = null;
   private recordingUri: string | null = null;
   private readonly ownedRecordingUris = new Set<string>();
-  // Recordings stay on the device unless their words were delivered or committed.
-  private keepRecordings = true;
-  // The recording a failed stop left behind (kept on the device): Retry or Save it.
-  private failed: string | null = null;
   private recordingConfigured = false;
   private finishing = false;
   private retryRecording: {
@@ -441,10 +423,6 @@ export class VoiceInputController {
     ownerKey: string;
     transcription: PreparedVoiceTranscription;
   } | null = null;
-  private cancelAutoRetry: (() => void) | null = null;
-  private autoRetries = 0;
-  // The draft the failed recording belongs to: retries wait until it is open.
-  private retryOwner: string | null = null;
 
   constructor(dependencies: VoiceInputControllerDependencies) {
     this.dependencies = dependencies;
@@ -591,31 +569,6 @@ export class VoiceInputController {
     return this.finishRecording(false, null);
   }
 
-  /** Stops and puts the words into the draft to edit, where Stop would send them. */
-  stopToDraft(): Promise<void> {
-    if (this.state.phase !== "recording") return Promise.resolve();
-    return this.finishRecording(false, null, "draft");
-  }
-
-  get canPause(): boolean {
-    const recorder = this.dependencies.recorder;
-    return typeof recorder.pause === "function" && typeof recorder.resume === "function";
-  }
-
-  /** Holds the recording: the microphone stops, nothing is sent or lost. */
-  pause(): void {
-    if (this.state.phase !== "recording" || this.state.paused || !this.canPause) return;
-    this.dependencies.recorder.pause?.();
-    this.setState({ ...this.state, paused: true });
-  }
-
-  /** Continues a paused recording in the same file. */
-  resume(): void {
-    if (this.state.phase !== "recording" || !this.state.paused) return;
-    this.dependencies.recorder.resume?.();
-    this.setState({ ...this.state, paused: false });
-  }
-
   cancel(): void {
     switch (this.state.phase) {
       case "idle":
@@ -646,11 +599,6 @@ export class VoiceInputController {
     this.postProcessingAbortController?.abort();
   }
 
-  /**
-   * Something stopped the recording (the recorder failed, the system ended it).
-   * The words are kept: what was recorded is transcribed into the draft (never
-   * sent on its own), and the audio is deleted only once that worked.
-   */
   interruptRecording(
     failure: VoiceInputFailure = {
       ...translatableMessage(msg("Voice recording was interrupted.")),
@@ -666,19 +614,15 @@ export class VoiceInputController {
     if (this.state.phase !== "recording") return;
     this.rememberRecordingUri(completedUri);
     this.recordingUri = completedUri ?? this.recordingUri;
-    return this.finishRecording(true, completedUri, "draft");
+    return this.discardRecording(failure);
   }
 
-  /**
-   * Leaving the app (locking the phone, a sign-in screen on top) never stops a
-   * recording: the recorder keeps going in the background. Only a recording that
-   * had not started yet is abandoned.
-   */
   appMovedToBackground(): Promise<void> | void {
-    if (this.state.phase === "preparing") {
-      this.invalidateOperation();
-      this.setError(msg("Voice input stopped when the app moved to the background."), "retry");
-    }
+    return this.interruptRecording(
+      this.state.phase === "preparing"
+        ? translatableMessage(msg("Voice input stopped when the app moved to the background."))
+        : undefined,
+    );
   }
 
   handleRecorderStatus(status: VoiceRecorderStatus): Promise<void> | void {
@@ -704,12 +648,11 @@ export class VoiceInputController {
   }
 
   dispose(): void {
-    this.stopRetrying();
     switch (this.state.phase) {
       case "idle":
         return;
       case "error":
-        // Fork: the failed recording stays on the device for Retry and Save.
+        this.cancel();
         return;
       case "recording":
         this.discardRecording(null);
@@ -723,8 +666,6 @@ export class VoiceInputController {
   private async finishRecording(
     alreadyStopped: boolean,
     completedUri: string | null,
-    // `draft`: put the transcript into the draft even where Stop would send it.
-    destination: "default" | "draft" = "default",
   ): Promise<void> {
     if (this.finishing || (this.state.phase !== "recording" && this.state.phase !== "preparing"))
       return;
@@ -758,8 +699,6 @@ export class VoiceInputController {
           ...(durationMillis === undefined ? {} : { durationMillis }),
           signal: this.transcriptionAbortController.signal,
         });
-        // The audio reached the chat; the file is no longer needed.
-        if (result !== "cancelled") this.keepRecordings = false;
         if (!this.isCurrent(operationToken)) return;
         if (result !== "cancelled") this.dependencies.onDraftCommitted?.();
         this.setState(IDLE_STATE);
@@ -784,28 +723,14 @@ export class VoiceInputController {
         const live = this.liveTranscription ? await this.liveTranscription : null;
         if (live && "error" in live) throw live.error;
         fromFile = live?.text == null && !transcription.streaming;
-        if (live?.text != null) {
-          transcript = live.text;
-        } else if (transcription.deliver && destination === "default") {
-          const deliver = transcription.deliver;
-          const fallback = await runTranscriptionOperation(() =>
-            deliver(recordingUri!, { signal }),
-          );
-          if (fallback === null) {
-            this.keepRecordings = false;
-            if (this.isCurrent(operationToken)) this.setState(IDLE_STATE);
-            return;
-          }
-          transcript = fallback;
-        } else {
-          transcript = await runTranscriptionOperation(() =>
+        transcript =
+          live?.text ??
+          (await runTranscriptionOperation(() =>
             transcription.streaming
               ? transcription.streaming.finish({ signal })
               : transcription.transcribe(recordingUri!, { signal }),
-          );
-        }
+          ));
       } catch (error) {
-        this.failed = recordingUri;
         if (this.isCurrent(operationToken)) {
           if (
             this.dependencies.retryFailedRecording &&
@@ -821,7 +746,6 @@ export class VoiceInputController {
           }
           this.setFailure(transcriptionFailure(error), "retry");
         }
-        this.retryLater();
         return;
       }
       if (!this.isCurrent(operationToken)) return;
@@ -872,7 +796,6 @@ export class VoiceInputController {
         transcription.locale,
       );
       if (result.kind === "stale") {
-        this.failed = recordingUri;
         this.setError(
           msg("The draft changed while voice input was running. The transcript was not added."),
           "retry",
@@ -881,7 +804,6 @@ export class VoiceInputController {
         return;
       }
       if (result.kind === "empty") {
-        this.failed = recordingUri;
         this.setError(msg("No speech was detected."), "retry", "no-speech");
         return;
       }
@@ -891,10 +813,8 @@ export class VoiceInputController {
         resolveTranscriptCommit(capturedDraft, draft, transcript, locale, edit),
       );
       this.dependencies.onDraftCommitted?.();
-      this.keepRecordings = false;
       this.setState(IDLE_STATE);
     } catch (error) {
-      this.failed = this.recordingUri;
       if (this.isCurrent(operationToken)) {
         if (this.recordingHandler && isVoiceTranscriptionError(error)) {
           this.setFailure(transcriptionFailure(error), "retry");
@@ -902,143 +822,14 @@ export class VoiceInputController {
         }
         this.setError(msg("Could not finish voice recording."), "retry", "finish-failed");
       }
-      this.retryLater();
     } finally {
       this.finishing = false;
       await this.releaseResources(pendingRelease);
     }
   }
 
-  /** The kept recording of a failed stop, if any (a file on the device). */
-  get failedRecording(): string | null {
-    return this.failed;
-  }
-
-  /**
-   * Transcribes the kept recording again (as a new upload) and puts the words
-   * into the draft. The file is deleted only once that worked.
-   */
-  async retryFailed(): Promise<void> {
-    const uri = this.failed;
-    if (!uri || this.state.phase === "recording" || this.state.phase === "transcribing") return;
-    const transcriber = this.dependencies.getTranscriber();
-    if (!transcriber) return;
-    const controller = new AbortController();
-    this.setState({ phase: "transcribing", error: null, errorAction: null });
-    try {
-      const prepared = await transcriber.prepare({ signal: controller.signal });
-      const transcript = await prepared.transcribe(uri, { signal: controller.signal });
-      const current = this.dependencies.readDraft();
-      const result = current
-        ? resolveTranscriptCommit(current, current, transcript, prepared.locale)
-        : null;
-      if (!result || result.kind !== "commit") {
-        this.setError(
-          result?.kind === "empty"
-            ? msg("No speech was detected.")
-            : msg("The transcript could not be added to the draft."),
-          "retry",
-        );
-        return;
-      }
-      this.dependencies.commitDraft(result.text, result.selection);
-      this.failed = null;
-      this.stopRetrying();
-      try {
-        this.dependencies.deleteRecording(uri);
-      } catch {}
-      this.setState(IDLE_STATE);
-    } catch (error) {
-      this.setFailure(transcriptionFailure(error), "retry");
-      this.retryLater();
-    }
-  }
-
-  /**
-   * A transcription that failed (no network, the server down) is tried again
-   * by itself, waiting longer each time, until it worked or the recording was
-   * discarded. Its words go to the draft, as with Retry; nothing is sent.
-   */
-  private retryLater(): void {
-    this.cancelAutoRetry?.();
-    this.cancelAutoRetry = null;
-    const setTimer = this.dependencies.setTimer;
-    if (!setTimer || !this.failed) return;
-    if (this.autoRetries === 0) this.retryOwner = this.dependencies.readDraft()?.ownerKey ?? null;
-    const delay = AUTO_RETRY_MS[Math.min(this.autoRetries, AUTO_RETRY_MS.length - 1)]!;
-    this.autoRetries++;
-    // Short: it shares the composer row with Retry, Save and the send button.
-    if (this.state.phase === "error" && this.state.error) {
-      const retrying = translatableMessage(msg("Saved, retrying by itself."));
-      this.setState({ ...this.state, error: retrying.message, i18nMessage: retrying.i18nMessage });
-    }
-    this.cancelAutoRetry = setTimer(() => {
-      this.cancelAutoRetry = null;
-      // Busy with another recording, or another chat is open: the kept one
-      // waits, so its words never land in the wrong draft.
-      if (
-        this.state.phase === "recording" ||
-        this.state.phase === "transcribing" ||
-        (this.dependencies.readDraft()?.ownerKey ?? null) !== this.retryOwner
-      ) {
-        this.retryLater();
-        return;
-      }
-      void this.retryFailed();
-    }, delay);
-  }
-
-  private stopRetrying(): void {
-    this.cancelAutoRetry?.();
-    this.cancelAutoRetry = null;
-    this.autoRetries = 0;
-    this.retryOwner = null;
-  }
-
-  /**
-   * A recording found on the device from before the app closed (killed, phone
-   * off): offered like a failed stop, with Retry and Save.
-   */
-  adoptKeptRecording(uri: string, message: string): void {
-    if (this.state.phase !== "idle" || this.failed) return;
-    this.failed = uri;
-    this.setError(message, "retry");
-  }
-
-  /** After the user confirmed discarding the recording in progress: it is deleted. */
-  cancelAndDelete(): void {
-    this.keepRecordings = false;
-    this.cancel();
-  }
-
-  /** After the user confirmed: the kept recording is deleted. */
-  discardFailed(): void {
-    const uri = this.failed;
-    this.failed = null;
-    this.stopRetrying();
-    if (uri) {
-      try {
-        this.dependencies.deleteRecording(uri);
-      } catch {}
-    }
-    if (this.state.phase === "error") this.setState(IDLE_STATE);
-  }
-
   private async discardRecording(failure: VoiceInputFailure | null): Promise<void> {
     this.invalidateOperation();
-    if (!this.keepRecordings && !failure?.message) {
-      // Deleted before going idle: Android offers any recording file it still
-      // finds once dictation is idle as "saved, not sent".
-      this.setState({ phase: "transcribing", error: null, errorAction: null });
-      try {
-        await this.dependencies.recorder.stop();
-      } catch {
-      } finally {
-        await this.releaseResources();
-      }
-      this.setState(IDLE_STATE);
-      return;
-    }
     if (failure?.message) this.setFailure(failure, "retry");
     else this.setState(IDLE_STATE);
     await this.releaseResources();
@@ -1061,14 +852,7 @@ export class VoiceInputController {
     await this.liveTranscription;
     this.liveTranscription = null;
     this.recordingUri = null;
-    // The audio is deleted only after its words reached the draft or the chat;
-    // anything else (an error, a cancel) keeps the file.
-    if (this.keepRecordings) {
-      this.ownedRecordingUris.clear();
-      // Upstream's retry mode keeps its failed audio owned, so a cancel deletes it.
-      if (this.retryRecording) this.ownedRecordingUris.add(this.retryRecording.uri);
-    } else this.deleteOwnedRecordings();
-    this.keepRecordings = true;
+    this.deleteOwnedRecordings();
     await this.releaseAudioSession();
     releaseSession(this.sessionToken);
     this.sessionToken = null;

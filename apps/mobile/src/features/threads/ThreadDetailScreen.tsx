@@ -109,6 +109,7 @@ import { getQueuedRunEdit, type QueuedRunEdit } from "../../state/queued-run-edi
 import type { FollowUpBehavior } from "../../lib/followUpBehavior";
 import type { ActiveTurnComposerAction } from "@t3tools/client-runtime/state/composer-dispatch";
 import * as Haptics from "expo-haptics";
+import * as Option from "effect/Option";
 import {
   useCallback,
   useEffect,
@@ -200,6 +201,7 @@ import {
   threadEnvironment,
 } from "../../state/threads";
 import { appAtomRegistry } from "../../state/atom-registry";
+import { environmentSession } from "../../state/session";
 import { threadStreamHaptics } from "./threadStreamHaptics";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { orchestrationEnvironment } from "../../state/orchestration";
@@ -258,10 +260,7 @@ import {
   ThreadComposer,
   type ThreadComposerProps,
 } from "./ThreadComposer";
-import { focusReporter } from "./activityLog";
-import { ReadAloudDock, ReadAloudPanel, useReadAloudEnvironment } from "./ReadAloudButton";
-import { VoiceModeCard } from "../voice-mode/VoiceModeView";
-import { useVoiceMode, voiceMode } from "../voice-mode/voiceMode";
+import { focusReporter, setActivityConnection } from "./activityLog";
 import { ComposerPopoverHost } from "./ComposerPopoverHost";
 import { ThreadFeed, type ThreadFeedHistoryControls } from "./ThreadFeed";
 import { WorkspaceMutationIdProvider } from "./WorkspaceMutationIdProvider";
@@ -377,7 +376,6 @@ export interface ThreadDetailScreenProps {
       hasAttachmentsOrContext: boolean,
     ) => Promise<boolean | "responded">,
     onWillEnqueue?: () => void,
-    dictation?: { readonly id: string; readonly draft: string },
   ) => Promise<MessageId | null>;
   /** Queues a standalone text command, such as `/goal clear`, without touching the draft. */
   readonly onSendCommand: (text: string) => Promise<MessageId | null>;
@@ -432,19 +430,6 @@ function ColumnWidth(props: { readonly width: number | null; readonly children: 
     </WorkspaceSettledContentWidthContext>
   );
 }
-/** The newest finished assistant reply, for the pinned "Read latest" button. */
-function latestReadableAssistantMessage(
-  feed: ReadonlyArray<ThreadFeedEntry>,
-): { readonly id: string; readonly text: string } | null {
-  for (let index = feed.length - 1; index >= 0; index -= 1) {
-    const entry = feed[index];
-    if (entry?.type !== "message" || entry.message.role !== "assistant") continue;
-    if (entry.message.streaming || !entry.message.text) continue;
-    return { id: entry.message.id, text: entry.message.text };
-  }
-  return null;
-}
-
 const USAGE_LIMITS_PANEL_GAP = 12;
 const FEED_END_GAP = 12;
 const USAGE_LIMITS_PANEL_MIN_HEIGHT = 44;
@@ -674,10 +659,14 @@ function ThreadDetailBody(
     };
   }, []);
   // Attention, for the time tracker: this thread, while the app is in front.
-  const selectReadAloudEnvironment = useReadAloudEnvironment(props.environmentId);
   const focusedThreadId = props.draftMode ? null : props.selectedThread.id;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keeps the time tracker's focus timer in step with the open thread and AppState
   useEffect(() => {
-    selectReadAloudEnvironment();
+    setActivityConnection(
+      Option.getOrNull(
+        appAtomRegistry.get(environmentSession.preparedConnectionValueAtom(props.environmentId)),
+      ),
+    );
     const sync = (state: string | null | undefined) =>
       focusReporter.focus(state === "active" ? focusedThreadId : null);
     sync(AppState.currentState);
@@ -686,7 +675,7 @@ function ThreadDetailBody(
       subscription.remove();
       focusReporter.focus(null);
     };
-  }, [focusedThreadId]);
+  }, [focusedThreadId, props.environmentId]);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- clears the suspect flag whenever the native keyboard reports a visibility or height change
   useEffect(() => {
     // oxlint-disable-next-line react/set-state-in-effect -- Any native keyboard report clears the suspect flag set when the app resumed.
@@ -1289,8 +1278,6 @@ function ThreadDetailBody(
   } | null>(null);
   const activeUserInputRequestId = props.activePendingUserInput?.requestId ?? null;
   const questionInFlow = Platform.OS === "android" && activeUserInputRequestId !== null;
-  const voiceModeState = useVoiceMode();
-  const voiceModeOn = voiceModeState.on && voiceModeState.threadId === props.selectedThread.id;
   const composerSlotHidden =
     activeUserInputRequestId !== null ||
     props.creationState?.kind === "failed" ||
@@ -1637,7 +1624,6 @@ function ThreadDetailBody(
   const handleSendMessage = async (
     followUp?: ActiveTurnComposerAction,
     stillSendable?: () => boolean,
-    dictation?: { readonly id: string; readonly draft: string },
   ) => {
     const scope = threadScope.current.signal;
     const targetThreadKey = selectedThreadKey;
@@ -1690,23 +1676,18 @@ function ThreadDetailBody(
           }
         : undefined;
     let dismissingKeyboard = false;
-    const messageId = await props.onSendMessage(
-      followUp,
-      declineBeforeDispatch,
-      () => {
-        if (
-          scope.aborted ||
-          Platform.OS !== "ios" ||
-          !hasUserMessage ||
-          !isAtEnd ||
-          !KeyboardController.isVisible()
-        )
-          return;
-        setSendingWithKeyboard(true);
-        dismissingKeyboard = true;
-      },
-      dictation,
-    );
+    const messageId = await props.onSendMessage(followUp, declineBeforeDispatch, () => {
+      if (
+        scope.aborted ||
+        Platform.OS !== "ios" ||
+        !hasUserMessage ||
+        !isAtEnd ||
+        !KeyboardController.isVisible()
+      )
+        return;
+      setSendingWithKeyboard(true);
+      dismissingKeyboard = true;
+    });
     if (messageId === null || scope.aborted) {
       return messageId;
     }
@@ -2122,39 +2103,6 @@ function ThreadDetailBody(
                       });
                     }}
                   />
-                  {/* Zero-height anchor: the dock floats above the composer and every notice
-                    stacked on it, so it never covers one. */}
-                  {!isProviderSubagent && !composerSlotHidden ? (
-                    <View style={{ height: 0, zIndex: 5 }}>
-                      <ReadAloudDock
-                        environmentId={props.environmentId}
-                        latest={latestReadableAssistantMessage(props.selectedThreadFeed ?? [])}
-                        onVoiceMode={
-                          voiceModeOn ? undefined : () => voiceMode.start(props.selectedThread.id)
-                        }
-                        // The working/agents pill and the scroll-to-end button float
-                        // in the same strip above the composer.
-                        bottomOffset={
-                          showFloatingStatus || showScrollToEndButton
-                            ? FLOATING_WORKING_CONTROL_COVERAGE
-                            : 0
-                        }
-                      />
-                    </View>
-                  ) : null}
-                  {/* Voice mode, or what is read aloud, as text: in the flow, so the chat makes room. */}
-                  {!isProviderSubagent && !composerSlotHidden ? (
-                    voiceModeOn ? (
-                      <VoiceModeCard
-                        environmentId={props.environmentId}
-                        threadId={props.selectedThread.id}
-                        reply={latestReadableAssistantMessage(props.selectedThreadFeed ?? [])}
-                        working={props.activeWorkStartedAt !== null}
-                      />
-                    ) : (
-                      <ReadAloudPanel />
-                    )
-                  ) : null}
                   <ComposerPanels
                     className="w-full"
                     style={Platform.OS === "android" ? composerPanelsHeightStyle : undefined}

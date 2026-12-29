@@ -1,13 +1,8 @@
 import { useMessages } from "gt-react-native";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { useAtomValue } from "@effect/atom-react";
-import {
-  AudioModule,
-  RecordingPresets,
-  getRecordingPermissionsAsync,
-  type RecordingStatus,
-} from "expo-audio";
-import { Directory, File, Paths } from "expo-file-system";
+import { AudioModule, RecordingPresets, type RecordingStatus } from "expo-audio";
+import { File } from "expo-file-system";
 import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useCallback, useSyncExternalStore } from "react";
 import { Platform } from "react-native";
@@ -23,24 +18,15 @@ import {
   preferredMicrophoneInput,
   rememberMicrophones,
 } from "../../lib/microphonePriority";
+import { getLocalVoiceTranscriber } from "../../native/voiceTranscription";
 import { createVoiceRecorder } from "../../native/voiceRecorder";
-import {
-  beginDictationStream,
-  endDictationStream,
-  getLocalVoiceTranscriber,
-  type ResolveDictationConnection,
-} from "../../native/voiceTranscription";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
-import { environmentSession } from "../../state/session";
 import { getNativeShowcaseScene } from "../showcase/nativeShowcaseScene";
 import {
   resolveVoiceInputState,
   voiceInputBlocksSubmission,
   type VoiceTranscriber,
 } from "@t3tools/client-runtime/voice-input";
-import { voiceCall } from "../../native/voiceCall";
-import { createCallVoiceRecorder } from "./callVoiceRecorder";
-import { configureVoiceRecordingAudio, releaseVoiceRecordingAudio } from "./voiceRecordingAudio";
 import { createLazyVoiceRecorder } from "./lazyVoiceRecorder";
 import { VOICE_WAVEFORM_SAMPLE_COUNT } from "./voiceInputMetering";
 import { VoiceInputSession } from "./voiceInputSession";
@@ -60,7 +46,6 @@ import {
   activateAudioSession,
   releaseAudioSession,
 } from "../../lib/audioSession";
-import * as Option from "effect/Option";
 
 // The native constructor expects platform-flattened options, as built by useAudioRecorder.
 const { ios: IOS_RECORDING_OPTIONS, android: ANDROID_RECORDING_OPTIONS } =
@@ -72,21 +57,6 @@ const VOICE_RECORDING_OPTIONS = {
   bitRate: RecordingPresets.HIGH_QUALITY.bitRate,
   isMeteringEnabled: true,
   ...(Platform.OS === "ios" ? IOS_RECORDING_OPTIONS : ANDROID_RECORDING_OPTIONS),
-  // Android dictation uploads the file while it grows, which needs AAC in ADTS
-  // (MPEG-4 is unreadable until stopped). Speech needs no more than 16 kHz mono.
-  ...(Platform.OS === "android"
-    ? {
-        // Kept in the app's documents, not the cache Android may clear: a recording
-        // survives the app being killed or the phone dying, and is offered again.
-        directory: "document" as const,
-        extension: ".aac",
-        outputFormat: "aac_adts",
-        audioEncoder: "aac",
-        sampleRate: 16000,
-        numberOfChannels: 1,
-        bitRate: 48000,
-      }
-    : {}),
 };
 
 function keepScreenAwake(tag: string): () => void {
@@ -100,13 +70,6 @@ export const deviceMicrophoneOrder = (saved?: ReadonlyArray<MicrophoneEntry>) =>
   microphoneOrder(saved, Platform.OS === "android" ? "android" : "ios");
 
 /**
- * The composer dictating now, set by the voice input session. Android hands the
- * recording to the environment's speech service, so its transcriber asks this
- * for the connection when a dictation starts.
- */
-let currentDictationConnection: ResolveDictationConnection = () => null;
-
-/**
  * "checking" until the first availability probe settles; re-probed on foreground. The Android
  * probe binds Google's speech service, so it waits until the launch splash is gone.
  */
@@ -117,7 +80,7 @@ export const localVoiceTranscriberAtom = makePermissionStatusAtom<
   initial: "checking",
   read: async () => {
     if (Platform.OS === "android") await whenLaunchSettled();
-    return getLocalVoiceTranscriber(() => currentDictationConnection()).catch(() => null);
+    return getLocalVoiceTranscriber().catch(() => null);
   },
 }).pipe(Atom.keepAlive);
 
@@ -170,10 +133,10 @@ export const voiceInputAtom = Atom.make((get) => {
     Array<number>(VOICE_WAVEFORM_SAMPLE_COUNT).fill(0),
   );
   let keepAwakeSequence = 0;
+  let audioToken: ReturnType<typeof acquireAudioSession> | null = null;
   let recordingMicrophoneOrder: ReadonlyArray<MicrophoneEntry> | null = null;
   const permission = createVoiceRecordingPermission(() => {
-    // In voice mode the call's service keeps recording with the screen off.
-    if (!voiceCall.active) void session.controller.appMovedToBackground();
+    void session.controller.appMovedToBackground();
   });
   const recorder = createLazyVoiceRecorder({
     getDestination: () =>
@@ -181,11 +144,9 @@ export const voiceInputAtom = Atom.make((get) => {
         ? "environment"
         : "local",
     create: (destination) =>
-      voiceCall.active
-        ? createCallVoiceRecorder()
-        : destination === "local"
-          ? createVoiceRecorder(VOICE_RECORDING_OPTIONS)
-          : new AudioModule.AudioRecorder(VOICE_RECORDING_OPTIONS),
+      destination === "local"
+        ? createVoiceRecorder(VOICE_RECORDING_OPTIONS)
+        : new AudioModule.AudioRecorder(VOICE_RECORDING_OPTIONS),
     onStatus: (status: RecordingStatus) => {
       session.controller.handleRecorderStatus({
         isFinished: status.isFinished,
@@ -208,16 +169,6 @@ export const voiceInputAtom = Atom.make((get) => {
       return preferredMicrophoneInput(inputs, order);
     },
   });
-  const resolveDictationConnection = () => {
-    const target = session.dictation;
-    if (!target) return null;
-    const connection = () =>
-      Option.getOrNull(
-        registry.get(environmentSession.preparedConnectionValueAtom(target.environmentId)),
-      );
-    return { connection, target };
-  };
-  currentDictationConnection = resolveDictationConnection;
   const session: VoiceInputSession = new VoiceInputSession({
     recorder,
     recordingDurationMillis: () => recorder.getStatus()?.durationMillis,
@@ -229,40 +180,38 @@ export const voiceInputAtom = Atom.make((get) => {
       const transcriber = registry.get(localVoiceTranscriberAtom);
       return transcriber === "checking" ? null : transcriber;
     },
-    requestPermission: async () => {
-      // Android shows its permission activity even for a granted permission,
-      // which pauses the app; ask only when needed.
-      const current = await getRecordingPermissionsAsync();
-      if (current.granted) return current;
-      return permission.requestPermission();
-    },
+    requestPermission: permission.requestPermission,
     configureRecording: async () => {
-      const current = registry.get(mobilePreferencesAtom);
-      const preferences = AsyncResult.isSuccess(current)
-        ? current.value
-        : await Effect.runPromise(
-            AtomRegistry.getResult(registry, mobilePreferencesAtom).pipe(
-              Effect.orElseSucceed(() => null),
-            ),
-          );
-      recordingMicrophoneOrder = preferences
-        ? deviceMicrophoneOrder(preferences.microphones)
-        : null;
-      const builtInMicFirst =
-        Platform.OS === "ios" && recordingMicrophoneOrder?.[0]?.kind === "builtIn";
-      // iOS doNotMix adds ~800 ms to AVAudioSession.setActive(true) even when idle.
-      await configureVoiceRecordingAudio({
-        allowBluetoothRecording: !builtInMicFirst,
-        mixWithOthers: Platform.OS === "ios",
-      });
+      const token = acquireAudioSession("recording");
+      audioToken = token;
+      try {
+        const current = registry.get(mobilePreferencesAtom);
+        const preferences = AsyncResult.isSuccess(current)
+          ? current.value
+          : await Effect.runPromise(
+              AtomRegistry.getResult(registry, mobilePreferencesAtom).pipe(
+                Effect.orElseSucceed(() => null),
+              ),
+            );
+        recordingMicrophoneOrder = preferences
+          ? deviceMicrophoneOrder(preferences.microphones)
+          : null;
+        const builtInMicFirst =
+          Platform.OS === "ios" && recordingMicrophoneOrder?.[0]?.kind === "builtIn";
+        // iOS doNotMix adds ~800 ms to AVAudioSession.setActive(true) even when idle.
+        await activateAudioSession(token, {
+          allowBluetoothRecording: !builtInMicFirst,
+          mixWithOthers: Platform.OS === "ios",
+        });
+      } catch (error) {
+        await releaseAudioSession(token).catch(() => {});
+        throw error;
+      }
     },
-    // A recording whose transcription failed (no network, the server down)
-    // is tried again by itself until its words reach the draft.
-    setTimer: (run, ms) => {
-      const timer = setTimeout(run, ms);
-      return () => clearTimeout(timer);
+    releaseRecording: async () => {
+      if (audioToken) await releaseAudioSession(audioToken);
+      audioToken = null;
     },
-    releaseRecording: releaseVoiceRecordingAudio,
     deleteRecording: (uri) => new File(uri).delete(),
     sampleRecording: () => {
       const status = recorder.getStatus();
@@ -291,41 +240,7 @@ export const voiceInputAtom = Atom.make((get) => {
       session.controller.cancel();
     }
   });
-  // Android uploads the growing recording so the live draft shows while you talk.
-  let streamPhase = session.getSnapshot().state.phase;
-  const unsubscribeStream = session.subscribe(() => {
-    const phase = session.getSnapshot().state.phase;
-    if (phase === streamPhase) return;
-    streamPhase = phase;
-    if (phase === "recording") beginDictationStream(recorder.uri, session.ownerKey);
-    else if (phase === "idle" || phase === "error") endDictationStream();
-    // The controller deletes a delivered recording right after it goes idle,
-    // in the same tick; look for kept files only after that.
-    if (phase === "idle") setTimeout(offerKeptRecording, 0);
-  });
-  // A recording is deleted only once its words reached the chat or the draft,
-  // so any file still here when dictation is idle is one that did not (the app
-  // was killed, the phone died, a stop failed): offer it with Retry and Save.
-  const offerKeptRecording = () => {
-    const controller = session.controller;
-    if (Platform.OS !== "android" || controller.currentState.phase !== "idle") return;
-    if (controller.failedRecording) return;
-    const kept = keptRecordings();
-    const newest = kept[0];
-    if (!newest) return;
-    controller.adoptKeptRecording(
-      newest.uri,
-      // Short enough for two lines beside Retry, Save and the send button.
-      kept.length > 1 ? `${kept.length} recordings saved, not sent.` : "Recording saved, not sent.",
-    );
-  };
-  offerKeptRecording();
-  // The next recording uses the recorder for the mode: the call's own while
-  // voice mode runs, expo-audio's otherwise.
-  const unsubscribeVoiceCall = voiceCall.subscribe(() => recorder.release());
   get.addFinalizer(() => {
-    unsubscribeStream();
-    unsubscribeVoiceCall();
     permission.dispose();
     session.dispose();
     recorder.release();
@@ -356,26 +271,4 @@ export function useGlobalVoiceInput() {
       session.cancel(snapshot.ownerKey);
     }, [session, snapshot.ownerKey, snapshot.state]),
   };
-}
-
-/** Recordings on the device that were never sent or put into a draft, newest first. */
-function keptRecordings(): File[] {
-  const files: File[] = [];
-  const add = (directory: Directory, match: (name: string) => boolean) => {
-    try {
-      if (!directory.exists) return;
-      for (const entry of directory.list()) {
-        if (entry instanceof File && match(entry.name) && (entry.size ?? 0) > 0) files.push(entry);
-      }
-    } catch {}
-  };
-  add(new Directory(Paths.document, "Audio"), (name) => name.endsWith(".aac"));
-  // Where recordings were kept before (the cache), in case an old one survived.
-  add(new Directory(Paths.cache, "Audio"), (name) => name.endsWith(".aac"));
-  // Voice mode's turns (they were kept in the cache before).
-  add(
-    new Directory(Paths.cache),
-    (name) => name.startsWith("voice-call-") && name.endsWith(".aac"),
-  );
-  return files.sort((a, b) => (b.modificationTime ?? 0) - (a.modificationTime ?? 0));
 }

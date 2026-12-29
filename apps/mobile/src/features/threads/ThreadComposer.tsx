@@ -40,7 +40,6 @@ import {
   useEffectEvent,
   useRef,
   useState,
-  useSyncExternalStore,
   type RefObject,
 } from "react";
 import { Keyboard, Platform, View } from "react-native";
@@ -155,16 +154,9 @@ import {
 } from "../voice-input/ComposerDictationControl";
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { rawAudioChoiceAtom } from "../voice-input/VoiceInputProvider";
-import { DictationLivePreview } from "../voice-input/DictationLivePreview";
-import { DictationCard } from "../voice-input/DictationCard";
-import { DictationScreen } from "../voice-input/DictationScreen";
-import { useDictationFullScreen } from "../voice-input/useDictationFullScreen";
-import { voiceCall } from "../../native/voiceCall";
 import { useVoiceInputController } from "../voice-input/useVoiceInputController";
 import { attachVoiceRecording } from "../voice-input/rawAudio";
 import { hasEnvironmentVoiceCapture } from "../voice-input/voiceDestination";
-import { registerVoiceModeComposer, useVoiceMode } from "../voice-mode/voiceMode";
-import { subscribeLinkedDictation, takeLinkedDictation } from "../voice-input/linkedDictation";
 import { resolveVoiceComposerPresentation } from "../voice-input/voiceInputPresentation";
 import type { ExistingThreadSettingsRouteParams } from "./ThreadSettingsSheet";
 import { perfProbe } from "../development/perf-probe-hooks";
@@ -239,7 +231,6 @@ export interface ThreadComposerProps {
   readonly onSendMessage: (
     followUp?: ActiveTurnComposerAction,
     stillSendable?: () => boolean,
-    dictation?: { readonly id: string; readonly draft: string },
   ) => Promise<MessageId | null>;
   readonly onShowUsageLimits: (report: UsageLimitsReport | null) => void;
   readonly canSwitchProvider: boolean;
@@ -598,19 +589,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
             })
         : null,
     label: props.selectedThread.title || gt`Untitled thread`,
-    dictation: {
-      environmentId: props.environmentId,
-      project: project?.workspaceRoot ?? "",
-      // Sent like the web composer: the server sends it once the transcript is final.
-      // A new-task draft has no thread to send into yet, and editing a queued
-      // message edits it, so those fill the draft instead.
-      ...(!props.isDraft && !props.queuedEdit
-        ? {
-            send: async (recording: { readonly id: string; readonly draft: string }) =>
-              (await onSendMessage(undefined, undefined, recording)) !== null,
-          }
-        : {}),
-    },
     readDraftMessage: () => getComposerDraftSnapshot(composerDraftKey).text,
     waitForDraft: (signal) => waitForComposerContextImport(composerDraftKey, signal),
     readResetGeneration,
@@ -663,53 +641,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     messages,
     voiceInput.rawAudio,
   );
-  // Voice mode and linked dictation start recording directly, without the raw-audio hint.
-  const { start: startRecording, stop: stopVoiceInput } = voiceInput;
-  // Dictating shows a card over the chat; full screen when chosen. Voice mode
-  // records its turns through this composer on its own screen, so neither shows.
-  const [dictationFullScreen, setDictationFullScreen] = useDictationFullScreen();
-  const inVoiceCall = useSyncExternalStore(voiceCall.subscribe, () => voiceCall.active);
-  const dictationCardOpen =
-    !dictationFullScreen &&
-    !inVoiceCall &&
-    (voiceInput.state.phase === "preparing" || voiceInput.state.phase === "recording");
-  // A tapped voice-reply notification: dictate right away. Voice mode, when
-  // on, already runs the conversation, so it carries on untouched.
-  const voiceModeOpen = useVoiceMode().on;
-  const canStartLinkedDictation =
-    !props.isDraft &&
-    !props.queuedEdit &&
-    voiceInput.isAvailable &&
-    voiceInput.state.phase === "idle";
-  useEffect(() => {
-    if (!canStartLinkedDictation) return;
-    const startIfRequested = () => {
-      if (takeLinkedDictation(composerOwnerKey) && !voiceModeOpen) void startRecording();
-    };
-    startIfRequested();
-    return subscribeLinkedDictation(startIfRequested);
-  }, [canStartLinkedDictation, composerOwnerKey, startRecording, voiceModeOpen]);
-  useEffect(
-    () =>
-      registerVoiceModeComposer(props.selectedThread.id, {
-        start: async () => {
-          await startRecording();
-        },
-        stop: stopVoiceInput,
-      }),
-    [props.selectedThread.id, startRecording, stopVoiceInput],
-  );
-  // Voice mode's card is the one place a voice-mode turn shows (and is sent or
-  // discarded): the composer's own recording controls stay away meanwhile. A
-  // failed recording still shows here, with Retry and Save.
-  const voiceModeTurn =
-    inVoiceCall && voiceInput.state.phase !== "idle" && voiceInput.state.phase !== "error";
-  const isRecordingDictation = voiceInput.state.phase === "recording" && !voiceModeTurn;
+  const isRecordingDictation = voiceInput.state.phase === "recording";
   const showDictationLevel =
-    !voiceModeTurn &&
-    (isRecordingDictation ||
-      voiceInput.state.phase === "transcribing" ||
-      voiceInput.state.phase === "post-processing");
+    isRecordingDictation ||
+    voiceInput.state.phase === "transcribing" ||
+    voiceInput.state.phase === "post-processing";
   // The spoken message is the content, so Send takes the slot an empty draft gives to Stop or Resume.
   const dictationOwnsSend = isRecordingDictation || voiceInput.sendPending;
   const isExpanded = isFocused || settingsSheetPresentation.keepsComposerExpanded;
@@ -740,9 +676,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         error={voiceInput.state.error}
         code={voiceInput.state.errorCode}
         onDismiss={voiceInput.cancel}
-        failedRecording={voiceInput.failedRecording}
-        onRetry={() => void voiceInput.retryFailed()}
-        onDiscardFailed={voiceInput.discardFailed}
       />
     ) : null;
   const [compactRowWidth, setCompactRowWidth] = useState(0);
@@ -1165,22 +1098,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           />
         ) : null}
 
-        {dictationCardOpen ? (
-          <DictationCard
-            ownerKey={composerDraftKey}
-            voiceInput={voiceInput}
-            onFullScreen={() => setDictationFullScreen(true)}
-          />
-        ) : inVoiceCall ? null : (
-          // Voice mode's card shows what is heard.
-          <DictationLivePreview ownerKey={composerDraftKey} />
-        )}
-        <DictationScreen
-          ownerKey={composerDraftKey}
-          voiceInput={voiceInput}
-          fullScreen={dictationFullScreen}
-          onSmall={() => setDictationFullScreen(false)}
-        />
         <ComposerSurface
           animateLayout={false}
           style={{
@@ -1462,7 +1379,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
                   state={voiceInput.state}
                   statusLabel={voicePresentation.statusLabel}
                   rawAudio={acceptsAudio && rawAudioEnabled === true}
-                  isAvailable={voiceInput.isAvailable && !voiceModeTurn}
+                  isAvailable={voiceInput.isAvailable}
                   disabled={isSubmissionLocked}
                   onStart={startVoiceInput}
                   onStop={voiceInput.stop}

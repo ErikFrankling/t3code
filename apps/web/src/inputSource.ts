@@ -1,14 +1,9 @@
-import {
-  describeInputDevice,
-  type InputSource,
-  type InputSourceMethod,
-} from "@t3tools/contracts/inputSource";
+import { describeInputDevice, type InputSource } from "@t3tools/contracts/inputSource";
 
 import { APP_VERSION } from "./branding";
 import { clientPresentationMetadata } from "./connection/clientMetadata";
 import { isHostedStaticApp } from "./hostedPairing";
 import { usePrimaryEnvironment } from "./state/environments";
-import { voiceMode } from "./components/chat/VoiceMode";
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -45,20 +40,6 @@ export function useInputDevice(): string {
   return inputDeviceName(usePrimaryEnvironment()?.label);
 }
 
-/** Dictation is voice mode when the full-screen loop is open at the moment it is sent. */
-export function inputSourceFor(input: {
-  readonly device: string;
-  readonly dictated: boolean;
-  readonly via?: string;
-}): InputSource {
-  const method: InputSourceMethod = !input.dictated
-    ? "typed"
-    : voiceMode.isOpen()
-      ? "voice mode"
-      : "dictation";
-  return {
-    device: input.device,
-    ...(input.via === undefined ? {} : { via: input.via }),
-    method,
-  };
+export function typedInputSource(device: string): InputSource {
+  return { device, method: "typed" };
 }

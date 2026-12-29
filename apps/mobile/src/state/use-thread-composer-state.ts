@@ -146,13 +146,11 @@ import {
   useThreadStructureValue,
 } from "./use-thread-detail";
 import { useThreadSelection } from "./use-thread-selection";
-import { voiceModeOpen } from "../features/voice-mode/voiceModeOpen";
 import { enqueueThreadOutboxMessage } from "./thread-outbox";
 import { hasComposerDraftOperations } from "./composerDraftOperations";
 import { dispatchingQueuedMessageIdsAtom, useThreadOutboxMessages } from "./use-thread-outbox";
 import { threadEnvironment } from "./threads";
 import { useAtomCommand } from "./use-atom-command";
-import { dictationMarker } from "@t3tools/contracts/dictation";
 
 const EMPTY_QUEUE_WORKFLOW_ATOM = Atom.make<null>(null).pipe(
   Atom.withLabel("mobile-thread-queue-workflow:empty"),
@@ -690,7 +688,6 @@ export function useThreadComposerState(input: {
       hasAttachmentsOrContext: boolean,
     ) => Promise<boolean | "responded">,
     onWillEnqueue?: () => void,
-    dictation?: { readonly id: string; readonly draft: string },
   ) => {
     if (
       selectedThreadShell &&
@@ -719,11 +716,7 @@ export function useThreadComposerState(input: {
     const draft = getComposerDraftSnapshot(threadKey);
     if (appAtomRegistry.get(composerContextImportsAtom)[threadKey]) return null;
     const thread = selectedThreadShell;
-    // A stopped recording travels as a marker the server replaces with its
-    // final transcript, after whatever was typed.
-    const text = dictation
-      ? [trimMessageText(draft.text), dictationMarker(dictation.id)].filter(Boolean).join("\n")
-      : trimMessageText(draft.text);
+    const text = trimMessageText(draft.text);
     const attachments = draft.attachments;
     if (
       composerAttachmentUploadBlockReason(
@@ -1001,8 +994,6 @@ export function useThreadComposerState(input: {
           ? {}
           : { dispatchMode: followUpDispatchMode }),
       ...(freshContext ? { freshContext: true } : {}),
-      ...(dictation ? { dictation } : {}),
-      inputMethod: dictation ? (voiceModeOpen.get() ? "voice mode" : "dictation") : "typed",
       createdAt: metadata.createdAt,
     });
     clearComposerDraftContent(threadKey, { deferAttachmentCleanup: true });

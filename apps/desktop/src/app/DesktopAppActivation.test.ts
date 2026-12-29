@@ -66,7 +66,7 @@ function startOkServer(
   });
 }
 
-function exchange(address: string, payload: unknown) {
+function exchange(address: string, payload: DesktopAppActivationRequest) {
   return new Promise<DesktopAppActivationResponse>((resolve, reject) => {
     const socket = NodeNet.createConnection(address);
     socket.setEncoding("utf8");

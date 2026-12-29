@@ -12,7 +12,6 @@ import {
   ThreadId,
   type ProjectId as ProjectIdType,
 } from "@t3tools/contracts/baseSchemas";
-import { InputSourceMethod } from "@t3tools/contracts/inputSource";
 import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import {
   ModelSelection,
@@ -82,8 +81,6 @@ export const QueuedThreadMessageSchema = Schema.Struct({
   interactionMode: Schema.optional(ProviderInteractionMode),
   creation: Schema.optional(QueuedThreadCreationSchema),
   sourceDraftKey: Schema.optional(Schema.String),
-  dictation: Schema.optional(Schema.Struct({ id: Schema.String, draft: Schema.String })),
-  inputMethod: Schema.optional(InputSourceMethod),
   createdAt: IsoDateTime,
 });
 
@@ -128,13 +125,6 @@ export interface QueuedThreadMessage {
   readonly creation?: QueuedThreadCreation;
   /** The new-task draft this was sent from, so a relaunch can drop a copy the kill left on disk. */
   readonly sourceDraftKey?: string;
-  /**
-   * A stopped recording: `text` carries `[dictation:<id>]`, which the server
-   * replaces with the final transcript before it sends the message.
-   */
-  readonly dictation?: { readonly id: string; readonly draft: string };
-  /** Captured at enqueue time: voice mode is over by the time a dictated message drains. */
-  readonly inputMethod?: InputSourceMethod;
   readonly createdAt: string;
 }
 

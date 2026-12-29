@@ -2,12 +2,10 @@ import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Schema from "effect/Schema";
-import {
-  HttpRouter,
-  HttpServerRequest,
-  HttpServerRespondable,
-  HttpServerResponse,
-} from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerRespondable from "effect/http/HttpServerRespondable";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import * as ServerConfig from "./config.ts";
 import { registerPushDevice, sendPush } from "./erikPush.ts";
@@ -28,10 +26,7 @@ const PushSendRequest = Schema.Struct({
   title: Schema.String.check(Schema.isMinLength(1), Schema.isMaxLength(200)),
   message: Schema.String.check(Schema.isMaxLength(4000)),
   class: Schema.Literals(["urgent", "high", "normal", "low", "code"]),
-  // `/dictate` on the end opens the thread with dictation recording (Android app).
-  path: Schema.optional(
-    Schema.String.check(Schema.isPattern(/^\/threads\/[^/?#]+\/[^/?#]+(?:\/dictate)?$/)),
-  ),
+  path: Schema.optional(Schema.String.check(Schema.isPattern(/^\/threads\/[^/?#]+\/[^/?#]+$/))),
   url: Schema.optional(Schema.String.check(Schema.isPattern(/^https?:\/\//))),
   code: Schema.optional(Schema.String.check(Schema.isMaxLength(64))),
   id: Schema.optional(Schema.String.check(Schema.isMaxLength(100))),
