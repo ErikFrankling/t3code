@@ -3,8 +3,6 @@ import { requireOptionalNativeModule } from "expo";
 import { getNativeLocales, msg } from "gt-react-native";
 import { translatableMessage } from "@t3tools/client-runtime/errors";
 
-import type { ResolveDictationConnection } from "./voiceTranscription";
-
 import {
   VoiceTranscriptionError,
   throwIfVoiceTranscriptionAborted,
@@ -34,17 +32,7 @@ function wrapError(
   return new VoiceTranscriptionError({ code, ...translatableMessage(message), cause });
 }
 
-function getNativeErrorCode(error: unknown): string | undefined {
-  if (typeof error !== "object" || error === null || !("code" in error)) {
-    return undefined;
-  }
-
-  return typeof error.code === "string" ? error.code : undefined;
-}
-
-export async function getLocalVoiceTranscriber(
-  _resolveConnection?: ResolveDictationConnection,
-): Promise<VoiceTranscriber | null> {
+export async function getLocalVoiceTranscriber(): Promise<VoiceTranscriber | null> {
   // Availability is a device and OS check; which languages have a model only `prepare` knows.
   if (!native?.isAppleSpeechAvailable?.()) return null;
   const locales = [
@@ -161,7 +149,3 @@ async function transcribeVoiceRecording(
     throw wrapError("transcription-failed", msg("Voice transcription failed."), error);
   }
 }
-
-export function beginDictationStream(_uri: string | null, _ownerKey: string | null): void {}
-
-export function endDictationStream(): void {}

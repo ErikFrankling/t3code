@@ -10,7 +10,7 @@ import * as NodeTimersPromises from "node:timers/promises";
 
 import {
   DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
-  DesktopAppControlRequest,
+  DesktopAppActivationRequest,
   type DesktopAppActivationResponse,
 } from "@t3tools/contracts/desktopAppActivation";
 import {
@@ -32,14 +32,12 @@ import * as ElectronWindow from "../electron/ElectronWindow.ts";
 import { DESKTOP_APP_ACTIVATION_REQUEST_CHANNEL } from "../ipc/channels.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
 import { DesktopAppActivationBroker } from "./DesktopAppActivationBroker.ts";
-import * as DesktopDictation from "./DesktopDictation.ts";
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import { makeComponentLogger } from "./DesktopObservability.ts";
-import type { DesktopAppControlResponse } from "@t3tools/contracts/desktopAppActivation";
 
 const MAX_REQUEST_BYTES = 64 * 1024;
 const REQUEST_TIMEOUT_MS = 15_000;
-const isDesktopAppControlRequest = Schema.is(DesktopAppControlRequest);
+const isDesktopAppActivationRequest = Schema.is(DesktopAppActivationRequest);
 
 export class DesktopAppActivationStartError extends Schema.TaggedError<DesktopAppActivationStartError>()(
   "DesktopAppActivationStartError",
@@ -58,7 +56,7 @@ interface RunningControlServer {
   readonly close: () => Promise<void>;
 }
 
-function invalidResponse(requestId: string, message: string): DesktopAppControlResponse {
+function invalidResponse(requestId: string, message: string): DesktopAppActivationResponse {
   return {
     version: DESKTOP_APP_ACTIVATION_PROTOCOL_VERSION,
     requestId,
@@ -116,7 +114,7 @@ export async function startDesktopAppControlServer(input: {
   readonly address: string;
   readonly directory: string | null;
   readonly userId: number | undefined;
-  readonly handle: (request: DesktopAppControlRequest) => Promise<DesktopAppControlResponse>;
+  readonly handle: (request: DesktopAppActivationRequest) => Promise<DesktopAppActivationResponse>;
   readonly cancel: (requestId: string) => void;
   readonly onReclaimError: (error: unknown) => void;
 }): Promise<RunningControlServer> {
@@ -131,7 +129,7 @@ export async function startDesktopAppControlServer(input: {
 
     socket.setTimeout(5_000, () => socket.destroy());
 
-    const finish = (response: DesktopAppControlResponse) => {
+    const finish = (response: DesktopAppActivationResponse) => {
       responseSent = true;
       if (!socket.destroyed) socket.end(`${JSON.stringify(response)}\n`);
     };
@@ -158,7 +156,7 @@ export async function startDesktopAppControlServer(input: {
         return;
       }
 
-      if (!isDesktopAppControlRequest(parsed)) {
+      if (!isDesktopAppActivationRequest(parsed)) {
         Function.pipe(
           requestIdFromUnknown(parsed),
           (requestId) => invalidResponse(requestId, "The desktop app request is invalid."),
@@ -322,7 +320,6 @@ export const make = Effect.gen(function* () {
   const desktopEnvironment = yield* DesktopEnvironment.DesktopEnvironment;
   const desktopWindow = yield* DesktopWindow.DesktopWindow;
   const electronWindow = yield* ElectronWindow.ElectronWindow;
-  const dictation = yield* DesktopDictation.DesktopDictation;
   const path = yield* Path.Path;
   const userId = yield* HostProcess.UserId;
   const runPromise = Effect.runPromiseWith(yield* Effect.context<never>());
@@ -362,10 +359,7 @@ export const make = Effect.gen(function* () {
             ...address,
             platform: desktopEnvironment.platform,
             userId,
-            handle: (request) =>
-              request.type === "dictation"
-                ? runPromise(dictation.handle(request))
-                : broker.request(request),
+            handle: (request) => broker.request(request),
             cancel: (requestId) => broker.cancel(requestId),
             onReclaimError: (cause) =>
               void runPromise(

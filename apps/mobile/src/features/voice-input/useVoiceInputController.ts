@@ -13,7 +13,6 @@ import { selectedIssueKeyOf } from "../issues/issueParams";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { useGlobalVoiceInput, voiceInputAvailableAtom } from "./VoiceInputProvider";
 import { prewarmVoiceDestination, voicePrewarmConnectionAtom } from "./voiceDestination";
-import type { VoiceDictationTarget } from "../../native/voiceTranscription";
 import { createVoiceInputTarget, type VoiceInputTarget } from "./voiceInputSession";
 
 const IDLE_STATE: VoiceInputState = { phase: "idle", error: null, errorAction: null };
@@ -21,7 +20,6 @@ const IDLE_STATE: VoiceInputState = { phase: "idle", error: null, errorAction: n
 export function useVoiceInputController(input: {
   readonly ownerKey: string | null;
   readonly label: string;
-  readonly dictation?: VoiceDictationTarget;
   readonly readDraftMessage: () => string | null;
   readonly waitForDraft?: VoiceInputTarget["waitForDraft"];
   readonly readResetGeneration?: () => number;
@@ -57,7 +55,7 @@ export function useVoiceInputController(input: {
     }, [input.hidden, input.ownerKey, session]),
   );
 
-  const target = useCallback(() => {
+  const start = useCallback(() => {
     const captured = latestInput.current;
     const { ownerKey } = captured;
     if (
@@ -68,9 +66,9 @@ export function useVoiceInputController(input: {
       captured.hidden ||
       !session.getSnapshot().focusedOwners.has(ownerKey)
     )
-      return null;
+      return;
     const ownsDraft = () => mounted.current && latestInput.current.ownerKey === ownerKey;
-    return {
+    void session.start({
       ...createVoiceInputTarget(
         ownerKey,
         captured.readDraftMessage,
@@ -122,30 +120,11 @@ export function useVoiceInputController(input: {
             : route.params;
         rootNavigationRef.dispatch(StackActions.push(route.name, params));
       },
-      ...(captured.dictation ? { dictation: captured.dictation } : {}),
-    };
+    });
   }, [input.ownerKey, route.key, route.name, route.params, session]);
-  const start = useCallback(() => {
-    const next = target();
-    return next ? session.start(next) : Promise.resolve();
-  }, [session, target]);
-  // A recording kept from a failed stop or from before the app closed: Retry
-  // transcribes it into this composer's draft; discarding needs a confirmation.
-  const retryFailed = useCallback(() => {
-    const next = target();
-    return next ? session.retryFailed(next) : Promise.resolve();
-  }, [session, target]);
-  const discardFailed = useCallback(() => session.controller.discardFailed(), [session]);
-  const cancelAndDelete = useCallback(() => session.controller.cancelAndDelete(), [session]);
-  const pause = useCallback(() => session.controller.pause(), [session]);
-  const resume = useCallback(() => session.controller.resume(), [session]);
-  // Edit: the words go into the text box instead of being sent.
-  const stopToDraft = useCallback(() => session.controller.stopToDraft(), [session]);
   const owns = global.ownerKey === input.ownerKey;
   const globalNote = !global.ownerFocused && global.state.errorCode === "no-speech";
-  // A kept recording found at launch belongs to no composer yet: every composer shows it.
-  const unowned = global.ownerKey === null && global.state.phase === "error";
-  const state = (owns && !globalNote) || unowned ? global.state : IDLE_STATE;
+  const state = owns && !globalNote ? global.state : IDLE_STATE;
   const isBusy = voiceInputBlocksSubmission(state);
   const sendPending =
     global.pendingSendOwnerKey !== null && global.pendingSendOwnerKey === input.ownerKey;
@@ -179,15 +158,7 @@ export function useVoiceInputController(input: {
       session.getSnapshot().pendingSendOwnerKey !== input.ownerKey,
     blocksSubmission: isBusy,
     start,
-    retryFailed,
-    discardFailed,
-    cancelAndDelete,
-    failedRecording: session.controller.failedRecording,
     stop: global.stop,
-    stopToDraft,
-    pause,
-    resume,
-    canPause: session.controller.canPause,
     cancel: global.cancel,
     discard: useCallback(() => session.cancel(input.ownerKey), [session, input.ownerKey]),
     sendPending,
