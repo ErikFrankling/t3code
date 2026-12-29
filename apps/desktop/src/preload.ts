@@ -443,17 +443,6 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       };
     },
   },
-  dictation: {
-    reportRecording: (recording) =>
-      ipcRenderer.invoke(IpcChannels.DICTATION_REPORT_CHANNEL, recording),
-    onSendRequest: (listener) => {
-      const wrappedListener = () => listener();
-      ipcRenderer.on(IpcChannels.DICTATION_SEND_CHANNEL, wrappedListener);
-      return () => {
-        ipcRenderer.removeListener(IpcChannels.DICTATION_SEND_CHANNEL, wrappedListener);
-      };
-    },
-  },
   preview: {
     setForwardedShortcuts: (shortcuts) =>
       ipcRenderer.invoke(IpcChannels.PREVIEW_SET_FORWARDED_SHORTCUTS_CHANNEL, shortcuts),

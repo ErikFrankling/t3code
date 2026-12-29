@@ -16,7 +16,6 @@ import type {
   AcknowledgedThreadMessage,
   QueuedThreadMessage,
 } from "../../state/thread-outbox-model";
-import { dictationMarker } from "@t3tools/contracts/dictation";
 
 /**
  * A guest's message waiting for the owner's Send or Dismiss. It is a feed row, not the list
@@ -182,14 +181,7 @@ export function appendPendingThreadMessages(
         message: {
           id: pendingMessage.messageId,
           role: "user",
-          // A dictated message shows its live draft until the server sends the
-          // final transcript in place of the marker.
-          text: pendingMessage.dictation
-            ? pendingMessage.text.replace(
-                dictationMarker(pendingMessage.dictation.id),
-                () => pendingMessage.dictation?.draft || "Transcribing…",
-              )
-            : pendingMessage.text,
+          text: pendingMessage.text,
           attachments: [],
           context: pendingMessage.context,
           createdAt: pendingMessage.createdAt,

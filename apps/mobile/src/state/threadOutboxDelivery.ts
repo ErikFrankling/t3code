@@ -730,12 +730,9 @@ const settledCreationOutcomeKeysAtom = Atom.make((get): ReadonlyArray<string> =>
 }).pipe(Atom.withLabel("mobile:thread-outbox:settled-creation-outcomes"));
 
 function deliveredSequence(
-  result: AtomCommandResult<{ readonly sequence?: number } | object, unknown>,
+  result: AtomCommandResult<{ readonly sequence?: number }, unknown>,
 ): number | undefined {
-  // A dictated turn answers with its delivery status, not a sequence.
-  return AsyncResult.isSuccess(result) && "sequence" in result.value
-    ? (result.value.sequence as number | undefined)
-    : undefined;
+  return AsyncResult.isSuccess(result) ? result.value.sequence : undefined;
 }
 
 const deliveryCommand = <W, A, E>(
@@ -1103,10 +1100,7 @@ export function createThreadOutboxDelivery(): {
         dispatchMode: queuedMessage.dispatchMode ?? "start",
         ...(queuedMessage.freshContext ? { freshContext: true } : {}),
         resendAfterSocketLoss: false,
-        ...(queuedMessage.dictation ? { dictation: queuedMessage.dictation } : {}),
-        inputSource: mobileInputSource(
-          queuedMessage.inputMethod ?? (queuedMessage.dictation ? "dictation" : "typed"),
-        ),
+        inputSource: mobileInputSource(),
       },
     });
     if (AsyncResult.isFailure(deliveryResult) && !hasAccess()) return;
