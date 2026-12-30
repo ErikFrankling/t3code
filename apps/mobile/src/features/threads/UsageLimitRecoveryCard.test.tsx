@@ -87,6 +87,8 @@ describe("UsageLimitRecoveryCard", () => {
         <UsageLimitRecoveryCard
           thread={failedThread(new Date(DAY_MS).toISOString())}
           environmentId={"env-1" as EnvironmentId}
+          providers={[]}
+          onSelectModel={() => {}}
         />,
       ),
     );
