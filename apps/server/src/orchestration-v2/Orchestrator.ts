@@ -1569,6 +1569,8 @@ function usageLimitHoldsQueue(
   projection: Pick<OrchestrationV2ThreadProjection, "runs" | "turnItems" | "providerSessions">,
   providerInstanceId: ModelSelection["instanceId"],
   now?: DateTime.Utc,
+  // Fork: the queue watchdog starts a limited queue once the reset passes.
+  expiresAtReset = false,
 ): boolean {
   let latestSession: OrchestrationV2ThreadProjection["providerSessions"][number] | undefined;
   for (const session of projection.providerSessions) {
@@ -1587,11 +1589,13 @@ function usageLimitHoldsQueue(
   );
   if (limited === null) return false;
   const resetAt = latestRootProviderFailure(limited, projection.turnItems)?.resetAt;
-  // Once the window resets the account can take the queue again.
-  if (now !== undefined && resetAt != null) {
+  if (expiresAtReset && now !== undefined && resetAt != null) {
     return Date.parse(resetAt) > DateTime.toEpochMillis(now);
   }
-  return latestExecutedRun(projection.runs)?.id === limited.id;
+  // Upstream: behind the latest limited run the queue waits for its continuation.
+  if (latestExecutedRun(projection.runs)?.id === limited.id) return true;
+  if (now === undefined) return false;
+  return resetAt != null && Date.parse(resetAt) > DateTime.toEpochMillis(now);
 }
 
 function pullRequestSnapshotEndsWatch(
@@ -2367,17 +2371,18 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       selection: ModelSelection,
       // Without a time (a start the user asked for) only a limit nothing ran after holds.
       now: DateTime.Utc | undefined,
+      expiresAtReset = false,
     ) {
       const nowMs = DateTime.toEpochMillis(now ?? (yield* DateTime.now));
       const routed = Option.isSome(instanceLimits)
         ? yield* routeAroundExhaustedInstance(selection, instanceLimits.value, providerAdapters)
         : selection;
-      if (!usageLimitHoldsQueue(projection, routed.instanceId, now)) return routed;
+      if (!usageLimitHoldsQueue(projection, routed.instanceId, now, expiresAtReset)) return routed;
       const exhaustedUntilMs = new Map(
         Option.isSome(instanceLimits) ? yield* instanceLimits.value.exhaustedUntil : [],
       );
       for (const instanceId of new Set(projection.runs.map((run) => run.providerInstanceId))) {
-        if (usageLimitHoldsQueue(projection, instanceId, now)) {
+        if (usageLimitHoldsQueue(projection, instanceId, now, expiresAtReset)) {
           exhaustedUntilMs.set(instanceId, Number.POSITIVE_INFINITY);
         }
       }
@@ -3654,6 +3659,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         /** Treat the latest executed run as the one that just ended, as its run-end handler would. */
         readonly latestRunEnded?: boolean;
         readonly userStarted?: boolean;
+        /** The queue watchdog's start: a usage limit no longer holds once it resets. */
+        readonly watchdog?: boolean;
         /**
          * The run that just ended resumed a turn a server restart interrupted.
          * Recovery held the queue so no queued message jumped that turn; now it
@@ -3774,6 +3781,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           queuedRunModelSelection(projection, storedQueuedRun),
         ),
         options?.userStarted === true ? undefined : yield* DateTime.now,
+        options?.watchdog === true,
       );
       const modelSelection =
         routedSelection === null ||
@@ -5453,7 +5461,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               idleMs,
               released: release.length,
             });
-            yield* startNextQueuedRun(threadId);
+            yield* startNextQueuedRun(threadId, { watchdog: true });
             return true;
           }),
         )
@@ -8109,7 +8117,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                   ? thread.titleRenamed === true
                     ? {}
                     : { titleRenamed: false }
-                  : { title: command.title, titleRenamed: false, titleSource: "generated" as const }),
+                  : {
+                      title: command.title,
+                      titleRenamed: false,
+                      titleSource: "generated" as const,
+                    }),
                 ...(command.outcome === undefined
                   ? {}
                   : {
@@ -16691,9 +16703,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         turnItemStatuses: ["failed"],
         turnItemRunId: latest.id,
       });
-      if (selection === undefined
+      if (
+        selection === undefined
           ? usageLimitHoldsQueue({ ...failure, runs }, instanceId, automaticStartAt)
-          : (yield* routeQueuedRunAroundLimits({ ...failure, runs }, selection, automaticStartAt)) === null
+          : (yield* routeQueuedRunAroundLimits(
+              { ...failure, runs },
+              selection,
+              automaticStartAt,
+            )) === null
       ) {
         return yield* new OrchestratorDispatchError({
           commandId: command.commandId,
