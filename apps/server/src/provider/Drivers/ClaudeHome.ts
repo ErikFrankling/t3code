@@ -171,7 +171,6 @@ export const claudeLocalSettingsDirectory = Effect.fn("claudeLocalSettingsDirect
   }
 });
 
-<<<<<<< HEAD
 export const decodeClaudeEnvSettings = Schema.decodeUnknownOption(
   fromLenientJson(
     Schema.StructWithRest(
@@ -223,42 +222,6 @@ export const readClaudeProjectOAuthToken = Effect.fn("readClaudeProjectOAuthToke
   return undefined;
 });
 
-export const makeClaudeContinuationGroupKey = Effect.fn("makeClaudeContinuationGroupKey")(
-  function* (
-    config: Pick<ClaudeSettings, "homePath"> & Partial<Pick<ClaudeSettings, "sharedSessionGroup">>,
-    environment?: NodeJS.ProcessEnv,
-  ): Effect.fn.Return<string, never, Path.Path | FileSystem.FileSystem> {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const sharedSessionGroup = config.sharedSessionGroup?.trim();
-    if (sharedSessionGroup) return `claude:shared:${sharedSessionGroup}`;
-    const resolvedHomePath = yield* resolveClaudeHomePath(config, environment);
-    // Two instances that reach one Claude home through a symlink share sessions, so they can resume.
-    // Only the key uses the real path: the spawn keeps the literal path, which names the Keychain login.
-    const canonicalHomePath = yield* fileSystem
-      .realPath(resolvedHomePath)
-      .pipe(Effect.orElseSucceed(() => resolvedHomePath));
-    return `claude:home:${canonicalHomePath}`;
-  },
-);
-||||||| parent of 774fda6b (feat(claude): continue the native session when switching Claude accounts)
-export const makeClaudeContinuationGroupKey = Effect.fn("makeClaudeContinuationGroupKey")(
-  function* (
-    config: Pick<ClaudeSettings, "homePath"> & Partial<Pick<ClaudeSettings, "sharedSessionGroup">>,
-    environment?: NodeJS.ProcessEnv,
-  ): Effect.fn.Return<string, never, Path.Path | FileSystem.FileSystem> {
-    const fileSystem = yield* FileSystem.FileSystem;
-    const sharedSessionGroup = config.sharedSessionGroup?.trim();
-    if (sharedSessionGroup) return `claude:shared:${sharedSessionGroup}`;
-    const resolvedHomePath = yield* resolveClaudeHomePath(config, environment);
-    // Two instances that reach one Claude home through a symlink share sessions, so they can resume.
-    // Only the key uses the real path: the spawn keeps the literal path, which names the Keychain login.
-    const canonicalHomePath = yield* fileSystem
-      .realPath(resolvedHomePath)
-      .pipe(Effect.orElseSucceed(() => resolvedHomePath));
-    return `claude:home:${canonicalHomePath}`;
-  },
-);
-=======
 export const CLAUDE_HOST_CONTINUATION_KEY = "claude:host";
 
 /**
@@ -275,7 +238,6 @@ export const makeClaudeContinuationGroupKey = (
     sharedSessionGroup ? `claude:shared:${sharedSessionGroup}` : CLAUDE_HOST_CONTINUATION_KEY,
   );
 };
->>>>>>> 774fda6b (feat(claude): continue the native session when switching Claude accounts)
 
 export const makeClaudeCapabilitiesCacheKey = Effect.fn("makeClaudeCapabilitiesCacheKey")(
   function* (

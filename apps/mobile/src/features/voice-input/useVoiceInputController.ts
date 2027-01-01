@@ -16,7 +16,6 @@ import { appAtomRegistry } from "../../state/atom-registry";
 import { InspectorSheetContext } from "../layout/workspace-inspector-sheet";
 import { useGlobalVoiceInput, voiceInputAvailableAtom } from "./VoiceInputProvider";
 import { prewarmVoiceDestination, voicePrewarmConnectionAtom } from "./voiceDestination";
-import type { VoiceDictationTarget } from "../../native/voiceTranscription";
 import { createVoiceInputTarget, type VoiceInputTarget } from "./voiceInputSession";
 
 const IDLE_STATE: VoiceInputState = { phase: "idle", error: null, errorAction: null };
@@ -24,7 +23,6 @@ const IDLE_STATE: VoiceInputState = { phase: "idle", error: null, errorAction: n
 export function useVoiceInputController(input: {
   readonly ownerKey: string | null;
   readonly label: string;
-  readonly dictation?: VoiceDictationTarget;
   readonly readDraftMessage: () => string | null;
   readonly waitForDraft?: VoiceInputTarget["waitForDraft"];
   readonly readResetGeneration?: () => number;
@@ -144,7 +142,6 @@ export function useVoiceInputController(input: {
             : route.params;
         rootNavigationRef.dispatch(StackActions.push(route.name, params));
       },
-      ...(captured.dictation ? { dictation: captured.dictation } : {}),
     });
   }, [
     closeInspectorSheet,
