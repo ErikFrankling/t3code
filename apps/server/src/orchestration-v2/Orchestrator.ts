@@ -11125,25 +11125,25 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         ...(worktreeMissingRun !== undefined
           ? { queueHeld: true, queueHoldReason: "worktree" as const }
           : queueBehindRun === limitedRun
-            // Released once a later run completes or the user sends a message.
-            ? { queueHeld: true }
+            ? // Released once a later run completes or the user sends a message.
+              { queueHeld: true }
             : stoppedFollowUp
-            ? { queueHeld: true, queueHoldReason: "stop" as const }
-            : steerFollowUpSource?.status === "cancelled"
-              ? { queueHeld: true }
-              : heldRunsToRelease.length === 0 &&
-                  inheritedQueueHold !== undefined &&
-                  !skipsInheritedHold &&
-                  // Send now released this message; the other messages' hold is not its own.
-                  promotedRun?.queueHeld !== false &&
-                  queuedRunStop?.skipsHeldQueue !== true
-                ? {
-                    queueHeld: true,
-                    ...(inheritedQueueHold.queueHoldReason === undefined
-                      ? {}
-                      : { queueHoldReason: inheritedQueueHold.queueHoldReason }),
-                  }
-                : {}),
+              ? { queueHeld: true, queueHoldReason: "stop" as const }
+              : steerFollowUpSource?.status === "cancelled"
+                ? { queueHeld: true }
+                : heldRunsToRelease.length === 0 &&
+                    inheritedQueueHold !== undefined &&
+                    !skipsInheritedHold &&
+                    // Send now released this message; the other messages' hold is not its own.
+                    promotedRun?.queueHeld !== false &&
+                    queuedRunStop?.skipsHeldQueue !== true
+                  ? {
+                      queueHeld: true,
+                      ...(inheritedQueueHold.queueHoldReason === undefined
+                        ? {}
+                        : { queueHoldReason: inheritedQueueHold.queueHoldReason }),
+                    }
+                  : {}),
         queuePosition:
           promotedRun?.queuePosition ??
           (command.steerFollowUpAfterRunOrdinal === undefined
