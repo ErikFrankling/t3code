@@ -1764,22 +1764,18 @@ function ThreadDetailBody(
           }
         : undefined;
     let dismissingKeyboard = false;
-    const messageId = await props.onSendMessage(
-      followUp,
-      declineBeforeDispatch,
-      () => {
-        if (
-          scope.aborted ||
-          Platform.OS !== "ios" ||
-          !hasUserMessage ||
-          !isAtEnd ||
-          !KeyboardController.isVisible()
-        )
-          return;
-        setSendingWithKeyboard(true);
-        dismissingKeyboard = true;
-      },
-    );
+    const messageId = await props.onSendMessage(followUp, declineBeforeDispatch, () => {
+      if (
+        scope.aborted ||
+        Platform.OS !== "ios" ||
+        !hasUserMessage ||
+        !isAtEnd ||
+        !KeyboardController.isVisible()
+      )
+        return;
+      setSendingWithKeyboard(true);
+      dismissingKeyboard = true;
+    });
     if (messageId === null || scope.aborted) {
       return messageId;
     }
