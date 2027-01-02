@@ -45,7 +45,6 @@ import { useThreadLifecycle } from "./chat/useThreadLifecycle";
 import { useRightPanelActions } from "./chat/useRightPanelActions";
 import { type TerminalLaunchContext, useChatTerminalActions } from "./chat/useChatTerminalActions";
 import { useComposerSend } from "./chat/useComposerSend";
-import { dictationRecorder } from "./chat/Dictation";
 import { useComposerResume } from "./chat/useComposerResume";
 import { ThreadFind, ThreadFindCanvas } from "./chat/ThreadFindProvider";
 import { closeThreadFindIn, openThreadFind, useThreadFindOpen } from "./chat/threadFindStore";
@@ -401,7 +400,6 @@ import type {
   MessagesTimelineHistoryControls,
   TimelineTurnNavigation,
 } from "./chat/MessagesTimeline";
-import { ReadAloudDock } from "./chat/ReadAloud";
 import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { CaptainRequests } from "./chat/CaptainRequests";
@@ -545,8 +543,6 @@ import {
   type CodexArtifactTemplate,
 } from "@t3tools/shared/codexArtifactTemplates";
 
-// How long a dictated message waits for a busy chat before it reports a problem.
-const DICTATION_SEND_WAIT_MS = 2 * 60_000;
 const EMPTY_FEEDBACK_SUBMISSIONS: ReadonlyArray<CodexFeedbackSubmission> = [];
 const EMPTY_PROVIDER_SKILLS: ServerProvider["skills"] = [];
 const EMPTY_RUNS: ThreadStructure["runs"] = [];
@@ -2028,12 +2024,6 @@ export default function ChatView(props: ChatViewProps) {
     entry.kind === "message" ? [entry.message] : [],
   );
   const displayedTimelineKey = activeThreadKey ?? routeThreadKey;
-  const latestReadAloudMessage = (() => {
-    const message = timelineMessages.findLast(
-      (candidate) => candidate.role === "assistant" && !candidate.streaming && candidate.text,
-    );
-    return message ? { id: message.id, text: message.text } : null;
-  })();
   const displayedThreadRef = parseScopedThreadKey(displayedTimelineKey);
   const {
     worktreeSetup,
@@ -3820,7 +3810,7 @@ export default function ChatView(props: ChatViewProps) {
     scrollToEnd,
     setThreadError,
   });
-  const { onSend, captureDetachedSend, sendBlocked } = useComposerSend({
+  const { onSend, captureDetachedSend } = useComposerSend({
     environmentId,
     workspaceMissing: missingWorkspace !== null,
     routeThreadKey,
@@ -4034,41 +4024,6 @@ export default function ChatView(props: ChatViewProps) {
       : undefined) ??
     steerShortcuts[0] ??
     null;
-  const sendBlockedStable = useStableCallback(sendBlocked);
-  const onComposerDictationSendStable = useStableCallback(
-    async (id: string, draft: string, uploaded: Promise<void>) => {
-      // A busy chat (another send settling, a reconnect) takes a recording a
-      // little later; it never refuses one. A running agent is no reason to
-      // wait: the turn queues behind it on the server.
-      for (const giveUpAt = Date.now() + DICTATION_SEND_WAIT_MS; sendBlockedStable();) {
-        if (Date.now() > giveUpAt) break;
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      }
-      if (
-        !(await onSend(undefined, "auto", "foreground", undefined, undefined, {
-          id,
-          draft,
-          uploaded,
-        }))
-      ) {
-        throw new Error(
-          "The recording is saved, but this chat could not accept the message. Retry sending.",
-        );
-      }
-    },
-  );
-  // A dictated message that came back unsent (no speech) is not "Processing" any
-  // more; the recording reappears in the dictation card instead.
-  useEffect(
-    () =>
-      dictationRecorder().onReturned((serverId) =>
-        setOptimisticUserMessages((existing) => {
-          const next = existing.filter((message) => message.id !== serverId);
-          return next.length === existing.length ? existing : next;
-        }),
-      ),
-    [setOptimisticUserMessages],
-  );
   const queuedRunsControl =
     isServerThread && activeThread ? (
       <>
@@ -4687,17 +4642,6 @@ export default function ChatView(props: ChatViewProps) {
                   data-chat-composer-stack="true"
                   className="group/composer-stack pointer-events-auto relative z-10 mx-auto w-full max-w-(--chat-content-max-width)"
                 >
-                  {isDraftHeroState ? null : (
-                    <ReadAloudDock
-                      environmentId={activeThread.environmentId}
-                      latest={latestReadAloudMessage}
-                    />
-                  )}
-                  {/* The small dictation card goes here, in the flow and closest
-                    to the message box: the composer overlay grows with it, so the
-                    timeline's bottom inset keeps the last message visible above it. */}
-                  <div data-dictation-slot="true" />
-
                   {isDraftHeroState ? (
                     <div className="absolute inset-x-0 bottom-full">
                       <div
@@ -4934,7 +4878,6 @@ export default function ChatView(props: ChatViewProps) {
                                 onSteerNextQueuedMessage={steerNextQueuedMessageStable}
                                 threadOwesWork={threadOwesWorkStable}
                                 captureDetachedSend={captureDetachedSend}
-                                onDictationSend={onComposerDictationSendStable}
                                 onResume={onComposerResumeStable}
                                 onInterrupt={onInterruptStable}
                                 onSelectActivePendingUserInputOption={

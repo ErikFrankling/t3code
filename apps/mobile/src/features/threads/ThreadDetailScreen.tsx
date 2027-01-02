@@ -277,9 +277,6 @@ import {
   ThreadComposer,
   type ThreadComposerProps,
 } from "./ThreadComposer";
-import { ReadAloudDock } from "./ReadAloudButton";
-import { VoiceModeHost } from "../voice-mode/VoiceModeView";
-import { voiceMode } from "../voice-mode/voiceMode";
 import { ComposerPopoverHost } from "./ComposerPopoverHost";
 import { ThreadFeed, type ThreadFeedHistoryControls } from "./ThreadFeed";
 import { WorkspaceMutationIdProvider } from "./WorkspaceMutationIdProvider";
@@ -395,7 +392,6 @@ export interface ThreadDetailScreenProps {
       hasAttachmentsOrContext: boolean,
     ) => Promise<boolean | "responded">,
     onWillEnqueue?: () => void,
-    dictation?: { readonly id: string; readonly draft: string },
   ) => Promise<MessageId | null>;
   /** Queues a standalone text command, such as `/goal clear`, without touching the draft. */
   readonly onSendCommand: (text: string) => Promise<MessageId | null>;
@@ -457,19 +453,6 @@ function ColumnWidth(props: { readonly width: number | null; readonly children: 
     </WorkspaceSettledContentWidthContext>
   );
 }
-/** The newest finished assistant reply, for the pinned "Read latest" button. */
-function latestReadableAssistantMessage(
-  feed: ReadonlyArray<ThreadFeedEntry>,
-): { readonly id: string; readonly text: string } | null {
-  for (let index = feed.length - 1; index >= 0; index -= 1) {
-    const entry = feed[index];
-    if (entry?.type !== "message" || entry.message.role !== "assistant") continue;
-    if (entry.message.streaming || !entry.message.text) continue;
-    return { id: entry.message.id, text: entry.message.text };
-  }
-  return null;
-}
-
 const USAGE_LIMITS_PANEL_GAP = 12;
 const FEED_END_GAP = 12;
 const USAGE_LIMITS_PANEL_MIN_HEIGHT = 44;
@@ -1729,7 +1712,6 @@ function ThreadDetailBody(
   const handleSendMessage = async (
     followUp?: ActiveTurnComposerAction,
     stillSendable?: () => boolean,
-    dictation?: { readonly id: string; readonly draft: string },
   ) => {
     const scope = threadScope.current.signal;
     const targetThreadKey = selectedThreadKey;
@@ -1797,7 +1779,6 @@ function ThreadDetailBody(
         setSendingWithKeyboard(true);
         dismissingKeyboard = true;
       },
-      dictation,
     );
     if (messageId === null || scope.aborted) {
       return messageId;
@@ -2508,27 +2489,6 @@ function ThreadDetailBody(
                           />
                         </View>
                       ) : null}
-                      {/* Zero-height anchor: the dock floats above the composer. */}
-                      <View style={{ height: 0, zIndex: 5 }}>
-                        <ReadAloudDock
-                          environmentId={props.environmentId}
-                          latest={latestReadableAssistantMessage(props.selectedThreadFeed)}
-                          onVoiceMode={voiceMode.open}
-                          // The working/agents pill and the scroll-to-end button float
-                          // in the same strip above the composer.
-                          bottomOffset={
-                            showFloatingStatus || showScrollToEndButton
-                              ? FLOATING_WORKING_CONTROL_COVERAGE
-                              : 0
-                          }
-                        />
-                      </View>
-                      <VoiceModeHost
-                        environmentId={props.environmentId}
-                        title={props.selectedThread.title || "Untitled thread"}
-                        reply={latestReadableAssistantMessage(props.selectedThreadFeed)}
-                        working={props.activeWorkStartedAt !== null}
-                      />
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}
